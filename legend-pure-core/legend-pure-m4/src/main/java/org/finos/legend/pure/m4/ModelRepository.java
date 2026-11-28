@@ -49,6 +49,7 @@ import org.finos.legend.pure.m4.serialization.binary.BinaryRepositorySerializer;
 import org.finos.legend.pure.m4.serialization.binary.BinaryWriters;
 import org.finos.legend.pure.m4.serialization.grammar.NameSpace;
 import org.finos.legend.pure.m4.statelistener.M4StateListener;
+import org.finos.legend.pure.m4.tools.NumberTools;
 import org.finos.legend.pure.m4.transaction.ModelRepositoryTransaction;
 import org.finos.legend.pure.m4.transaction.TransactionObserver;
 import org.finos.legend.pure.m4.transaction.VoidTransactionObserver;
@@ -599,22 +600,16 @@ public class ModelRepository
 
     private IntegerCoreInstance newIntegerCoreInstance(String name, CoreInstance classifier, int internalSyntheticId)
     {
-        if (name.length() <= 20)
+        Number value = NumberTools.parsePureInteger(name);
+        if (value instanceof Integer)
         {
-            try
-            {
-                long l = Long.parseLong(name);
-                return ((Integer.MIN_VALUE <= l) && (l <= Integer.MAX_VALUE)) ?
-                       newIntegerCoreInstance((int) l, classifier, internalSyntheticId) :
-                       SimplePrimitiveCoreInstances.newIntegerCoreInstance(l, classifier, internalSyntheticId);
-            }
-            catch (NumberFormatException ignore)
-            {
-                // not an Integer or Long, fall back to BigInteger
-            }
+            return newIntegerCoreInstance(value.intValue(), classifier, internalSyntheticId);
         }
-        BigInteger bigIntValue = new BigInteger(name);
-        return SimplePrimitiveCoreInstances.newIntegerCoreInstance(bigIntValue, classifier, nextId());
+        if (value instanceof Long)
+        {
+            return SimplePrimitiveCoreInstances.newIntegerCoreInstance((Long) value, classifier, internalSyntheticId);
+        }
+        return SimplePrimitiveCoreInstances.newIntegerCoreInstance((BigInteger) value, classifier, internalSyntheticId);
     }
 
     public IntegerCoreInstance newIntegerCoreInstance(int value)

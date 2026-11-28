@@ -22,10 +22,13 @@ import org.finos.legend.pure.m3.navigation.Instance;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.PrimitiveUtilities;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiled;
+import org.finos.legend.pure.m4.ModelRepository;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
+
+import java.math.BigInteger;
 
 public class TestPrimitiveUtilities extends AbstractPureTestWithCoreCompiled
 {
@@ -59,5 +62,47 @@ public class TestPrimitiveUtilities extends AbstractPureTestWithCoreCompiled
         PrimitiveUtilities.forEachPrimitiveType(processorSupport, actual::add);
         Assert.assertEquals(expected, actual.toSet());
         Assert.assertEquals(actual.toSet().size(), actual.size());
+    }
+
+    @Test
+    public void testGetIntegerValueFromIntegerInstance()
+    {
+        assertIntegerValue(17, repository.newIntegerCoreInstance(17));
+        assertIntegerValue(Long.MIN_VALUE, repository.newIntegerCoreInstance(Long.MIN_VALUE));
+        assertIntegerValue(new BigInteger("123456789012345678901234567890"), repository.newIntegerCoreInstance(new BigInteger("123456789012345678901234567890")));
+    }
+
+    @Test
+    public void testGetIntegerValueFromName()
+    {
+        // Instances that are not IntegerCoreInstances, so only their names give their values
+        ModelRepository nameRepository = new ModelRepository();
+
+        assertIntegerValue(1, nameRepository.newUnknownTypeCoreInstance("000000000000000000001", null));
+        assertIntegerValue(-1, nameRepository.newUnknownTypeCoreInstance("-000000000000000000001", null));
+        assertIntegerValue(0, nameRepository.newUnknownTypeCoreInstance("-+-00000", null));
+        assertIntegerValue(5, nameRepository.newUnknownTypeCoreInstance("--5", null));
+        assertIntegerValue(-5, nameRepository.newUnknownTypeCoreInstance("+-+5", null));
+        assertIntegerValue(Integer.MAX_VALUE, nameRepository.newUnknownTypeCoreInstance("00000000000000000000002147483647", null));
+        assertIntegerValue(Integer.MIN_VALUE, nameRepository.newUnknownTypeCoreInstance("---2147483648", null));
+        assertIntegerValue(2147483648L, nameRepository.newUnknownTypeCoreInstance("--2147483648", null));
+        assertIntegerValue(Long.MAX_VALUE, nameRepository.newUnknownTypeCoreInstance("00000000000000000000009223372036854775807", null));
+        assertIntegerValue(Long.MIN_VALUE, nameRepository.newUnknownTypeCoreInstance("-+-+-9223372036854775808", null));
+        assertIntegerValue(new BigInteger("9223372036854775808"), nameRepository.newUnknownTypeCoreInstance("--09223372036854775808", null));
+        assertIntegerValue(new BigInteger("-123456789012345678901234567890"), nameRepository.newUnknownTypeCoreInstance("-000123456789012345678901234567890", null));
+
+        CoreInstance withSpace = nameRepository.newUnknownTypeCoreInstance(" 1", null);
+        Assert.assertThrows(NumberFormatException.class, () -> PrimitiveUtilities.getIntegerValue(withSpace));
+        CoreInstance onlySigns = nameRepository.newUnknownTypeCoreInstance("+-", null);
+        Assert.assertThrows(NumberFormatException.class, () -> PrimitiveUtilities.getIntegerValue(onlySigns));
+        CoreInstance notAnInteger = nameRepository.newUnknownTypeCoreInstance("1.0", null);
+        Assert.assertThrows(NumberFormatException.class, () -> PrimitiveUtilities.getIntegerValue(notAnInteger));
+    }
+
+    private static void assertIntegerValue(Number expected, CoreInstance instance)
+    {
+        Number actual = PrimitiveUtilities.getIntegerValue(instance);
+        Assert.assertEquals(instance.getName(), expected.getClass(), actual.getClass());
+        Assert.assertEquals(instance.getName(), expected, actual);
     }
 }

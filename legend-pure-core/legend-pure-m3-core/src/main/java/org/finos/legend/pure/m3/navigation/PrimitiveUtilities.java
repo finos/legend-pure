@@ -30,6 +30,7 @@ import org.finos.legend.pure.m4.coreinstance.primitive.date.DateFunctions;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.StrictTimeFunctions;
+import org.finos.legend.pure.m4.tools.NumberTools;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -129,29 +130,7 @@ public class PrimitiveUtilities
 
     public static Number getIntegerValue(CoreInstance instance)
     {
-        if (instance instanceof IntegerCoreInstance)
-        {
-            return ((IntegerCoreInstance) instance).getValue();
-        }
-
-        String name = instance.getName();
-        if (name.length() <= 20)
-        {
-            try
-            {
-                long l = Long.parseLong(name);
-                if ((Integer.MIN_VALUE <= l) && (l <= Integer.MAX_VALUE))
-                {
-                    return (int) l;
-                }
-                return l;
-            }
-            catch (NumberFormatException ignore)
-            {
-                // not an Integer or Long, fall back to BigInteger
-            }
-        }
-        return new BigInteger(name);
+        return (instance instanceof IntegerCoreInstance) ? ((IntegerCoreInstance) instance).getValue() : NumberTools.parsePureInteger(instance.getName());
     }
 
     public static Number getIntegerValue(CoreInstance instance, Integer defaultIfNull)
