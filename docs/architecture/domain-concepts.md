@@ -93,8 +93,8 @@ flowchart TD
 | Pure Type | Java type | Notes |
 |-----------|-----------|-------|
 | `String` | `String` | Unicode string |
-| `Integer` | `long` / `Long` | 64-bit integer |
-| `Float` | `double` / `Double` | 64-bit floating point |
+| `Integer` | `long` / `Long` | Integral number of unspecified precision; 64-bit in the compiled engine |
+| `Float` | `double` / `Double` | Floating-point number of unspecified precision; 64-bit in the compiled engine |
 | `Decimal` | `BigDecimal` | Arbitrary precision (precisePrimitives module) |
 | `Boolean` | `boolean` / `Boolean` | |
 | `Date` | `PureDate` | Legend-specific date type (includes strict date, datetime) |

@@ -312,8 +312,8 @@ straight off the AST.
 | Type | Example literals | Notes |
 |------|-----------------|-------|
 | `String` | `'hello'`, `'it\'s'` | Single-quoted; escape with `\'`. A [multi-line form](#multi-line-string-literals) `'''…'''` also exists |
-| `Integer` | `42`, `-7` | 64-bit signed |
-| `Float` | `3.14`, `-0.5` | 64-bit IEEE 754 |
+| `Integer` | `42`, `-7` | Integral number of unspecified precision |
+| `Float` | `3.14`, `-0.5` | Floating-point number of unspecified precision |
 | `Decimal` | `3.14d` | Arbitrary precision (precisePrimitives module) |
 | `Boolean` | `true`, `false` | |
 | `Date` | `%2024-01-15`, `%2024-01-15T10:30:00` | Legend date literal |
