@@ -29,11 +29,10 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
-import java.util.function.BiFunction;
 
 public class PureStringFormat
 {
-    public static String format(String formatString, Iterable<?> formatArgs, BiFunction<Object, ? super ExecutionSupport, ? extends String> toRepresentationFunction, ExecutionSupport executionSupport)
+    public static String format(String formatString, Iterable<?> formatArgs, ExecutionSupport executionSupport)
     {
         Iterator<?> argIterator = formatArgs.iterator();
         int index = 0;
@@ -63,7 +62,7 @@ public class PureStringFormat
                         case 'r':
                         {
                             Object arg = argIterator.next();
-                            builder.append(toRepresentationFunction.apply(arg, executionSupport));
+                            builder.append(CompiledSupport.pureToRepresentation(arg, executionSupport));
                             break;
                         }
                         case 'd':

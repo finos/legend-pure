@@ -29,7 +29,7 @@ public class Format extends AbstractNative
     @Override
     public String build(CoreInstance topLevelElement, CoreInstance functionExpression, ListIterable<String> transformedParams, ProcessorContext processorContext)
     {
-        return "CoreGen.format(" + transformedParams.get(0) + ", " + transformedParams.get(1) + ", es)";
+        return "CompiledSupport.format(" + transformedParams.get(0) + ", " + transformedParams.get(1) + ", es)";
     }
 
     @Override
@@ -40,7 +40,7 @@ public class Format extends AbstractNative
                 "            @Override\n" +
                 "            public Object value(String formatString, Object formatArgs, ExecutionSupport es)\n" +
                 "            {\n" +
-                "               return CoreGen.format(formatString, formatArgs, es);\n" +
+                "               return CompiledSupport.format(formatString, formatArgs, es);\n" +
                 "            }\n" +
                 "        }";
     }

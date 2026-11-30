@@ -892,9 +892,9 @@ public class CompiledSupport
         return ((strings == null) || strings.isEmpty()) ? (prefix + suffix) : strings.makeString(prefix, separator, suffix);
     }
 
-    public static String format(String formatString, Object formatArgs, BiFunction<Object, ? super ExecutionSupport, ? extends String> toRepresentationFunction, ExecutionSupport executionSupport)
+    public static String format(String formatString, Object formatArgs, ExecutionSupport executionSupport)
     {
-        return PureStringFormat.format(formatString, (formatArgs instanceof Iterable) ? (Iterable<?>) formatArgs : Lists.immutable.with(formatArgs), toRepresentationFunction, executionSupport);
+        return PureStringFormat.format(formatString, (formatArgs instanceof Iterable) ? (Iterable<?>) formatArgs : Lists.immutable.with(formatArgs), executionSupport);
     }
 
     /**
