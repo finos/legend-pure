@@ -95,11 +95,14 @@ flowchart TD
 | `String` | `String` | Unicode string |
 | `Integer` | `long` / `Long` | Integral number of unspecified precision; 64-bit in the compiled engine |
 | `Float` | `double` / `Double` | Floating-point number of unspecified precision; 64-bit in the compiled engine |
-| `Decimal` | `BigDecimal` | Arbitrary precision (precisePrimitives module) |
+| `Decimal` | `BigDecimal` | Decimal number of arbitrary precision |
 | `Boolean` | `boolean` / `Boolean` | |
-| `Date` | `PureDate` | Legend-specific date type (includes strict date, datetime) |
-| `StrictDate` | `PureDate` | Calendar date without time |
-| `DateTime` | `PureDate` | Date + time |
+| `Byte` | `byte` / `Byte` | Exactly 8 bits of binary data; not a numeric type |
+| `Date` | `PureDate` | Legend-specific date type; supertype of `StrictDate`, `DateTime`, and `LatestDate` |
+| `StrictDate` | `StrictDate` | Subtype of `Date`: calendar date without time |
+| `DateTime` | `DateTime` | Subtype of `Date`: date + time |
+| `LatestDate` | `LatestDate` | Subtype of `Date`: latest, open-ended record in milestoning |
+| `StrictTime` | `PureStrictTime` | Time of day without date or time zone |
 | `Number` | *(abstract)* | Supertype of `Integer`, `Float`, `Decimal` |
 | `Any` | *(abstract)* | Root type; every Pure type is a subtype |
 
