@@ -64,7 +64,6 @@ public class Format extends NativeFunction
     private String format(String formatString, ListIterable<? extends CoreInstance> formatArgs, Stack<MutableMap<String, CoreInstance>> resolvedTypeParameters, Stack<MutableMap<String, CoreInstance>> resolvedMultiplicityParameters, VariableContext variableContext, MutableStack<CoreInstance> functionExpressionCallStack, Profiler profiler, ProcessorSupport processorSupport, InstantiationContext instantiationContext, ExecutionSupport executionSupport) throws PureExecutionException
     {
         CoreInstance toStringFunction = processorSupport.package_getByUserPath("meta::pure::functions::string::toString_Any_1__String_1_");
-        CoreInstance toRepresentationFunction = processorSupport.package_getByUserPath("meta::pure::functions::string::toRepresentation_Any_1__String_1_");
         int argCounter = 0;
         int index = 0;
         int length = formatString.length();
@@ -96,10 +95,7 @@ public class Format extends NativeFunction
                         }
                         case 'r':
                         {
-                            CoreInstance arg = formatArgs.get(argCounter++);
-                            ListIterable<CoreInstance> params = Lists.immutable.with(ValueSpecificationBootstrap.wrapValueSpecification(arg, true, processorSupport));
-                            CoreInstance argString = this.functionExecution.executeLambdaFromNative(toRepresentationFunction, params, resolvedTypeParameters, resolvedMultiplicityParameters, variableContext, functionExpressionCallStack, profiler, instantiationContext, executionSupport);
-                            builder.append(Instance.getValueForMetaPropertyToOneResolved(argString, M3Properties.values, processorSupport).getName());
+                            builder.append(ToRepresentation.toRepresentation(formatArgs.get(argCounter++), processorSupport));
                             break;
                         }
                         case 'd':

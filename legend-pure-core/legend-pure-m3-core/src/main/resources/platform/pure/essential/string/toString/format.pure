@@ -177,6 +177,21 @@ function <<PCT.test>> meta::pure::functions::string::tests::format::testFormatRe
     assertEq('the quick brown fox jumps over the lazy %2014-01-01T00:00:00.000+0000', $f->eval(|format('the quick brown %s jumps over the lazy %r', ['fox', %2014-01-01T00:00:00.000])));
 }
 
+function <<test.Test>> meta::pure::functions::string::tests::format::testFormatReprWithControlCharacters():Boolean[1]
+{
+    assertEq('the quick brown fox jumps over the lazy \'dog\\tcat\\r\\n\'', format('the quick brown %s jumps over the lazy %r', ['fox', 'dog\tcat\r\n']));
+}
+
+function <<test.Test>> meta::pure::functions::string::tests::format::testFormatReprWithDecimal():Boolean[1]
+{
+    assertEq('the quick brown fox jumps over the lazy 3.14D', format('the quick brown %s jumps over the lazy %r', ['fox', 3.14d]));
+}
+
+function <<test.Test>> meta::pure::functions::string::tests::format::testFormatReprWithEnum():Boolean[1]
+{
+    assertEq('the quick brown fox jumps over the lazy meta::pure::functions::date::DurationUnit.DAYS', format('the quick brown %s jumps over the lazy %r', ['fox', meta::pure::functions::date::DurationUnit.DAYS]));
+}
+
 function <<test.Test>> meta::pure::functions::string::tests::format::testFormatInEval():Boolean[1]
 {
     assertEq('the quick brown fox jumps over the lazy dog', format_String_1__Any_MANY__String_1_->eval('the quick brown %s jumps over the lazy %s', ['fox', 'dog']));

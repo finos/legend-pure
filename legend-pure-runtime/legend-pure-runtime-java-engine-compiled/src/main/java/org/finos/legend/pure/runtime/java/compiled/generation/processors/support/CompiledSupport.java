@@ -45,6 +45,7 @@ import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.relationship.Ge
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.Any;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.Enum;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.Type;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.Unit;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.generics.GenericType;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.InstanceValue;
 import org.finos.legend.pure.m3.exception.PureAssertFailException;
@@ -55,6 +56,7 @@ import org.finos.legend.pure.m3.navigation.Instance;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
+import org.finos.legend.pure.m3.navigation.PrimitiveUtilities;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.profile.Profile;
 import org.finos.legend.pure.m3.pct.shared.PCTManifestLoader;
@@ -65,9 +67,11 @@ import org.finos.legend.pure.m4.coreinstance.AbstractCoreInstance;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.SourceInformation;
 import org.finos.legend.pure.m4.coreinstance.compileState.CompileState;
+import org.finos.legend.pure.m4.coreinstance.primitive.date.LatestDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
 import org.finos.legend.pure.m4.exception.PureException;
+import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
 import org.finos.legend.pure.runtime.java.compiled.compiler.MemoryClassLoader;
 import org.finos.legend.pure.runtime.java.compiled.compiler.MemoryFileManager;
 import org.finos.legend.pure.runtime.java.compiled.compiler.PureJavaCompileException;
@@ -1241,6 +1245,86 @@ public class CompiledSupport
                 throw new RuntimeException(e1);
             }
         }
+    }
+
+    /**
+     * The Pure representation of a value: the form it takes in Pure source, when it has one.
+     *
+     * @param value value
+     * @param es    execution support
+     * @return Pure representation of the value
+     */
+    public static String pureToRepresentation(Object value, ExecutionSupport es)
+    {
+        if (value instanceof String)
+        {
+            String string = (String) value;
+            return StringEscape.escape(new StringBuilder(string.length() + 2).append('\''), string).append('\'').toString();
+        }
+        if (value instanceof Boolean)
+        {
+            return primitiveToString(((Boolean) value).booleanValue());
+        }
+        if (value instanceof PureDate)
+        {
+            PureDate date = (PureDate) value;
+            return LatestDate.isLatestDate(date) ? "%latest" : ("%" + primitiveToString(date));
+        }
+        if (value instanceof PureStrictTime)
+        {
+            return "%" + primitiveToString((PureStrictTime) value);
+        }
+        if (value instanceof BigDecimal)
+        {
+            return primitiveToString((BigDecimal) value) + "D";
+        }
+        if (value instanceof Byte)
+        {
+            // no literal syntax: two hexadecimal digits in place of the id
+            return "<" + PrimitiveUtilities.byteToHexString((Byte) value) + " instanceOf " + M3Paths.Byte + ">";
+        }
+        if (value instanceof Number)
+        {
+            return primitiveToString((Number) value);
+        }
+        if (value instanceof Enum)
+        {
+            Enum enumValue = (Enum) value;
+            return typeToPath(((CompiledExecutionSupport) es).getProcessorSupport().getClassifier(enumValue)) + "." + enumValue._name();
+        }
+        if ((value instanceof org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement) && (((org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement) value)._name() != null))
+        {
+            return Pure.elementToPath((org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement) value, "::");
+        }
+        // a value with no literal syntax, such as a class instance
+        return "<" + Pure.manageId(value) + " instanceOf " + getTypePathForRepresentation(value, es) + ">";
+    }
+
+    private static String getTypePathForRepresentation(Object value, ExecutionSupport es)
+    {
+        if (value instanceof PureMap)
+        {
+            return M3Paths.Map;
+        }
+        if (value instanceof CoreInstance)
+        {
+            return typeToPath(((CompiledExecutionSupport) es).getProcessorSupport().getClassifier((CoreInstance) value));
+        }
+        throw new PureExecutionException("ERROR unhandled type for value: " + value + " (instance of " + value.getClass() + ")", Stacks.mutable.empty());
+    }
+
+    private static String typeToPath(CoreInstance type)
+    {
+        if (type instanceof Unit)
+        {
+            Unit unit = (Unit) type;
+            return typeToPath(unit._measure()) + "~" + unit._name();
+        }
+        if (type instanceof org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement)
+        {
+            return Pure.elementToPath((org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement) type, "::");
+        }
+        return PackageableElement.getUserPathForPackageableElement(type);
     }
 
     public static String primitiveToString(boolean value)

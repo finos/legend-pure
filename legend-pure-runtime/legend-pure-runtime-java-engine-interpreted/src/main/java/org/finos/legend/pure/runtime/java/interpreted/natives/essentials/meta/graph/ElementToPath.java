@@ -51,11 +51,23 @@ public class ElementToPath extends NativeFunction
         CoreInstance element = Instance.getValueForMetaPropertyToOneResolved(params.get(0), M3Properties.values, processorSupport);
         String separator = PrimitiveUtilities.getStringValue(Instance.getValueForMetaPropertyToOneResolved(params.get(1), M3Properties.values, processorSupport));
         boolean includeRoot = PrimitiveUtilities.getBooleanValue(Instance.getValueForMetaPropertyToOneResolved(params.get(2), M3Properties.values, processorSupport));
-        String path = includeRoot ? getPathWithRoot(element, separator) : getPathWithoutRoot(element, separator);
-        return ValueSpecificationBootstrap.newStringLiteral(this.repository, path, processorSupport);
+        return ValueSpecificationBootstrap.newStringLiteral(this.repository, elementToPath(element, separator, includeRoot), processorSupport);
     }
 
-    private String getPathWithRoot(CoreInstance element, String separator)
+    /**
+     * The path of a packageable element, as Pure's {@code elementToPath} gives it.
+     *
+     * @param element     packageable element
+     * @param separator   separator between the elements of the path
+     * @param includeRoot whether to include the root package at the head of the path
+     * @return path of the element
+     */
+    public static String elementToPath(CoreInstance element, String separator, boolean includeRoot)
+    {
+        return includeRoot ? getPathWithRoot(element, separator) : getPathWithoutRoot(element, separator);
+    }
+
+    private static String getPathWithRoot(CoreInstance element, String separator)
     {
         CoreInstance pkg = element.getValueForMetaPropertyToOne(M3Properties._package);
         String name = getName(element);
@@ -69,7 +81,7 @@ public class ElementToPath extends NativeFunction
         return builder.append(name).toString();
     }
 
-    private String getPathWithoutRoot(CoreInstance element, String separator)
+    private static String getPathWithoutRoot(CoreInstance element, String separator)
     {
         String name = getName(element);
         CoreInstance pkg = element.getValueForMetaPropertyToOne(M3Properties._package);
@@ -92,7 +104,7 @@ public class ElementToPath extends NativeFunction
         return M3Paths.Root.equals(path) ? "" : path;
     }
 
-    private String getName(CoreInstance element)
+    private static String getName(CoreInstance element)
     {
         return PrimitiveUtilities.getStringValue(element.getValueForMetaPropertyToOne(M3Properties.name), "");
     }

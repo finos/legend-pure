@@ -188,6 +188,7 @@ import org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string.
 import org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string.parse.ParsePrimitiveInteger;
 import org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string.split.Split;
 import org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string.toString.Format;
+import org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string.toString.ToRepresentation;
 import org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string.toString.ToString;
 import org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string.trim.LTrim;
 import org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string.trim.RTrim;
@@ -575,6 +576,7 @@ public class FunctionExecutionInterpreted implements FunctionExecution
         this.nativeFunctions.put("split_String_1__String_1__String_MANY_", new Split(repository));
         //  ToString
         this.nativeFunctions.put("format_String_1__Any_MANY__String_1_", new Format(repository, this));
+        this.nativeFunctions.put("toRepresentation_Any_1__String_1_", new ToRepresentation(repository));
         this.nativeFunctions.put("toString_Any_1__String_1_", new ToString(repository, this));
         //  Trim
         this.nativeFunctions.put("ltrim_String_1__String_1_", new LTrim(this, repository));

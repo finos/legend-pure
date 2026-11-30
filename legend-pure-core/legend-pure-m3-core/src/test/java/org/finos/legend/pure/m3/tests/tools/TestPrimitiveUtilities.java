@@ -29,6 +29,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.math.BigInteger;
+import java.util.Locale;
 
 public class TestPrimitiveUtilities extends AbstractPureTestWithCoreCompiled
 {
@@ -62,6 +63,24 @@ public class TestPrimitiveUtilities extends AbstractPureTestWithCoreCompiled
         PrimitiveUtilities.forEachPrimitiveType(processorSupport, actual::add);
         Assert.assertEquals(expected, actual.toSet());
         Assert.assertEquals(actual.toSet().size(), actual.size());
+    }
+
+    @Test
+    public void testByteToHexString()
+    {
+        Assert.assertEquals("00", PrimitiveUtilities.byteToHexString((byte) 0));
+        Assert.assertEquals("01", PrimitiveUtilities.byteToHexString((byte) 1));
+        Assert.assertEquals("0A", PrimitiveUtilities.byteToHexString((byte) 10));
+        Assert.assertEquals("10", PrimitiveUtilities.byteToHexString((byte) 16));
+        Assert.assertEquals("7F", PrimitiveUtilities.byteToHexString(Byte.MAX_VALUE));
+        Assert.assertEquals("80", PrimitiveUtilities.byteToHexString(Byte.MIN_VALUE));
+        Assert.assertEquals("FF", PrimitiveUtilities.byteToHexString((byte) -1));
+
+        // every byte, against an independent rendering
+        for (int i = Byte.MIN_VALUE; i <= Byte.MAX_VALUE; i++)
+        {
+            Assert.assertEquals(String.format(Locale.ROOT, "%02X", i & 0xFF), PrimitiveUtilities.byteToHexString((byte) i));
+        }
     }
 
     @Test

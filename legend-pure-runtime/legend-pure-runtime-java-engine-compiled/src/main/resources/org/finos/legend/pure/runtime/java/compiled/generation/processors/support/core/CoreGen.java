@@ -164,7 +164,7 @@ public class CoreGen extends CoreHelper
 
     public static String toRepresentation(Object any, ExecutionSupport es)
     {
-        return org.finos.legend.pure.generated.platform_pure_essential_string_toString_toRepresentation.Root_meta_pure_functions_string_toRepresentation_Any_1__String_1_(any, es);
+        return CompiledSupport.pureToRepresentation(any, es);
     }
 
     public static RichIterable<? extends Root_meta_pure_functions_lang_KeyValue> processKeyExpressions(java.lang.Class<?> _class, Object instance, RichIterable<? extends Root_meta_pure_functions_lang_KeyValue> keyExpressions, ExecutionSupport es)
