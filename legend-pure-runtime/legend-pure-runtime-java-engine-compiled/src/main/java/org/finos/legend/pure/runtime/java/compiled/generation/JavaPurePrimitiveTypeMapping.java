@@ -127,6 +127,10 @@ public class JavaPurePrimitiveTypeMapping
         {
             return "LatestDate.instance";
         }
+        if (support.instance_instanceOf(instance, M3Paths.StrictTime))
+        {
+            return "org.finos.legend.pure.m4.coreinstance.primitive.strictTime.StrictTimeFormat.parseStrictTime(\"" + instance.getName() + "\")";
+        }
         if (support.instance_instanceOf(instance, M3Paths.InstanceValue))
         {
             return ValueSpecificationProcessor.processValueSpecification(instance, processorContext);
