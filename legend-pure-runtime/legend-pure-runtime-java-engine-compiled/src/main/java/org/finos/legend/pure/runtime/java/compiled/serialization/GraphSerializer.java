@@ -134,6 +134,10 @@ public class GraphSerializer
             {
                 return Long.valueOf(value.getName());
             }
+            if (processorSupport.instance_instanceOf(value, M3Paths.Byte))
+            {
+                return Byte.valueOf(value.getName());
+            }
             if (processorSupport.instance_instanceOf(value, M3Paths.Float))
             {
                 return Double.valueOf(value.getName());
