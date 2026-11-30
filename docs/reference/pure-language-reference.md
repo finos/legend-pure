@@ -312,13 +312,16 @@ straight off the AST.
 | Type | Example literals | Notes |
 |------|-----------------|-------|
 | `String` | `'hello'`, `'it\'s'` | Single-quoted; escape with `\'`. A [multi-line form](#multi-line-string-literals) `'''…'''` also exists |
-| `Integer` | `42`, `-7` | 64-bit signed |
-| `Float` | `3.14`, `-0.5` | 64-bit IEEE 754 |
-| `Decimal` | `3.14d` | Arbitrary precision (precisePrimitives module) |
+| `Integer` | `42`, `-7` | Integral number of unspecified precision |
+| `Float` | `3.14`, `-0.5` | Floating-point number of unspecified precision |
+| `Decimal` | `3.14d` | Decimal number of arbitrary precision |
 | `Boolean` | `true`, `false` | |
-| `Date` | `%2024-01-15`, `%2024-01-15T10:30:00` | Legend date literal |
-| `StrictDate` | `%2024-01-15` | Calendar date, no time |
-| `DateTime` | `%2024-01-15T10:30:00+0000` | Date + time with optional TZ offset |
+| `Byte` | *(no literal)* | Exactly 8 bits of binary data. Not a numeric type: not a subtype of `Number` |
+| `Date` | `%2024`, `%2024-01` | Supertype of `StrictDate`, `DateTime`, and `LatestDate`. A literal with only a year, or a year and month, is a plain `Date` |
+| `StrictDate` | `%2024-01-15` | Subtype of `Date`: calendar date, no time |
+| `DateTime` | `%2024-01-15T10:30:00+0000` | Subtype of `Date`: date + time with optional TZ offset |
+| `LatestDate` | `%latest` | Subtype of `Date`: the latest, open-ended record in [milestoning](#11-milestoning-temporal-data) |
+| `StrictTime` | `%10:30`, `%10:30:15.25` | Time of day, no date or time zone; not a subtype of `Date` |
 | `Number` | *(abstract)* | Supertype of `Integer`, `Float`, `Decimal` |
 | `Any` | *(abstract)* | Root type; every Pure type is a subtype |
 

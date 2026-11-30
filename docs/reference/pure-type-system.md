@@ -19,9 +19,12 @@ Any                          ← top: every type is a subtype of Any
  │    ├── Float
  │    └── Decimal
  ├── Boolean
+ ├── Byte
  ├── Date
  │    ├── StrictDate
- │    └── DateTime
+ │    ├── DateTime
+ │    └── LatestDate
+ ├── StrictTime
  ├── <user-defined classes>
  └── <enumerations>
         ↑
