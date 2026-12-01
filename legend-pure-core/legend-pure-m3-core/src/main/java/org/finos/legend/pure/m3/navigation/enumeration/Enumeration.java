@@ -14,11 +14,28 @@
 
 package org.finos.legend.pure.m3.navigation.enumeration;
 
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.Any;
+import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.M3Properties;
+import org.finos.legend.pure.m3.navigation.ProcessorSupport;
+import org.finos.legend.pure.m4.coreinstance.AbstractCoreInstanceWrapper;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 
 public class Enumeration
 {
+    public static boolean isEnumeration(CoreInstance type, ProcessorSupport processorSupport)
+    {
+        if (type == null)
+        {
+            return false;
+        }
+        if (type instanceof org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.Enumeration)
+        {
+            return true;
+        }
+        return (!(type instanceof Any) || (type instanceof AbstractCoreInstanceWrapper)) && processorSupport.instance_instanceOf(type, M3Paths.Enumeration);
+    }
+
     public static CoreInstance findEnum(CoreInstance enumeration, String name)
     {
         return enumeration.getValueInValueForMetaPropertyToManyWithKey(M3Properties.values, M3Properties.name, name);

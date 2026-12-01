@@ -42,6 +42,7 @@ import java.util.function.Function;
 public class PrimitiveUtilities
 {
     private static final ImmutableSet<String> PRIMITIVE_TYPE_NAMES = ModelRepository.PRIMITIVE_TYPE_NAMES.newWith(M3Paths.Number);
+    private static final char[] HEX_DIGITS = "0123456789ABCDEF".toCharArray();
 
     private PrimitiveUtilities()
     {
@@ -66,6 +67,18 @@ public class PrimitiveUtilities
     public static byte getByteValue(CoreInstance instance, byte defaultIfNull)
     {
         return (instance == null) ? defaultIfNull : getByteValue(instance);
+    }
+
+    /**
+     * Two uppercase hexadecimal digits for a byte, high digit first, from {@code 00} to {@code FF}. This is the string
+     * form {@code toString} gives a {@code Byte}.
+     *
+     * @param value byte
+     * @return byte as two hexadecimal digits
+     */
+    public static String byteToHexString(byte value)
+    {
+        return new String(new char[]{HEX_DIGITS[(value >>> 4) & 0xF], HEX_DIGITS[value & 0xF]});
     }
 
     public static PureDate getDateValue(CoreInstance instance)

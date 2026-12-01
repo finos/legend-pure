@@ -16,25 +16,13 @@ package org.finos.legend.pure.runtime.java.compiled.generation.processors.suppor
 
 import org.eclipse.collections.api.factory.Lists;
 import org.finos.legend.pure.m3.exception.PureExecutionException;
-import org.finos.legend.pure.m3.execution.ExecutionSupport;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.DateFunctions;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.LatestDate;
 import org.junit.Assert;
 import org.junit.Test;
 
-import java.util.function.BiFunction;
-
 public class TestPureStringFormat
 {
-    /**
-     * Only the paths that need no execution support are exercised here, which is every path that
-     * can fail on the format string or on the argument rather than inside a nested Pure call.
-     */
-    private static final BiFunction<Object, ? super ExecutionSupport, ? extends String> TO_REPRESENTATION = (value, es) ->
-    {
-        throw new AssertionError("toRepresentation should not have been reached");
-    };
-
     @Test
     public void testFormatWrites()
     {
@@ -113,9 +101,13 @@ public class TestPureStringFormat
         Assert.assertNotNull(formatString, e.getCause());
     }
 
+    /**
+     * Format with no execution support. Only the paths that need none are exercised here, which is every path that
+     * can fail on the format string or on the argument rather than inside a nested Pure call.
+     */
     private static String format(String formatString, Object... formatArgs)
     {
-        return PureStringFormat.format(formatString, Lists.mutable.with(formatArgs), TO_REPRESENTATION, null);
+        return PureStringFormat.format(formatString, Lists.mutable.with(formatArgs), null);
     }
 
     private static Object date(String date)

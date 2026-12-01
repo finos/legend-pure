@@ -24,6 +24,8 @@ quotes or escapes. This can yield ambiguous results; e.g., `1->toString()` and `
 give the same result. Use `toRepresentation(Any[1]):String[1]` when you want the form a value would
 take in Pure source, with strings quoted and escaped.
 
+A `Byte` is rendered as two uppercase hexadecimal digits, from `00` to `FF`.
+
 If a Class defines a qualified property `toString()` returning `String[1]`, it will be called by this
 function to generate string renderings for its instances.
 

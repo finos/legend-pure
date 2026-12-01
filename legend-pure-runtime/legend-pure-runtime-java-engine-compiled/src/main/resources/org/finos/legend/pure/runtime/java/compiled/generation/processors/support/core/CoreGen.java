@@ -53,7 +53,6 @@ import org.finos.legend.pure.runtime.java.compiled.generation.processors.support
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.function.SharedPureFunction;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.function.defended.DefendedFunction;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.function.defended.DefendedFunction0;
-import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.function.defended.DefendedFunction2;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.function.defended.DefendedProcedure;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.map.PureMap;
 import org.finos.legend.pure.runtime.java.compiled.metadata.ClassCache;
@@ -149,22 +148,6 @@ public class CoreGen extends CoreHelper
     public static Object newObject(Class<?> aClass, String name, RichIterable<? extends KeyExpression> keyExpressions, ExecutionSupport es)
     {
         return Pure.newObject(bridge, aClass, name, keyExpressions, es);
-    }
-
-    public static String format(String formatString, Object formatArgs, ExecutionSupport es)
-    {
-        return CompiledSupport.format(formatString, formatArgs, new DefendedFunction2<Object, ExecutionSupport, String>()
-        {
-            public String value(Object any, ExecutionSupport executionSupport)
-            {
-                return toRepresentation(any, executionSupport);
-            }
-        }, es);
-    }
-
-    public static String toRepresentation(Object any, ExecutionSupport es)
-    {
-        return org.finos.legend.pure.generated.platform_pure_essential_string_toString_toRepresentation.Root_meta_pure_functions_string_toRepresentation_Any_1__String_1_(any, es);
     }
 
     public static RichIterable<? extends Root_meta_pure_functions_lang_KeyValue> processKeyExpressions(java.lang.Class<?> _class, Object instance, RichIterable<? extends Root_meta_pure_functions_lang_KeyValue> keyExpressions, ExecutionSupport es)

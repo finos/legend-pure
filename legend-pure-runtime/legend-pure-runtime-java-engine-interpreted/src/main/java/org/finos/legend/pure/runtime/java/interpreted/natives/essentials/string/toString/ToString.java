@@ -17,15 +17,17 @@ package org.finos.legend.pure.runtime.java.interpreted.natives.essentials.string
 import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.map.MutableMap;
 import org.eclipse.collections.api.stack.MutableStack;
-import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.compiler.Context;
 import org.finos.legend.pure.m3.navigation.Instance;
+import org.finos.legend.pure.m3.navigation.M3Paths;
+import org.finos.legend.pure.m3.navigation.M3Properties;
+import org.finos.legend.pure.m3.navigation.PrimitiveUtilities;
+import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.ValueSpecificationBootstrap;
 import org.finos.legend.pure.m3.navigation._class._Class;
 import org.finos.legend.pure.m3.navigation.type.Type;
-import org.finos.legend.pure.m3.navigation.ProcessorSupport;
-import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.ModelRepository;
+import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.runtime.java.interpreted.ExecutionSupport;
 import org.finos.legend.pure.runtime.java.interpreted.FunctionExecutionInterpreted;
 import org.finos.legend.pure.runtime.java.interpreted.VariableContext;
@@ -53,7 +55,8 @@ public class ToString extends NativeFunction
         CoreInstance type = processorSupport.getClassifier(value);
         if (Type.isPrimitiveType(type, processorSupport))
         {
-            return ValueSpecificationBootstrap.newStringLiteral(this.repository, value.getName(), processorSupport);
+            String string = M3Paths.Byte.equals(type.getName()) ? PrimitiveUtilities.byteToHexString(PrimitiveUtilities.getByteValue(value)) : value.getName();
+            return ValueSpecificationBootstrap.newStringLiteral(this.repository, string, processorSupport);
         }
         else
         {

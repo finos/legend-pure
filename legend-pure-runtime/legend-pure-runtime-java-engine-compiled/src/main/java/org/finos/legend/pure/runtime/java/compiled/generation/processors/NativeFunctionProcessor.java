@@ -155,6 +155,7 @@ import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives.essentials.string._boolean.StartsWith;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives.essentials.string.operation.Substring2;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives.essentials.string.operation.Substring3;
+import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives.essentials.string.toString.ToRepresentation;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives.essentials.string.toString.ToString;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives.essentials.string.trim.LTrim;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives.essentials.string.trim.RTrim;
@@ -541,6 +542,7 @@ public class NativeFunctionProcessor
         registerNative(map, new Split());
         //  toString
         registerNative(map, new Format());
+        registerNative(map, new ToRepresentation());
         registerNative(map, new ToString());
         //  Trim
         registerNative(map, new LTrim());
