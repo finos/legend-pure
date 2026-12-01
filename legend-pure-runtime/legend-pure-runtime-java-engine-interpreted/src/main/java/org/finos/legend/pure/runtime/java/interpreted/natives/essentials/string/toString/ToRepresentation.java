@@ -21,9 +21,11 @@ import org.finos.legend.pure.m3.compiler.Context;
 import org.finos.legend.pure.m3.navigation.Instance;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.M3Properties;
+import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
 import org.finos.legend.pure.m3.navigation.PrimitiveUtilities;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.ValueSpecificationBootstrap;
+import org.finos.legend.pure.m3.navigation.enumeration.Enumeration;
 import org.finos.legend.pure.m3.navigation.measure.Measure;
 import org.finos.legend.pure.m3.navigation.type.Type;
 import org.finos.legend.pure.m4.ModelRepository;
@@ -105,11 +107,11 @@ public class ToRepresentation extends NativeFunction
                 }
             }
         }
-        if (processorSupport.instance_instanceOf(type, M3Paths.Enumeration))
+        if (Enumeration.isEnumeration(type, processorSupport))
         {
             return ElementToPath.elementToPath(type, "::", false) + "." + value.getName();
         }
-        if (processorSupport.instance_instanceOf(value, M3Paths.PackageableElement) && (value.getValueForMetaPropertyToOne(M3Properties.name) != null))
+        if (PackageableElement.isPackageableElement(value, processorSupport) && (value.getValueForMetaPropertyToOne(M3Properties.name) != null))
         {
             return ElementToPath.elementToPath(value, "::", false);
         }
