@@ -52,7 +52,9 @@ public class ToRepresentation extends NativeFunction
     @Override
     public CoreInstance execute(ListIterable<? extends CoreInstance> params, Stack<MutableMap<String, CoreInstance>> resolvedTypeParameters, Stack<MutableMap<String, CoreInstance>> resolvedMultiplicityParameters, VariableContext variableContext, MutableStack<CoreInstance> functionExpressionCallStack, Profiler profiler, InstantiationContext instantiationContext, ExecutionSupport executionSupport, Context context, ProcessorSupport processorSupport)
     {
-        CoreInstance value = Instance.getValueForMetaPropertyToOneResolved(params.get(0), M3Properties.values, processorSupport);
+        // a quantity can arrive as the instance value that holds it, which has no further wrapper to take it out of
+        CoreInstance param = params.get(0);
+        CoreInstance value = Measure.isUnitInstance(param, processorSupport) ? param : Instance.getValueForMetaPropertyToOneResolved(param, M3Properties.values, processorSupport);
         return ValueSpecificationBootstrap.newStringLiteral(this.repository, toRepresentation(value, processorSupport), processorSupport);
     }
 
@@ -65,6 +67,10 @@ public class ToRepresentation extends NativeFunction
      */
     public static String toRepresentation(CoreInstance value, ProcessorSupport processorSupport)
     {
+        if (Measure.isUnitInstance(value, processorSupport))
+        {
+            return toQuantityRepresentation(value, processorSupport);
+        }
         CoreInstance type = processorSupport.getClassifier(value);
         if (Type.isPrimitiveType(type, processorSupport))
         {
@@ -111,6 +117,10 @@ public class ToRepresentation extends NativeFunction
         {
             return ElementToPath.elementToPath(type, "::", false) + "." + value.getName();
         }
+        if (Measure.isUnit(value, processorSupport))
+        {
+            return Measure.getUserPathForUnit(value);
+        }
         if (PackageableElement.isPackageableElement(value, processorSupport) && (value.getValueForMetaPropertyToOne(M3Properties.name) != null))
         {
             return ElementToPath.elementToPath(value, "::", false);
@@ -118,19 +128,21 @@ public class ToRepresentation extends NativeFunction
         return toInstanceOfRepresentation(value, type, processorSupport);
     }
 
+    private static String toQuantityRepresentation(CoreInstance quantity, ProcessorSupport processorSupport)
+    {
+        // the number can be wrapped in a further instance value, as for getUnitValue
+        CoreInstance number = Instance.getValueForMetaPropertyToOneResolved(quantity, M3Properties.values, M3Properties.values, processorSupport);
+        if (number == null)
+        {
+            number = Instance.getValueForMetaPropertyToOneResolved(quantity, M3Properties.values, processorSupport);
+        }
+        CoreInstance unit = Instance.getValueForMetaPropertyToOneResolved(quantity, M3Properties.genericType, M3Properties.rawType, processorSupport);
+        return toRepresentation(number, processorSupport) + " " + Measure.getUserPathForUnit(unit);
+    }
+
     private static String toInstanceOfRepresentation(CoreInstance value, CoreInstance type, ProcessorSupport processorSupport)
     {
-        StringBuilder builder = new StringBuilder("<").append(value.getName()).append(" instanceOf ");
-        if (Measure.isUnit(type, processorSupport))
-        {
-            CoreInstance measure = type.getValueForMetaPropertyToOne(M3Properties.measure);
-            builder.append(ElementToPath.elementToPath(measure, "::", false))
-                    .append('~').append(PrimitiveUtilities.getStringValue(type.getValueForMetaPropertyToOne(M3Properties.name)));
-        }
-        else
-        {
-            builder.append(ElementToPath.elementToPath(type, "::", false));
-        }
-        return builder.append('>').toString();
+        String typePath = Measure.isUnit(type, processorSupport) ? Measure.getUserPathForUnit(type) : ElementToPath.elementToPath(type, "::", false);
+        return "<" + value.getName() + " instanceOf " + typePath + ">";
     }
 }

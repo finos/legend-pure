@@ -1287,10 +1287,19 @@ public class CompiledSupport
         {
             return primitiveToString((Number) value);
         }
+        if (value instanceof QuantityCoreInstance)
+        {
+            QuantityCoreInstance quantity = (QuantityCoreInstance) value;
+            return pureToRepresentation(quantity.getValue(), es) + " " + quantity.getUnitPath();
+        }
         if (value instanceof Enum)
         {
             Enum enumValue = (Enum) value;
             return typeToPath(((CompiledExecutionSupport) es).getProcessorSupport().getClassifier(enumValue)) + "." + enumValue._name();
+        }
+        if (value instanceof Unit)
+        {
+            return typeToPath((Unit) value);
         }
         if ((value instanceof org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement) && (((org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement) value)._name() != null))
         {

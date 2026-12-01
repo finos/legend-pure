@@ -192,6 +192,17 @@ function <<test.Test>> meta::pure::functions::string::tests::format::testFormatR
     assertEq('the quick brown fox jumps over the lazy meta::pure::functions::date::DurationUnit.DAYS', format('the quick brown %s jumps over the lazy %r', ['fox', meta::pure::functions::date::DurationUnit.DAYS]));
 }
 
+function <<test.Test>> meta::pure::functions::string::tests::format::testFormatReprWithUnit():Boolean[1]
+{
+    assertEq('the quick brown fox jumps over the lazy meta::pure::functions::meta::tests::model::RomanLength~Pes', format('the quick brown %s jumps over the lazy %r', ['fox', meta::pure::functions::meta::tests::model::RomanLength~Pes]));
+}
+
+function <<test.Test>> meta::pure::functions::string::tests::format::testFormatReprWithQuantity():Boolean[1]
+{
+    assertEq('the quick brown fox jumps over the lazy 5 meta::pure::functions::meta::tests::model::RomanLength~Pes', format('the quick brown %s jumps over the lazy %r', ['fox', 5 meta::pure::functions::meta::tests::model::RomanLength~Pes]));
+    assertEq('5 meta::pure::functions::meta::tests::model::RomanLength~Pes', format('%r', 5 meta::pure::functions::meta::tests::model::RomanLength~Pes));
+}
+
 function <<test.Test>> meta::pure::functions::string::tests::format::testFormatInEval():Boolean[1]
 {
     assertEq('the quick brown fox jumps over the lazy dog', format_String_1__Any_MANY__String_1_->eval('the quick brown %s jumps over the lazy %s', ['fox', 'dog']));
