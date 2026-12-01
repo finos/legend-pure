@@ -22,8 +22,8 @@ This differs from `toString(Any[1]):String[1]`, which gives the plain human-read
 Here strings are quoted and escaped, dates and times carry their `%` prefix, decimals their `D`
 suffix, and enum values the path of their enumeration, so the result can be read back as Pure. A
 packageable element is rendered as its path. A value with no literal syntax, such as a class
-instance, is rendered as `<id instanceOf Type>`, and a `Byte` the same way, with two uppercase
-hexadecimal digits in place of the id: `<0A instanceOf Byte>`.
+instance, is rendered as `<id instanceOf Type>`, and a `Byte` the same way, with the two hexadecimal
+digits of its `toString` form in place of the id: `<0A instanceOf Byte>`.
 
 A string is escaped so that it reads back as the same string. A backslash goes before `'` and `\`;
 backspace, tab, line feed, form feed, and carriage return are written as `\b`, `\t`, `\n`, `\f`, and

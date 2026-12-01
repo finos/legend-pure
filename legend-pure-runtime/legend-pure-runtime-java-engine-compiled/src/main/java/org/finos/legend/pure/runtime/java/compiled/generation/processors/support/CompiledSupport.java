@@ -1142,7 +1142,7 @@ public class CompiledSupport
 
     public static String pureToString(byte value, ExecutionSupport es)
     {
-        return primitiveToString(value);
+        return PrimitiveUtilities.byteToHexString(value);
     }
 
     public static String pureToString(int value, ExecutionSupport es)
@@ -1172,7 +1172,7 @@ public class CompiledSupport
 
     public static String pureToString(Number value, ExecutionSupport es)
     {
-        return primitiveToString(value);
+        return (value instanceof Byte) ? PrimitiveUtilities.byteToHexString((Byte) value) : primitiveToString(value);
     }
 
     public static String pureToString(PureDate value, ExecutionSupport es)

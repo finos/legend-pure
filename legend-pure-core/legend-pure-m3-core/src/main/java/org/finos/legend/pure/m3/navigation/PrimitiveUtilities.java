@@ -70,7 +70,8 @@ public class PrimitiveUtilities
     }
 
     /**
-     * Two uppercase hexadecimal digits for a byte, high digit first, from {@code 00} to {@code FF}.
+     * Two uppercase hexadecimal digits for a byte, high digit first, from {@code 00} to {@code FF}. This is the string
+     * form {@code toString} gives a {@code Byte}.
      *
      * @param value byte
      * @return byte as two hexadecimal digits
