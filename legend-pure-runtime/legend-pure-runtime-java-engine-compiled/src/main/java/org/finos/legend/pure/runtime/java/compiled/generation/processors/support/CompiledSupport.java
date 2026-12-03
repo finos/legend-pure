@@ -20,7 +20,6 @@ import org.eclipse.collections.api.RichIterable;
 import org.eclipse.collections.api.block.function.Function2;
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.factory.Maps;
-import org.eclipse.collections.api.factory.Stacks;
 import org.eclipse.collections.api.list.ImmutableList;
 import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.list.MutableList;
@@ -227,7 +226,7 @@ public class CompiledSupport
         if (list == null)
         {
             String message = "The system is trying to get an element at offset " + offset + " where the collection is of size 0";
-            throw new PureExecutionException(sourceInformation, message, Stacks.mutable.empty());
+            throw new PureExecutionException(sourceInformation, message);
         }
         if (list instanceof ListIterable)
         {
@@ -238,7 +237,7 @@ public class CompiledSupport
             catch (IndexOutOfBoundsException e)
             {
                 String message = "The system is trying to get an element at offset " + offset + " where the collection is of size " + ((ListIterable<?>) list).size();
-                throw new PureExecutionException(sourceInformation, message, Stacks.mutable.empty());
+                throw new PureExecutionException(sourceInformation, message);
             }
         }
         if (list instanceof List)
@@ -250,7 +249,7 @@ public class CompiledSupport
             catch (IndexOutOfBoundsException e)
             {
                 String message = "The system is trying to get an element at offset " + offset + " where the collection is of size " + ((List<?>) list).size();
-                throw new PureExecutionException(sourceInformation, message, Stacks.mutable.empty());
+                throw new PureExecutionException(sourceInformation, message);
             }
         }
         if (list instanceof Iterable)
@@ -258,7 +257,7 @@ public class CompiledSupport
             if (offset < 0)
             {
                 String message = "The system is trying to get an element at offset " + offset + " where the collection is of size " + Iterate.sizeOf((Iterable<?>) list);
-                throw new PureExecutionException(sourceInformation, message, Stacks.mutable.empty());
+                throw new PureExecutionException(sourceInformation, message);
             }
             long size = 0;
             for (Object item : (Iterable<?>) list)
@@ -270,11 +269,11 @@ public class CompiledSupport
                 size++;
             }
             String message = "The system is trying to get an element at offset " + offset + " where the collection is of size " + size;
-            throw new PureExecutionException(sourceInformation, message, Stacks.mutable.empty());
+            throw new PureExecutionException(sourceInformation, message);
         }
         if (offset != 0)
         {
-            throw new PureExecutionException(sourceInformation, "The system is trying to get an element at offset " + offset + " where the collection is of size 1", Stacks.mutable.empty());
+            throw new PureExecutionException(sourceInformation, "The system is trying to get an element at offset " + offset + " where the collection is of size 1");
         }
         return list;
     }
@@ -341,7 +340,7 @@ public class CompiledSupport
     {
         if (object == null)
         {
-            throw new PureExecutionException(sourceInformation, message != null ? message : "Cannot cast a collection of size 0 to multiplicity [1]", Stacks.mutable.empty());
+            throw new PureExecutionException(sourceInformation, message != null ? message : "Cannot cast a collection of size 0 to multiplicity [1]");
         }
         if (object instanceof RichIterable)
         {
@@ -355,7 +354,7 @@ public class CompiledSupport
         int size = (objects == null) ? 0 : objects.size();
         if (size != 1)
         {
-            throw new PureExecutionException(sourceInformation, message != null ? message : "Cannot cast a collection of size " + size + " to multiplicity [1]", Stacks.mutable.empty());
+            throw new PureExecutionException(sourceInformation, message != null ? message : "Cannot cast a collection of size " + size + " to multiplicity [1]");
         }
         return objects.getAny();
     }
@@ -395,7 +394,7 @@ public class CompiledSupport
         T value = iterator.next();
         if (iterator.hasNext())
         {
-            throw new PureExecutionException(sourceInfo, "Expected at most one object, but found many", Stacks.mutable.empty());
+            throw new PureExecutionException(sourceInfo, "Expected at most one object, but found many");
         }
         return value;
     }
@@ -431,7 +430,7 @@ public class CompiledSupport
             int size = ((RichIterable<?>) object).size();
             if (lowerBound > size || (upperBound != -1 && size > upperBound))
             {
-                throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size " + size + " to multiplicity " + print(lowerBound, upperBound), Stacks.mutable.empty());
+                throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size " + size + " to multiplicity " + print(lowerBound, upperBound));
             }
         }
         return CompiledSupport.toPureCollection(object);
@@ -1319,7 +1318,7 @@ public class CompiledSupport
         {
             return typeToPath(((CompiledExecutionSupport) es).getProcessorSupport().getClassifier((CoreInstance) value));
         }
-        throw new PureExecutionException("ERROR unhandled type for value: " + value + " (instance of " + value.getClass() + ")", Stacks.mutable.empty());
+        throw new PureExecutionException("ERROR unhandled type for value: " + value + " (instance of " + value.getClass() + ")");
     }
 
     private static String typeToPath(CoreInstance type)
