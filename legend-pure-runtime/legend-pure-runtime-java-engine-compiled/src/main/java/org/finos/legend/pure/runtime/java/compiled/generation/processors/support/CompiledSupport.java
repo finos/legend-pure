@@ -1255,6 +1255,7 @@ public class CompiledSupport
      */
     public static String pureToRepresentation(Object value, ExecutionSupport es)
     {
+        Objects.requireNonNull(value, "value must not be null in toRepresentation");
         if (value instanceof String)
         {
             String string = (String) value;
@@ -1304,21 +1305,30 @@ public class CompiledSupport
         {
             return Pure.elementToPath((org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement) value, "::");
         }
-        // a value with no literal syntax, such as a class instance
-        return "<" + Pure.manageId(value) + " instanceOf " + getTypePathForRepresentation(value, es) + ">";
-    }
 
-    private static String getTypePathForRepresentation(Object value, ExecutionSupport es)
-    {
+        // a value with no literal syntax, such as a class instance
+        String typePath;
         if (value instanceof PureMap)
         {
-            return M3Paths.Map;
+            typePath = M3Paths.Map;
         }
-        if (value instanceof CoreInstance)
+        else if (value instanceof Any)
         {
-            return typeToPath(((CompiledExecutionSupport) es).getProcessorSupport().getClassifier((CoreInstance) value));
+            typePath = ((Any) value).getFullSystemPath();
+            if (typePath.startsWith("Root::"))
+            {
+                typePath = typePath.substring("Root::".length());
+            }
         }
-        throw new PureExecutionException("ERROR unhandled type for value: " + value + " (instance of " + value.getClass() + ")");
+        else if (value instanceof CoreInstance)
+        {
+            typePath = typeToPath(((CompiledExecutionSupport) es).getProcessorSupport().getClassifier((CoreInstance) value));
+        }
+        else
+        {
+            throw new PureExecutionException("ERROR unhandled type for value: " + value + " (instance of " + value.getClass() + ")");
+        }
+        return "<" + Pure.manageId(value) + " instanceOf " + typePath + ">";
     }
 
     private static String typeToPath(CoreInstance type)
