@@ -474,6 +474,33 @@ public class Pure
                                   Bridge bridge,
                                   Object... instances)
     {
+        return evaluateImpl(es, func, bridge, false, instances);
+    }
+
+    /**
+     * Evaluate a function as the eval function does. Unlike {@link #evaluate}, this binds the multiplicity parameters
+     * of a Pure function from the values it is called with, as the interpreter does for eval.
+     *
+     * @param es        execution support
+     * @param func      function
+     * @param bridge    bridge
+     * @param instances values for the parameters of the function
+     * @return result
+     */
+    public static Object evaluateBindingMultiplicities(ExecutionSupport es,
+                                                       org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.Function<?> func,
+                                                       Bridge bridge,
+                                                       Object... instances)
+    {
+        return evaluateImpl(es, func, bridge, true, instances);
+    }
+
+    private static Object evaluateImpl(ExecutionSupport es,
+                                       org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.Function<?> func,
+                                       Bridge bridge,
+                                       boolean bindMultiplicities,
+                                       Object[] instances)
+    {
         if (func instanceof ConcreteFunctionDefinition)
         {
             SharedPureFunction<?> pureFunc = getSharedPureFunction(func, bridge, es);
@@ -494,6 +521,14 @@ public class Pure
                         paramInstances.add(instances[i]);
                     }
                 }
+                if (bindMultiplicities)
+                {
+                    int[] bounds = MultiplicityParameterBindings.bindFromArguments(getFunctionType(func), instances);
+                    if (bounds != null)
+                    {
+                        return executeWithMultParams((ConcreteFunctionDefinition<?>) func, paramInstances, bounds, bridge, es);
+                    }
+                }
                 return p.execute(paramInstances, es);
             }
             else
@@ -505,7 +540,77 @@ public class Pure
         return reflectiveNative.execute(instances == null ? Lists.mutable.empty() : Lists.mutable.with(instances), es);
     }
 
+    private static FunctionType getFunctionType(org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.Function<?> func)
+    {
+        return (FunctionType) func._classifierGenericType()._typeArguments().getAny()._rawType();
+    }
+
+    /**
+     * Execute a Pure function through the Java method that takes the bounds of its multiplicity parameters.
+     *
+     * @param func           Pure function
+     * @param paramInstances values for the parameters of the function, as its Java method takes them
+     * @param bounds         lower and upper bound of each multiplicity parameter, in order
+     * @param bridge         bridge
+     * @param es             execution support
+     * @return result
+     */
+    private static Object executeWithMultParams(ConcreteFunctionDefinition<?> func, ListIterable<?> paramInstances, int[] bounds, Bridge bridge, ExecutionSupport es)
+    {
+        CompiledExecutionSupport ces = (CompiledExecutionSupport) es;
+        SharedPureFunction<?> javaFunction = ces.getFunctionCache().getIfAbsentPutJavaFunctionWithMultParamsForPureFunction(func, () ->
+        {
+            try
+            {
+                RichIterable<? extends VariableExpression> params = getFunctionType(func)._parameters();
+                Class<?>[] paramClasses = new Class<?>[params.size() + bounds.length + 1];
+                int index = 0;
+                for (VariableExpression o : params)
+                {
+                    paramClasses[index++] = pureTypeToJavaClassForExecution(o, bridge, es);
+                }
+                while (index < (paramClasses.length - 1))
+                {
+                    paramClasses[index++] = int.class;
+                }
+                paramClasses[index] = ExecutionSupport.class;
+                Method method = ces.getClassLoader().loadClass(JavaPackageAndImportBuilder.rootPackage() + "." + IdBuilder.sourceToId(func.getSourceInformation())).getMethod(FunctionProcessor.functionNameToJava(func) + FunctionProcessor.WITH_MULT_PARAMS_SUFFIX, paramClasses);
+                return new JavaMethodWithParamsSharedPureFunction<>(method, paramClasses, func.getSourceInformation());
+            }
+            catch (ReflectiveOperationException e)
+            {
+                throw new RuntimeException(e);
+            }
+        });
+        MutableList<Object> arguments = Lists.mutable.withAll(paramInstances);
+        for (int bound : bounds)
+        {
+            arguments.add(bound);
+        }
+        return javaFunction.execute(arguments, es);
+    }
+
     public static Object _evaluateToMany(ExecutionSupport es, Bridge bridge, org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.Function<?> func, ListIterable<?> paramInputs)
+    {
+        return evaluateToManyImpl(es, bridge, func, false, paramInputs);
+    }
+
+    /**
+     * Evaluate a function as the evaluate function does. Unlike {@link #_evaluateToMany}, this binds the multiplicity
+     * parameters of a Pure function from the values it is called with, as the interpreter does for evaluate.
+     *
+     * @param es          execution support
+     * @param bridge      bridge
+     * @param func        function
+     * @param paramInputs values for the parameters of the function, each a collection
+     * @return result
+     */
+    public static Object evaluateToManyBindingMultiplicities(ExecutionSupport es, Bridge bridge, org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.Function<?> func, ListIterable<?> paramInputs)
+    {
+        return evaluateToManyImpl(es, bridge, func, true, paramInputs);
+    }
+
+    private static Object evaluateToManyImpl(ExecutionSupport es, Bridge bridge, org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.Function<?> func, boolean bindMultiplicities, ListIterable<?> paramInputs)
     {
         if (func instanceof Property)
         {
@@ -576,6 +681,14 @@ public class Pure
                     }
                     builder.append(" id: '").append(func.getName()).append("' yet");
                     throw new PureExecutionException(func.getSourceInformation(), builder.toString(), Stacks.mutable.empty());
+                }
+                if (bindMultiplicities && (func instanceof ConcreteFunctionDefinition) && (foundFunc instanceof JavaMethodWithParamsSharedPureFunction))
+                {
+                    int[] bounds = MultiplicityParameterBindings.bindFromArguments(getFunctionType(func), paramInputs.toArray());
+                    if (bounds != null)
+                    {
+                        return executeWithMultParams((ConcreteFunctionDefinition<?>) func, Lists.mutable.with(paramInstances), bounds, bridge, es);
+                    }
                 }
                 return foundFunc.execute(Lists.mutable.with(paramInstances), es);
             }

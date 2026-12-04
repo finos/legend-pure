@@ -105,8 +105,23 @@ public class CoreGen extends CoreHelper
         return Pure.evaluate(es, func, bridge, instances);
     }
 
+    public static Object evaluateBindingMultiplicities(ExecutionSupport es, Function<?> func, Object... instances)
+    {
+        return Pure.evaluateBindingMultiplicities(es, func, bridge, instances);
+    }
+
 
     public static Object evaluateToMany(ExecutionSupport es, Function<?> func, RichIterable<? extends List<?>> instances)
+    {
+        return Pure._evaluateToMany(es, bridge, func, getEvaluateInputs(instances));
+    }
+
+    public static Object evaluateToManyBindingMultiplicities(ExecutionSupport es, Function<?> func, RichIterable<? extends List<?>> instances)
+    {
+        return Pure.evaluateToManyBindingMultiplicities(es, bridge, func, getEvaluateInputs(instances));
+    }
+
+    private static MutableList<Object> getEvaluateInputs(RichIterable<? extends List<?>> instances)
     {
         MutableList<Object> inputs = Lists.mutable.empty();
         if (instances != null)
@@ -116,7 +131,7 @@ public class CoreGen extends CoreHelper
                 inputs.add(obj._values());
             }
         }
-        return Pure._evaluateToMany(es, bridge, func, inputs);
+        return inputs;
     }
 
     public static Object dynamicMatch(Object obj, RichIterable<Function<?>> funcs, ExecutionSupport es)

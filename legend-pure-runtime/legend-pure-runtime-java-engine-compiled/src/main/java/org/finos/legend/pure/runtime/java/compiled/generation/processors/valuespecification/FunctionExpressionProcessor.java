@@ -79,10 +79,12 @@ public class FunctionExpressionProcessor
                 castType = TypeProcessor.typeToJavaObjectWithMul(genericType, functionExpression.getValueForMetaPropertyToOne(M3Properties.multiplicity), support);
             }
 
-            String parameters = processFunctionParameterValues(topLevelElement, functionExpression, false, processorContext);
+            ListIterable<String> multiplicityArguments = FunctionProcessor.processMultiplicityArguments(functionExpression, functionType, processorContext);
+            String withMultParams = (multiplicityArguments == null) ? "" : FunctionProcessor.WITH_MULT_PARAMS_SUFFIX;
+            String parameters = processFunctionParameterValues(topLevelElement, functionExpression, false, (multiplicityArguments == null) ? Lists.immutable.empty() : multiplicityArguments, processorContext);
             String functionCall = function.getValueForMetaPropertyToMany(M3Properties.preConstraints).isEmpty() && function.getValueForMetaPropertyToMany(M3Properties.postConstraints).isEmpty() ?
-                    FunctionProcessor.functionNameToJava(function) + "(" + parameters + ")" :
-                    FunctionProcessor.functionNameToJava(function) + "_withConstraints(" + SourceInfoProcessor.sourceInfoToString(functionExpression.getSourceInformation()) + (parameters.isEmpty() ? "" : ",") + parameters + ")";
+                    FunctionProcessor.functionNameToJava(function) + withMultParams + "(" + parameters + ")" :
+                    FunctionProcessor.functionNameToJava(function) + "_withConstraints" + withMultParams + "(" + SourceInfoProcessor.sourceInfoToString(functionExpression.getSourceInformation()) + (parameters.isEmpty() ? "" : ",") + parameters + ")";
             String qualifiedFunctionCall = IdBuilder.sourceToId(function.getSourceInformation()) + "." + functionCall;
             String possiblyWrappedFunctionCall = new ExecWrapper(processorContext, qualifiedFunctionCall, functionExpression).withShouldCast(shouldCast).withCastType(castType).possiblyGeneratePureStackTrace();
 
@@ -139,7 +141,7 @@ public class FunctionExpressionProcessor
             return ("this".equals(processedOwnerInstance) ? "" : processedOwnerInstance + ".") +
                     JavaTools.makeValidJavaIdentifier(Instance.getValueForMetaPropertyToOneResolved(function, M3Properties.name, support).getName())
                     + "(" +
-                    processFunctionParameterValues(topLevelElement, functionExpression, true, processorContext)
+                    processFunctionParameterValues(topLevelElement, functionExpression, true, Lists.immutable.empty(), processorContext)
                     + ")";
         }
         MutableList<String> extra = processorContext.getExtraFunctionGenerator().select(Objects::nonNull).collect(c -> c.value(function, functionExpression, processorContext)).select(Objects::nonNull, Lists.mutable.empty());
@@ -150,7 +152,7 @@ public class FunctionExpressionProcessor
         throw new RuntimeException("Error, can't manage " + function.getClass().getName() + " found:" + extra.size() + " extra generators.");
     }
 
-    private static String processFunctionParameterValues(CoreInstance topLevelElement, CoreInstance functionExpression, boolean qualifier, ProcessorContext processorContext)
+    private static String processFunctionParameterValues(CoreInstance topLevelElement, CoreInstance functionExpression, boolean qualifier, ListIterable<String> multiplicityArguments, ProcessorContext processorContext)
     {
         ProcessorSupport support = processorContext.getSupport();
         MutableList<String> result = Lists.mutable.empty();
@@ -179,7 +181,7 @@ public class FunctionExpressionProcessor
                 result.add(ValueSpecificationProcessor.possiblyConvertProcessedValueSpecificationToCollection(ValueSpecificationProcessor.processValueSpecification(topLevelElement, parameterValue, processorContext), parameterMultiplicity, parameterGenericType, processorContext.getSupport().valueSpecification_instanceOf(parameterValue, M3Paths.Nil) && parameterGenericType != null && GenericType.isGenericTypeConcrete(parameterGenericType), processorContext));
             }
         }
-        return result.with("es").makeString(",");
+        return result.withAll(multiplicityArguments).with("es").makeString(",");
     }
 
     private static class ExecWrapper
