@@ -93,7 +93,7 @@ public class FunctionExpressionProcessor
 
             if (!Multiplicity.isMultiplicityConcrete(returnMultiplicity) && Multiplicity.isToOne(multiplicity, false))
             {
-                possiblyWrappedFunctionCall = "CompiledSupport.makeOne(" + possiblyWrappedFunctionCall + ")";
+                possiblyWrappedFunctionCall = "CompiledSupport.makeOne(" + possiblyWrappedFunctionCall + ", " + NativeFunctionProcessor.buildM4LineColumnSourceInformation(functionExpression.getSourceInformation()) + ")";
             }
 
             if (shouldCast && GenericType.isGenericTypeFullyConcrete(genericType, true, support))
