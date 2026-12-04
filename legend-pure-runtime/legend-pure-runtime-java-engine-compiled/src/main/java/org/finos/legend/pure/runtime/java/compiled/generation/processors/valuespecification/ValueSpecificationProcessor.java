@@ -19,6 +19,7 @@ import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.set.MutableSet;
+import org.eclipse.collections.api.set.SetIterable;
 import org.finos.legend.pure.m3.navigation.Instance;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.M3Properties;
@@ -276,8 +277,9 @@ public class ValueSpecificationProcessor
 
         boolean fullyConcreteSignature = GenericType.isGenericTypeFullyConcrete(functionType.getValueForMetaPropertyToOne(M3Properties.returnType), processorSupport) && params.allSatisfy(p -> GenericType.isGenericTypeFullyConcrete(p.getValueForMetaPropertyToOne(M3Properties.genericType), processorSupport));
 
+        // A shared lambda cannot read the bounds of the multiplicity parameters of the function it is in
         String pureFunctionString;
-        if (fullyConcreteSignature && notOpenVariables && !processorContext.isInLineAllLambda())
+        if (fullyConcreteSignature && notOpenVariables && !processorContext.isInLineAllLambda() && !FunctionProcessor.usesMultiplicityParameters(function, processorContext.getMultiplicityParametersInScope(), processorSupport))
         {
             String sourceId = IdBuilder.sourceToId(function.getSourceInformation());
             String functionKey = function.getName();
@@ -285,8 +287,16 @@ public class ValueSpecificationProcessor
             //Only need to create this if we are currently generating this file
             if (registerLambdasInProcessorContext && (topLevelElement == null || function.getSourceInformation().getSourceId().equals(topLevelElement.getSourceInformation().getSourceId())))
             {
-                String func = createLambdaBody(topLevelElement, function, processorContext, notOpenVariables, functionType, params);
-                processorContext.registerLambdaFunction(sourceId, functionKey, func);
+                SetIterable<String> previousMultiplicityParameters = processorContext.setMultiplicityParametersInScope(Sets.immutable.empty());
+                try
+                {
+                    String func = createLambdaBody(topLevelElement, function, processorContext, notOpenVariables, functionType, params);
+                    processorContext.registerLambdaFunction(sourceId, functionKey, func);
+                }
+                finally
+                {
+                    processorContext.setMultiplicityParametersInScope(previousMultiplicityParameters);
+                }
             }
             pureFunctionString = sourceId + ".__functions.get(\"" + functionKey + "\")";
         }

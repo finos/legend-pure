@@ -42,7 +42,7 @@ public class Evaluate extends AbstractNative
         CoreInstance multiplicity = Instance.getValueForMetaPropertyToOneResolved(parametersValues.get(1), M3Properties.multiplicity, processorSupport);
         String param = transformedParams.get(1);
 
-        return "((" + type + ")(Object)(CompiledSupport.toPureCollection(CoreGen.evaluateToMany(es, " + transformedParams.get(0) + ", " + (Multiplicity.isToOne(multiplicity, false) ? "CompiledSupport.toPureCollection(" + param + ")" : param) + "))))";
+        return "((" + type + ")(Object)(CompiledSupport.toPureCollection(CoreGen.evaluateToManyBindingMultiplicities(es, " + transformedParams.get(0) + ", " + (Multiplicity.isToOne(multiplicity, false) ? "CompiledSupport.toPureCollection(" + param + ")" : param) + "))))";
     }
 
     @Override
@@ -55,7 +55,7 @@ public class Evaluate extends AbstractNative
                 "            public Object value(" + FullJavaPaths.Function + " func, Object params, ExecutionSupport es)\n" +
                 "            {\n" +
                 "                return CompiledSupport.toPureCollection(\n" +
-                "                       CoreGen.evaluateToMany(es, func, params instanceof RichIterable || params == null ? CompiledSupport.toPureCollection((ListIterable<" + FullJavaPaths.List + "<?>>) params) : Lists.mutable.with((" + FullJavaPaths.List + "<?>)params))\n" +
+                "                       CoreGen.evaluateToManyBindingMultiplicities(es, func, params instanceof RichIterable || params == null ? CompiledSupport.toPureCollection((ListIterable<" + FullJavaPaths.List + "<?>>) params) : Lists.mutable.with((" + FullJavaPaths.List + "<?>)params))\n" +
                 "                       );\n" +
                 "            }\n" +
                 "        }";

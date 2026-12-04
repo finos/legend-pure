@@ -27,6 +27,7 @@ import org.eclipse.collections.api.map.primitive.IntObjectMap;
 import org.eclipse.collections.api.map.primitive.MutableIntObjectMap;
 import org.eclipse.collections.api.multimap.list.MutableListMultimap;
 import org.eclipse.collections.api.set.MutableSet;
+import org.eclipse.collections.api.set.SetIterable;
 import org.eclipse.collections.impl.factory.Multimaps;
 import org.eclipse.collections.impl.factory.primitive.IntObjectMaps;
 import org.finos.legend.pure.m3.bootstrap.generator.M3ToJavaGenerator;
@@ -55,6 +56,7 @@ public class ProcessorContext
 
     private final ListIterable<Function3<CoreInstance, CoreInstance, ProcessorContext, String>> extraFunctionGenerator;
     private boolean inLineAllLambda = false;
+    private SetIterable<String> multiplicityParametersInScope = Sets.immutable.empty();
     private final boolean includePureStackTrace;
     private String classImplSuffix;
     private final M3ToJavaGenerator generator;
@@ -194,6 +196,30 @@ public class ProcessorContext
     public void setInLineAllLambda(boolean inLineAllLambda)
     {
         this.inLineAllLambda = inLineAllLambda;
+    }
+
+    /**
+     * Get the multiplicity parameters whose bounds the code being generated can read, as the Java variables named by
+     * {@code FunctionProcessor.multiplicityLowerBoundVariable} and {@code FunctionProcessor.multiplicityUpperBoundVariable}.
+     *
+     * @return multiplicity parameters in scope
+     */
+    public SetIterable<String> getMultiplicityParametersInScope()
+    {
+        return this.multiplicityParametersInScope;
+    }
+
+    /**
+     * Set the multiplicity parameters whose bounds the code being generated can read.
+     *
+     * @param multiplicityParameters multiplicity parameters in scope
+     * @return the multiplicity parameters that were in scope before, for the caller to restore
+     */
+    public SetIterable<String> setMultiplicityParametersInScope(SetIterable<String> multiplicityParameters)
+    {
+        SetIterable<String> previous = this.multiplicityParametersInScope;
+        this.multiplicityParametersInScope = multiplicityParameters;
+        return previous;
     }
 
     public String addObjectToPassToDynamicallyGeneratedCode(CoreInstance content)

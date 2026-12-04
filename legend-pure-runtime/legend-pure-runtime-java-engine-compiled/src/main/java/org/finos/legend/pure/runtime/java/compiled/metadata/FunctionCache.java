@@ -34,6 +34,7 @@ public class FunctionCache
 {
     private final ConcurrentMutableMap<Type, ConcurrentMutableMap<String, SharedPureFunction<?>>> classPropertyJavaFunction = ConcurrentHashMap.newMap();
     private final ConcurrentMutableMap<Function<?>, SharedPureFunction<?>> pureFunctionJavaFunction = ConcurrentHashMap.newMap();
+    private final ConcurrentMutableMap<Function<?>, SharedPureFunction<?>> pureFunctionJavaFunctionWithMultParams = ConcurrentHashMap.newMap();
 
     private final ClassCache classCache;
 
@@ -86,6 +87,19 @@ public class FunctionCache
     public SharedPureFunction<?> getIfAbsentPutJavaFunctionForPureFunction(Function<?> pureFunction, Function0<? extends SharedPureFunction<?>> sharedPureFunctionFunctionCreator)
     {
         return this.pureFunctionJavaFunction.getIfAbsentPut(pureFunction, sharedPureFunctionFunctionCreator);
+    }
+
+    /**
+     * Get the Java function for a Pure function with multiplicity parameters that takes their bounds, creating it if
+     * absent.
+     *
+     * @param pureFunction                      Pure function
+     * @param sharedPureFunctionFunctionCreator creates the Java function
+     * @return Java function that takes the bounds of the multiplicity parameters
+     */
+    public SharedPureFunction<?> getIfAbsentPutJavaFunctionWithMultParamsForPureFunction(Function<?> pureFunction, Function0<? extends SharedPureFunction<?>> sharedPureFunctionFunctionCreator)
+    {
+        return this.pureFunctionJavaFunctionWithMultParams.getIfAbsentPut(pureFunction, sharedPureFunctionFunctionCreator);
     }
 
     private Method findGetterMethodForClassProperty(Type srcType, String propertyName)

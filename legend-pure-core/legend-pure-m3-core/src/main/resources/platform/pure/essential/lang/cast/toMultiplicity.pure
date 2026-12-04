@@ -101,6 +101,77 @@ function <<test.Test>>
         meta::pure::functions::lang::tests::toMultiplicity::narrow(['a'], 'x'));
 }
 
+// The check still applies when the target is a parameter: `o` is bound at
+// the call site, and a collection whose size does not fit it fails as it
+// would with a literal target.
+function <<test.Test>>
+    meta::pure::functions::lang::tests::toMultiplicity::testToMultiplicityParametricFailsFromEmptyToOne():Boolean[1]
+{
+    assertError(|meta::pure::functions::lang::tests::toMultiplicity::narrow([], 'x'),
+                'Cannot cast a collection of size 0 to multiplicity [1]');
+}
+
+function <<test.Test>>
+    meta::pure::functions::lang::tests::toMultiplicity::testToMultiplicityParametricFailsFromManyToOne():Boolean[1]
+{
+    assertError(|meta::pure::functions::lang::tests::toMultiplicity::narrow(['a', 'b'], 'x'),
+                'Cannot cast a collection of size 2 to multiplicity [1]');
+}
+
+function <<test.Test>>
+    meta::pure::functions::lang::tests::toMultiplicity::testToMultiplicityParametricToZeroOne():Boolean[1]
+{
+    // [1, 2]->first() has static multiplicity [0..1], so it binds o := [0..1].
+    assertEquals('a',
+        meta::pure::functions::lang::tests::toMultiplicity::narrow(['a'], [1, 2]->first()));
+    assertEmpty(meta::pure::functions::lang::tests::toMultiplicity::narrow([], [1, 2]->first()));
+}
+
+function <<test.Test>>
+    meta::pure::functions::lang::tests::toMultiplicity::testToMultiplicityParametricFailsFromManyToZeroOne():Boolean[1]
+{
+    assertError(|meta::pure::functions::lang::tests::toMultiplicity::narrow(['a', 'b'], [1, 2]->first()),
+                'Cannot cast a collection of size 2 to multiplicity [0..1]');
+}
+
+// Shaped like a PCT adapter: the type and multiplicity of the result both
+// come from the function passed in, and `toMultiplicity(@[o])` restores the
+// multiplicity at the end. These two return the wrong number of values, as
+// an adapter does when a database returns no rows.
+function meta::pure::functions::lang::tests::toMultiplicity::noValuesAdapter<X|o>(f:Function<{->X[o]}>[1]):X[o]
+{
+    $f->eval()->drop(1)->toMultiplicity(@[o])
+}
+
+function meta::pure::functions::lang::tests::toMultiplicity::twoValuesAdapter<X|o>(f:Function<{->X[o]}>[1]):X[o]
+{
+    $f->eval()->concatenate($f->eval())->toMultiplicity(@[o])
+}
+
+// Evaluates an adapter the way a PCT test does.
+function meta::pure::functions::lang::tests::toMultiplicity::evalWithAdapter<Z|y>(adapter:Function<{Function<{->Z[y]}>[1]->Z[y]}>[1]):Any[1]
+{
+    $adapter->eval(|'abc')
+}
+
+function <<test.Test>>
+    meta::pure::functions::lang::tests::toMultiplicity::testToMultiplicityParametricFailsInAdapter():Boolean[1]
+{
+    assertError(|meta::pure::functions::lang::tests::toMultiplicity::noValuesAdapter(|'abc'),
+                'Cannot cast a collection of size 0 to multiplicity [1]');
+    assertError(|meta::pure::functions::lang::tests::toMultiplicity::twoValuesAdapter(|'abc'),
+                'Cannot cast a collection of size 2 to multiplicity [1]');
+}
+
+function <<test.Test>>
+    meta::pure::functions::lang::tests::toMultiplicity::testToMultiplicityParametricFailsInAdapterThroughEval():Boolean[1]
+{
+    assertError(|meta::pure::functions::lang::tests::toMultiplicity::evalWithAdapter(meta::pure::functions::lang::tests::toMultiplicity::noValuesAdapter_Function_1__X_o_),
+                'Cannot cast a collection of size 0 to multiplicity [1]');
+    assertError(|meta::pure::functions::lang::tests::toMultiplicity::evalWithAdapter(meta::pure::functions::lang::tests::toMultiplicity::twoValuesAdapter_Function_1__X_o_),
+                'Cannot cast a collection of size 2 to multiplicity [1]');
+}
+
 // ----- "value-at-mult" calling form ----------------------------------------
 //
 // `toMultiplicity`'s second arg is typed `Any[z]`, so *any* expression
@@ -154,4 +225,14 @@ function <<test.Test>>
 {
     assertError(|[]->toMultiplicity(@[1..*]),
                 'Cannot cast a collection of size 0 to multiplicity [1..*]');
+}
+
+// A single value is a collection of size 1, and is checked like any other.
+function <<test.Test>>
+    meta::pure::functions::lang::tests::toMultiplicity::testToMultiplicityFailsFromOneToMany():Boolean[1]
+{
+    assertError(|'a'->toMultiplicity(@[2]),
+                'Cannot cast a collection of size 1 to multiplicity [2]');
+    assertError(|'a'->toMultiplicity(@[2..*]),
+                'Cannot cast a collection of size 1 to multiplicity [2..*]');
 }
