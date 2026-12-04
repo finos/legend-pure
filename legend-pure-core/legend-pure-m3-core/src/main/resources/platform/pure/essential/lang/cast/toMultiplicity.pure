@@ -155,3 +155,13 @@ function <<test.Test>>
     assertError(|[]->toMultiplicity(@[1..*]),
                 'Cannot cast a collection of size 0 to multiplicity [1..*]');
 }
+
+// A single value is a collection of size 1, and is checked like any other.
+function <<test.Test>>
+    meta::pure::functions::lang::tests::toMultiplicity::testToMultiplicityFailsFromOneToMany():Boolean[1]
+{
+    assertError(|'a'->toMultiplicity(@[2]),
+                'Cannot cast a collection of size 1 to multiplicity [2]');
+    assertError(|'a'->toMultiplicity(@[2..*]),
+                'Cannot cast a collection of size 1 to multiplicity [2..*]');
+}

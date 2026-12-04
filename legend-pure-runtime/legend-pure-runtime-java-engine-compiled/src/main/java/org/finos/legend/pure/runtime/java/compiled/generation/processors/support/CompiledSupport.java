@@ -421,19 +421,18 @@ public class CompiledSupport
 
     public static <T> RichIterable<T> toMultiplicityMany(T object, int lowerBound, int upperBound, SourceInformation sourceInformation)
     {
-        if (object == null && lowerBound > 0)
-        {
-            throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size 0 to multiplicity " + print(lowerBound, upperBound));
-        }
-        if (object instanceof RichIterable)
-        {
-            int size = ((RichIterable<?>) object).size();
-            if (lowerBound > size || (upperBound != -1 && size > upperBound))
-            {
-                throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size " + size + " to multiplicity " + print(lowerBound, upperBound));
-            }
-        }
+        checkCollectionSize(object, lowerBound, upperBound, sourceInformation);
         return CompiledSupport.toPureCollection(object);
+    }
+
+    private static void checkCollectionSize(Object object, int lowerBound, int upperBound, SourceInformation sourceInformation)
+    {
+        // A single value that is not a collection counts as a collection of size 1
+        int size = (object == null) ? 0 : ((object instanceof Iterable) ? Iterate.sizeOf((Iterable<?>) object) : 1);
+        if ((size < lowerBound) || ((upperBound != -1) && (size > upperBound)))
+        {
+            throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size " + size + " to multiplicity " + print(lowerBound, upperBound));
+        }
     }
 
     private static String print(int lowerBound, int upperBound)
