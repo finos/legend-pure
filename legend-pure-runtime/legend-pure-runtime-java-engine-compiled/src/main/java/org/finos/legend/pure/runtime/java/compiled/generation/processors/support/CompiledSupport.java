@@ -1487,7 +1487,7 @@ public class CompiledSupport
 
         if ((left instanceof BigDecimal) || (right instanceof BigDecimal))
         {
-            return divideDecimal(toBigDecimal(left), toBigDecimal(right), 16).doubleValue();
+            return divideDecimal(toBigDecimal(left), toBigDecimal(right), 16, sourceInformation).doubleValue();
         }
 
         return left.doubleValue() / right.doubleValue();
@@ -1495,7 +1495,7 @@ public class CompiledSupport
 
     public static BigDecimal divideDecimal(BigDecimal left, BigDecimal right, long scale)
     {
-        return divideDecimal(left, right, scale, SourceInformation.UNKNOWN_SOURCE_INFORMATION);
+        return divideDecimal(left, right, scale, null);
     }
 
     public static BigDecimal divideDecimal(BigDecimal left, BigDecimal right, long scale, SourceInformation sourceInformation)

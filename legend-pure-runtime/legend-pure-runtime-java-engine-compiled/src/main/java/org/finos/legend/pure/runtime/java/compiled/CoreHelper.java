@@ -245,7 +245,7 @@ public class CoreHelper
 
     public static long monthNumber(PureDate date)
     {
-        return monthNumber(date, SourceInformation.UNKNOWN_SOURCE_INFORMATION);
+        return monthNumber(date, null);
     }
 
     public static long monthNumber(PureDate date, SourceInformation sourceInformation)
