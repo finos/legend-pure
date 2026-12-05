@@ -1482,7 +1482,7 @@ public class CompiledSupport
     {
         if ((right instanceof BigDecimal) ? (((BigDecimal) right).compareTo(BigDecimal.ZERO) == 0) : (right.doubleValue() == 0))
         {
-            throw new PureExecutionException(sourceInformation, "Cannot divide " + right + " by zero");
+            throw new PureExecutionException(sourceInformation, "Cannot divide " + left + " by zero");
         }
 
         if ((left instanceof BigDecimal) || (right instanceof BigDecimal))
@@ -1502,7 +1502,7 @@ public class CompiledSupport
     {
         if (right.compareTo(BigDecimal.ZERO) == 0)
         {
-            throw new PureExecutionException(sourceInformation, "Cannot divide " + right + " by zero");
+            throw new PureExecutionException(sourceInformation, "Cannot divide " + left + " by zero");
         }
         return left.divide(right, (int) scale, RoundingMode.HALF_UP);
     }

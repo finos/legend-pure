@@ -55,7 +55,7 @@ public class Divide extends NativeFunction
             Number divisor = NumericUtilities.toJavaNumber(nextNumber, processorSupport);
             if ((divisor instanceof BigDecimal) ? (((BigDecimal) divisor).compareTo(BigDecimal.ZERO) == 0) : (divisor.doubleValue() == 0))
             {
-                throw new PureExecutionException(functionExpressionCallStack.peek().getSourceInformation(), "Cannot divide " + divisor + " by zero", functionExpressionCallStack);
+                throw new PureExecutionException(functionExpressionCallStack.peek().getSourceInformation(), "Cannot divide " + accumulator.getValue() + " by zero", functionExpressionCallStack);
             }
             accumulator.divide(divisor);
         }

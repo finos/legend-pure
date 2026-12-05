@@ -53,7 +53,7 @@ public class DivideDecimal extends NativeFunction
 
         if (right.compareTo(BigDecimal.ZERO) == 0)
         {
-            throw new PureExecutionException(functionExpressionCallStack.peek().getSourceInformation(), "Cannot divide " + right + " by zero", functionExpressionCallStack);
+            throw new PureExecutionException(functionExpressionCallStack.peek().getSourceInformation(), "Cannot divide " + left + " by zero", functionExpressionCallStack);
         }
 
         BigDecimal result = left.divide(right, scale, RoundingMode.HALF_UP);
