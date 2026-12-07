@@ -575,7 +575,7 @@ public class Pure
                 }
                 paramClasses[index] = ExecutionSupport.class;
                 Method method = ces.getClassLoader().loadClass(JavaPackageAndImportBuilder.rootPackage() + "." + IdBuilder.sourceToId(func.getSourceInformation())).getMethod(FunctionProcessor.functionNameToJava(func) + FunctionProcessor.WITH_MULT_PARAMS_SUFFIX, paramClasses);
-                return new JavaMethodWithParamsSharedPureFunction<>(method, paramClasses, func.getSourceInformation());
+                return new JavaMethodWithParamsSharedPureFunction<>(method, paramClasses, bounds.length, func.getSourceInformation());
             }
             catch (ReflectiveOperationException e)
             {

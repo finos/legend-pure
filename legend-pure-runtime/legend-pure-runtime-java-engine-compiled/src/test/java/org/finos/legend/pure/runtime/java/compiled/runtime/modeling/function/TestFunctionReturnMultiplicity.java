@@ -241,6 +241,34 @@ public class TestFunctionReturnMultiplicity extends AbstractPureTestWithCoreComp
         assertPureException(PureExecutionException.class, "Expected at most one object, but found many", TEST_FILE_NAME, 19, 17, evalException);
     }
 
+    @Test
+    public void testEvalErrorListsOnlyTheArguments()
+    {
+        // eval and evaluate pass the bounds of the multiplicity parameter o to failInJava as extra Java arguments
+        compileTestSource(
+                TEST_FILE_NAME,
+                "function failInJava<X|o>(f:Function<{->X[o]}>[1]):X[o]\n" +
+                        "{\n" +
+                        "    let s = 'abc'->substring(5);\n" +
+                        "    $f->eval();\n" +
+                        "}\n" +
+                        "\n" +
+                        "function testEval():Any[*]\n" +
+                        "{\n" +
+                        "    failInJava_Function_1__X_o_->eval({|'x'})\n" +
+                        "}\n" +
+                        "\n" +
+                        "function testEvaluate():Any[*]\n" +
+                        "{\n" +
+                        "    failInJava_Function_1__X_o_->evaluate(list({|'x'}))\n" +
+                        "}\n");
+        PureExecutionException evalException = Assert.assertThrows(PureExecutionException.class, () -> execute("testEval():Any[*]"));
+        assertPureException(PureExecutionException.class, "Unexpected error executing function with params [Anonymous_Lambda]", TEST_FILE_NAME, 1, 10, evalException);
+
+        PureExecutionException evaluateException = Assert.assertThrows(PureExecutionException.class, () -> execute("testEvaluate():Any[*]"));
+        assertPureException(PureExecutionException.class, "Unexpected error executing function with params [Anonymous_Lambda]", TEST_FILE_NAME, 1, 10, evaluateException);
+    }
+
     protected static FunctionExecution getFunctionExecution()
     {
         return new FunctionExecutionCompiledBuilder().build();
