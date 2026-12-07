@@ -1582,14 +1582,14 @@ public class CompiledSupport
 
     public static Double divide(Number left, Number right, SourceInformation sourceInformation)
     {
-        if (right.doubleValue() == 0)
+        if ((right instanceof BigDecimal) ? (((BigDecimal) right).compareTo(BigDecimal.ZERO) == 0) : (right.doubleValue() == 0))
         {
-            throw new PureExecutionException(sourceInformation, "Cannot divide " + right + " by zero");
+            throw new PureExecutionException(sourceInformation, "Cannot divide " + left + " by zero");
         }
 
         if ((left instanceof BigDecimal) || (right instanceof BigDecimal))
         {
-            return divideDecimal(toBigDecimal(left), toBigDecimal(right), 16).doubleValue();
+            return divideDecimal(toBigDecimal(left), toBigDecimal(right), 16, sourceInformation).doubleValue();
         }
 
         return left.doubleValue() / right.doubleValue();
@@ -1597,6 +1597,15 @@ public class CompiledSupport
 
     public static BigDecimal divideDecimal(BigDecimal left, BigDecimal right, long scale)
     {
+        return divideDecimal(left, right, scale, null);
+    }
+
+    public static BigDecimal divideDecimal(BigDecimal left, BigDecimal right, long scale, SourceInformation sourceInformation)
+    {
+        if (right.compareTo(BigDecimal.ZERO) == 0)
+        {
+            throw new PureExecutionException(sourceInformation, "Cannot divide " + left + " by zero");
+        }
         return left.divide(right, (int) scale, RoundingMode.HALF_UP);
     }
 
