@@ -14,7 +14,6 @@
 
 package org.finos.legend.pure.runtime.java.compiled.metadata;
 
-import org.eclipse.collections.api.factory.Stacks;
 import org.eclipse.collections.api.list.ListIterable;
 import org.finos.legend.pure.m3.exception.PureExecutionException;
 import org.finos.legend.pure.m3.execution.ExecutionSupport;
@@ -30,13 +29,29 @@ public final class JavaMethodWithParamsSharedPureFunction<R> implements SharedPu
 {
     private final Method method;
     private final Class<?>[] paramClasses;
+    private final int multiplicityBoundCount;
     private final SourceInformation sourceInformation;
     private final boolean appendExecutionSupportParameter;
 
     public JavaMethodWithParamsSharedPureFunction(Method method, Class<?>[] paramClasses, SourceInformation sourceInformation)
     {
+        this(method, paramClasses, 0, sourceInformation);
+    }
+
+    /**
+     * Wrap a Java method that takes, after the values of a Pure function's parameters, the lower and upper bounds of
+     * the function's multiplicity parameters. Error messages list only the values of the Pure function's parameters.
+     *
+     * @param method                 Java method
+     * @param paramClasses           types of the Java method's parameters
+     * @param multiplicityBoundCount number of bounds that follow the values of the Pure function's parameters
+     * @param sourceInformation      source information of the Pure function
+     */
+    public JavaMethodWithParamsSharedPureFunction(Method method, Class<?>[] paramClasses, int multiplicityBoundCount, SourceInformation sourceInformation)
+    {
         this.method = method;
         this.paramClasses = paramClasses;
+        this.multiplicityBoundCount = multiplicityBoundCount;
         this.sourceInformation = sourceInformation;
         this.appendExecutionSupportParameter = (this.paramClasses.length > 0 && (this.paramClasses[paramClasses.length - 1] == ExecutionSupport.class));
     }
@@ -56,20 +71,20 @@ public final class JavaMethodWithParamsSharedPureFunction<R> implements SharedPu
         }
         catch (IllegalArgumentException e)
         {
-            vars.forEachWithIndex((var, i) ->
+            getPureArguments(vars).forEachWithIndex((var, i) ->
             {
                 if (!this.paramClasses[i].isInstance(var))
                 {
                     String argumentType = CompiledSupport.getPureClassName(var);
                     String paramType = CompiledSupport.getPureClassName(this.paramClasses[i]);
-                    throw new PureExecutionException(this.sourceInformation, "Error during dynamic function evaluation. The type " + argumentType + " is not compatible with the type " + paramType, e, Stacks.mutable.empty());
+                    throw new PureExecutionException(this.sourceInformation, "Error during dynamic function evaluation. The type " + argumentType + " is not compatible with the type " + paramType, e);
                 }
             });
             throw e;
         }
         catch (IllegalAccessException e)
         {
-            throw new PureExecutionException(this.sourceInformation, "Failed to invoke java function.", e, Stacks.mutable.empty());
+            throw new PureExecutionException(this.sourceInformation, "Failed to invoke java function.", e);
         }
         catch (Exception e)
         {
@@ -78,13 +93,19 @@ public final class JavaMethodWithParamsSharedPureFunction<R> implements SharedPu
             {
                 throw pureException;
             }
+            ListIterable<?> pureArguments = getPureArguments(vars);
             StringBuilder builder = new StringBuilder("Unexpected error executing function");
-            if (vars.notEmpty() && vars.anySatisfy(v -> !(v instanceof ExecutionSupport)))
+            if (pureArguments.notEmpty() && pureArguments.anySatisfy(v -> !(v instanceof ExecutionSupport)))
             {
-                vars.asLazy().reject(v -> v instanceof ExecutionSupport).appendString(builder, " with params [", ", ", "]");
+                pureArguments.asLazy().reject(v -> v instanceof ExecutionSupport).appendString(builder, " with params [", ", ", "]");
             }
-            throw new PureExecutionException(this.sourceInformation, builder.toString(), (e instanceof InvocationTargetException) ? e.getCause() : e, Stacks.mutable.empty());
+            throw new PureExecutionException(this.sourceInformation, builder.toString(), (e instanceof InvocationTargetException) ? e.getCause() : e);
         }
+    }
+
+    private ListIterable<?> getPureArguments(ListIterable<?> vars)
+    {
+        return (this.multiplicityBoundCount == 0) ? vars : vars.subList(0, vars.size() - this.multiplicityBoundCount);
     }
 
     private Object[] getMethodArgs(ListIterable<?> vars, ExecutionSupport es)

@@ -419,21 +419,40 @@ public class CompiledSupport
         throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size " + size + " to multiplicity " + print(lowerBound, upperBound));
     }
 
+    /**
+     * Check a collection against a multiplicity whose bounds are known only at runtime, such as a multiplicity
+     * parameter, and return it unchanged.
+     *
+     * @param object            a collection, a single value, or null for no values
+     * @param lowerBound        lower bound
+     * @param upperBound        upper bound, or -1 for no upper bound
+     * @param sourceInformation source information for the error
+     * @return object
+     */
+    public static <T> T toMultiplicity(T object, int lowerBound, int upperBound, SourceInformation sourceInformation)
+    {
+        // [0..*] admits any size, so there is nothing to check, and a lazy collection stays unevaluated
+        if ((lowerBound > 0) || (upperBound != -1))
+        {
+            checkCollectionSize(object, lowerBound, upperBound, sourceInformation);
+        }
+        return object;
+    }
+
     public static <T> RichIterable<T> toMultiplicityMany(T object, int lowerBound, int upperBound, SourceInformation sourceInformation)
     {
-        if (object == null && lowerBound > 0)
-        {
-            throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size 0 to multiplicity " + print(lowerBound, upperBound));
-        }
-        if (object instanceof RichIterable)
-        {
-            int size = ((RichIterable<?>) object).size();
-            if (lowerBound > size || (upperBound != -1 && size > upperBound))
-            {
-                throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size " + size + " to multiplicity " + print(lowerBound, upperBound));
-            }
-        }
+        checkCollectionSize(object, lowerBound, upperBound, sourceInformation);
         return CompiledSupport.toPureCollection(object);
+    }
+
+    private static void checkCollectionSize(Object object, int lowerBound, int upperBound, SourceInformation sourceInformation)
+    {
+        // A single value that is not a collection counts as a collection of size 1
+        int size = (object == null) ? 0 : ((object instanceof Iterable) ? Iterate.sizeOf((Iterable<?>) object) : 1);
+        if ((size < lowerBound) || ((upperBound != -1) && (size > upperBound)))
+        {
+            throw new PureExecutionException(sourceInformation, "Cannot cast a collection of size " + size + " to multiplicity " + print(lowerBound, upperBound));
+        }
     }
 
     private static String print(int lowerBound, int upperBound)

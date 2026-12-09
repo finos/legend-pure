@@ -21,6 +21,7 @@ import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.multiplicity.Multiplicity;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.runtime.java.compiled.generation.ProcessorContext;
+import org.finos.legend.pure.runtime.java.compiled.generation.processors.FunctionProcessor;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.NativeFunctionProcessor;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.natives.AbstractNative;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.valuespecification.ValueSpecificationProcessor;
@@ -41,6 +42,12 @@ public class ToMultiplicity extends AbstractNative
         String sourceObject = ValueSpecificationProcessor.processValueSpecification(topLevelElement, parametersValues.get(0), processorContext);
         if (!Multiplicity.isMultiplicityConcrete(targetMultiplicity))
         {
+            // The bounds of a multiplicity parameter of the enclosing function are known only when it runs
+            String multiplicityParameter = Multiplicity.getMultiplicityParameter(targetMultiplicity);
+            if (processorContext.getMultiplicityParametersInScope().contains(multiplicityParameter))
+            {
+                return "CompiledSupport.toMultiplicity(" + sourceObject + "," + FunctionProcessor.multiplicityLowerBoundVariable(multiplicityParameter) + "," + FunctionProcessor.multiplicityUpperBoundVariable(multiplicityParameter) + "," + NativeFunctionProcessor.buildM4LineColumnSourceInformation(functionExpression.getSourceInformation()) + ")";
+            }
             return sourceObject;
         }
         else

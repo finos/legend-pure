@@ -17,6 +17,7 @@ package org.finos.legend.pure.runtime.java.compiled.runtime.modeling.function;
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.impl.tuple.Tuples;
+import org.finos.legend.pure.m3.exception.PureExecutionException;
 import org.finos.legend.pure.m3.execution.FunctionExecution;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.M3Properties;
@@ -204,6 +205,68 @@ public class TestFunctionReturnMultiplicity extends AbstractPureTestWithCoreComp
         CoreInstance result2 = this.execute("testMany():A[*]");
         ListIterable<? extends CoreInstance> value2 = result2.getValueForMetaPropertyToMany(M3Properties.values);
         Assert.assertEquals("1,2", value2.collect(o -> o.getValueForMetaPropertyToOne("b").getName()).makeString(","));
+    }
+
+    @Test
+    public void testReturnManyWhereOneExpected()
+    {
+        // The compiled cast does not check the types of functions (the interpreter does), so a function that returns
+        // many values can reach a place that takes one. The error must then say where that place is.
+        compileTestSource(
+                TEST_FILE_NAME,
+                "function pass<|m>(f:Function<{->String[m]}>[1]):String[m]\n" +
+                        "{\n" +
+                        "    $f->eval()\n" +
+                        "}\n" +
+                        "\n" +
+                        "function takeOne(s:String[1]):String[1]\n" +
+                        "{\n" +
+                        "    $s\n" +
+                        "}\n" +
+                        "\n" +
+                        "function testCall():String[1]\n" +
+                        "{\n" +
+                        "    takeOne(pass({|['a', 'b']}->cast(@Function<{->String[1]}>)))\n" +
+                        "}\n" +
+                        "\n" +
+                        "function testEval():String[1]\n" +
+                        "{\n" +
+                        "    let f = {|['a', 'b']}->cast(@Function<{->String[1]}>);\n" +
+                        "    takeOne($f->eval());\n" +
+                        "}\n");
+        PureExecutionException callException = Assert.assertThrows(PureExecutionException.class, () -> execute("testCall():String[1]"));
+        assertPureException(PureExecutionException.class, "Expected at most one object, but found many", TEST_FILE_NAME, 13, 13, callException);
+
+        PureExecutionException evalException = Assert.assertThrows(PureExecutionException.class, () -> execute("testEval():String[1]"));
+        assertPureException(PureExecutionException.class, "Expected at most one object, but found many", TEST_FILE_NAME, 19, 17, evalException);
+    }
+
+    @Test
+    public void testEvalErrorListsOnlyTheArguments()
+    {
+        // eval and evaluate pass the bounds of the multiplicity parameter o to failInJava as extra Java arguments
+        compileTestSource(
+                TEST_FILE_NAME,
+                "function failInJava<X|o>(f:Function<{->X[o]}>[1]):X[o]\n" +
+                        "{\n" +
+                        "    let s = 'abc'->substring(5);\n" +
+                        "    $f->eval();\n" +
+                        "}\n" +
+                        "\n" +
+                        "function testEval():Any[*]\n" +
+                        "{\n" +
+                        "    failInJava_Function_1__X_o_->eval({|'x'})\n" +
+                        "}\n" +
+                        "\n" +
+                        "function testEvaluate():Any[*]\n" +
+                        "{\n" +
+                        "    failInJava_Function_1__X_o_->evaluate(list({|'x'}))\n" +
+                        "}\n");
+        PureExecutionException evalException = Assert.assertThrows(PureExecutionException.class, () -> execute("testEval():Any[*]"));
+        assertPureException(PureExecutionException.class, "Unexpected error executing function with params [Anonymous_Lambda]", TEST_FILE_NAME, 1, 10, evalException);
+
+        PureExecutionException evaluateException = Assert.assertThrows(PureExecutionException.class, () -> execute("testEvaluate():Any[*]"));
+        assertPureException(PureExecutionException.class, "Unexpected error executing function with params [Anonymous_Lambda]", TEST_FILE_NAME, 1, 10, evaluateException);
     }
 
     protected static FunctionExecution getFunctionExecution()
