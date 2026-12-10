@@ -249,6 +249,34 @@ public class TestTextTools
         Assert.assertEquals(-1, TextTools.indexOf(reversedPair, cp -> cp > Character.MAX_VALUE));
     }
 
+    @Test
+    public void testIndexOfUnpairedSurrogate()
+    {
+        Assert.assertEquals(-1, TextTools.indexOfUnpairedSurrogate(""));
+        Assert.assertEquals(-1, TextTools.indexOfUnpairedSurrogate(QBF));
+        Assert.assertEquals(-1, TextTools.indexOfUnpairedSurrogate(MIXED_TEXT));
+        Assert.assertEquals(-1, TextTools.indexOfUnpairedSurrogate(AVESTAN_A + AVESTAN_AA));
+
+        // UNPAIRED_TEXT is 'x' lone-high 'y' lone-low 'z' AVESTAN_A
+        Assert.assertEquals(1, TextTools.indexOfUnpairedSurrogate(UNPAIRED_TEXT));
+        Assert.assertEquals(1, TextTools.indexOfUnpairedSurrogate(UNPAIRED_TEXT, 1));
+        Assert.assertEquals(3, TextTools.indexOfUnpairedSurrogate(UNPAIRED_TEXT, 2));
+        Assert.assertEquals(-1, TextTools.indexOfUnpairedSurrogate(UNPAIRED_TEXT, 4));
+        Assert.assertEquals(-1, TextTools.indexOfUnpairedSurrogate(UNPAIRED_TEXT, 0, 1));
+        Assert.assertEquals(3, TextTools.indexOfUnpairedSurrogate(UNPAIRED_TEXT, 2, 4));
+
+        // a low surrogate followed by a high surrogate is two unpaired surrogates
+        Assert.assertEquals(0, TextTools.indexOfUnpairedSurrogate(AVESTAN_A_LOW + "" + AVESTAN_A_HIGH));
+        Assert.assertEquals(1, TextTools.indexOfUnpairedSurrogate(AVESTAN_A_LOW + "" + AVESTAN_A_HIGH, 1));
+
+        // SPLIT_TEXT is 'a' AVESTAN_A 'b': a pair straddling the start or end of a region is unpaired within it
+        Assert.assertEquals(-1, TextTools.indexOfUnpairedSurrogate(SPLIT_TEXT));
+        Assert.assertEquals(-1, TextTools.indexOfUnpairedSurrogate(SPLIT_TEXT, 1, 3));
+        Assert.assertEquals(1, TextTools.indexOfUnpairedSurrogate(SPLIT_TEXT, 0, 2));
+        Assert.assertEquals(2, TextTools.indexOfUnpairedSurrogate(SPLIT_TEXT, 2));
+        Assert.assertEquals(2, TextTools.indexOfUnpairedSurrogate(SPLIT_TEXT, 2, 4));
+    }
+
     /**
      * Check that both scan directions partition every region of every sample string into exactly the same sequence of
      * code points, in ascending and descending order respectively, and that no char outside the region is ever read.
