@@ -28,6 +28,7 @@ import org.finos.legend.pure.m4.serialization.Reader;
 import org.finos.legend.pure.m4.serialization.Writer;
 import org.finos.legend.pure.m4.serialization.binary.BinaryReaders;
 import org.finos.legend.pure.m4.serialization.binary.BinaryWriters;
+import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -110,6 +111,32 @@ public abstract class AbstractTestStringIndexer
         }
         Assert.assertTrue(strings.size() > Short.MAX_VALUE);
         testSerializationRoundTrip(strings.toArray(new String[strings.size()]));
+    }
+
+    @Test
+    public void testSurrogatePairs()
+    {
+        String avestanA = new String(Character.toChars(0x10B00)); // U+10B00 AVESTAN LETTER A
+        testSerializationRoundTrip(avestanA, "a" + avestanA + "b", "a::" + avestanA + ".x['" + avestanA + "']");
+    }
+
+    @Test
+    public void testUnpairedSurrogates()
+    {
+        assertUnpairedSurrogate("\uD802");
+        assertUnpairedSurrogate("\uDF00");
+        assertUnpairedSurrogate("a\uD802b");
+        assertUnpairedSurrogate("a\uDF00b");
+        // a low surrogate followed by a high surrogate is not a pair
+        assertUnpairedSurrogate("\uDF00\uD802");
+        // the error names the whole string, not just a part that holds the surrogate
+        assertUnpairedSurrogate("a::b.c['\uD802']");
+    }
+
+    private void assertUnpairedSurrogate(String string)
+    {
+        IllegalArgumentException e = Assert.assertThrows(IllegalArgumentException.class, () -> toBytes(Lists.immutable.with("x", string, "y")));
+        Assert.assertEquals("Unpaired surrogate in string: '" + StringEscape.escape(string) + "'", e.getMessage());
     }
 
     protected void testSerializationRoundTrip(String... strings)

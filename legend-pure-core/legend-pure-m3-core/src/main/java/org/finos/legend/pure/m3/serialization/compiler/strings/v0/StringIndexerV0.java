@@ -14,11 +14,14 @@
 
 package org.finos.legend.pure.m3.serialization.compiler.strings.v0;
 
+import org.eclipse.collections.impl.utility.ArrayIterate;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexerExtension;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringReader;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringWriter;
 import org.finos.legend.pure.m4.serialization.Reader;
 import org.finos.legend.pure.m4.serialization.Writer;
+import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
+import org.finos.legend.pure.m4.tools.TextTools;
 
 /**
  * Vacuous string indexer. Does no indexing at all.
@@ -39,15 +42,26 @@ public class StringIndexerV0 implements StringIndexerExtension
             @Override
             public void writeString(Writer writer, String string)
             {
+                checkNoUnpairedSurrogate(string);
                 writer.writeString(string);
             }
 
             @Override
             public void writeStringArray(Writer writer, String[] strings)
             {
+                ArrayIterate.forEach(strings, StringIndexerV0::checkNoUnpairedSurrogate);
                 writer.writeStringArray(strings);
             }
         };
+    }
+
+    private static void checkNoUnpairedSurrogate(String string)
+    {
+        // strings are written as UTF-8, which cannot hold an unpaired surrogate
+        if (TextTools.indexOfUnpairedSurrogate(string) != -1)
+        {
+            throw new IllegalArgumentException("Unpaired surrogate in string: '" + StringEscape.escape(string) + "'");
+        }
     }
 
     @Override

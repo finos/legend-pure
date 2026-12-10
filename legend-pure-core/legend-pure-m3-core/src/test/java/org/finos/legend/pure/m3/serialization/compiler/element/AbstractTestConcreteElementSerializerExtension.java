@@ -47,6 +47,7 @@ import org.finos.legend.pure.m3.serialization.runtime.PureRuntimeBuilder;
 import org.finos.legend.pure.m3.tools.GraphTools;
 import org.finos.legend.pure.m4.ModelRepository;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
+import org.finos.legend.pure.m4.exception.PureCompilationException;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -157,6 +158,26 @@ public abstract class AbstractTestConcreteElementSerializerExtension extends Abs
         GraphTools.getTopLevelAndPackagedElements(processorSupport)
                 .select(c -> c.getSourceInformation() != null)
                 .forEach(this::testSerializeDeserialize);
+    }
+
+    @Test
+    public void testUnpairedSurrogate()
+    {
+        String sourceId = "/ref_test/unpaired_surrogate.pure";
+        compileTestSource(sourceId, "function test::unpairedSurrogate():String[1]\n{\n  'a\\uD802b'\n}\n");
+        try
+        {
+            CoreInstance function = runtime.getFunction("test::unpairedSurrogate():String[1]");
+            PureCompilationException e = Assert.assertThrows(PureCompilationException.class, () -> this.serializer.serialize(new ByteArrayOutputStream(), function));
+            Assert.assertEquals("Unpaired surrogate in a value of property 'values' at test::unpairedSurrogate__String_1_.expressionSequence: 'a\\uD802b'", e.getInfo());
+            Assert.assertEquals(sourceId, e.getSourceInformation().getSourceId());
+            Assert.assertEquals(3, e.getSourceInformation().getLine());
+        }
+        finally
+        {
+            runtime.delete(sourceId);
+            runtime.compile();
+        }
     }
 
     private void testSerializeDeserialize(CoreInstance element)

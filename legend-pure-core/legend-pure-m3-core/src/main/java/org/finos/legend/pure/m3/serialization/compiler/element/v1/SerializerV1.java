@@ -47,6 +47,8 @@ import org.finos.legend.pure.m4.coreinstance.compileState.CompileStateSet;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
 import org.finos.legend.pure.m4.serialization.Writer;
 import org.finos.legend.pure.m4.serialization.binary.BinaryWriters;
+import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
+import org.finos.legend.pure.m4.tools.TextTools;
 
 import java.io.OutputStream;
 import java.util.ArrayDeque;
@@ -121,7 +123,9 @@ class SerializerV1 extends BaseV1
                 addNodeToSerialize(node);
                 if (!isAnonymousInstance(node.instance))
                 {
-                    strings.add(node.instance.getName());
+                    String name = node.instance.getName();
+                    validateString(name, node.instance, null);
+                    strings.add(name);
                 }
                 strings.add(getClassifierPath(node.classifier));
                 if (this.referenceIdProvider.hasReferenceId(node.instance))
@@ -152,7 +156,9 @@ class SerializerV1 extends BaseV1
                                     }
                                     else if (M3Paths.String.equals(valueClassifier.getName()))
                                     {
-                                        strings.add(PrimitiveUtilities.getStringValue(value));
+                                        String string = PrimitiveUtilities.getStringValue(value);
+                                        validateString(string, node.instance, propertyInfo.name);
+                                        strings.add(string);
                                     }
                                 }
                             });
@@ -427,7 +433,7 @@ class SerializerV1 extends BaseV1
                 }
                 builder.append('.').append(enumName);
             }
-            throw new PureCompilationException(getSourceInfoForStubValidation(stub), builder.toString());
+            throw new PureCompilationException(getSourceInfoForValidation(stub), builder.toString());
         }
     }
 
@@ -466,7 +472,7 @@ class SerializerV1 extends BaseV1
                     builder.append(original);
                 }
             }
-            throw new PureCompilationException(getSourceInfoForStubValidation(stub), builder.toString());
+            throw new PureCompilationException(getSourceInfoForValidation(stub), builder.toString());
         }
     }
 
@@ -490,7 +496,7 @@ class SerializerV1 extends BaseV1
             {
                 builder.append('\'').append(idOrPath).append('\'');
             }
-            throw new PureCompilationException(getSourceInfoForStubValidation(stub), builder.toString());
+            throw new PureCompilationException(getSourceInfoForValidation(stub), builder.toString());
         }
     }
 
@@ -524,14 +530,38 @@ class SerializerV1 extends BaseV1
                 }
                 builder.append('.').append(propertyName);
             }
-            throw new PureCompilationException(getSourceInfoForStubValidation(stub), builder.toString());
+            throw new PureCompilationException(getSourceInfoForValidation(stub), builder.toString());
         }
     }
 
-    private SourceInformation getSourceInfoForStubValidation(CoreInstance stub)
+    private void validateString(String string, CoreInstance instance, String propertyName)
     {
-        SourceInformation stubSourceInfo = stub.getSourceInformation();
-        return (stubSourceInfo == null) ? this.element.getSourceInformation() : stubSourceInfo;
+        // strings in files are well-formed UTF-8, which cannot hold an unpaired surrogate
+        if (TextTools.indexOfUnpairedSurrogate(string) != -1)
+        {
+            StringBuilder builder = new StringBuilder("Unpaired surrogate in ");
+            if (propertyName == null)
+            {
+                builder.append("an instance name");
+            }
+            else
+            {
+                builder.append("a value of property '").append(propertyName).append('\'');
+            }
+            ResolvedGraphPath path = GraphTools.findPathToInstanceWithinElement(this.element, instance, this.processorSupport);
+            if (path != null)
+            {
+                path.getGraphPath().writeDescription(builder.append(" at "));
+            }
+            StringEscape.escape(builder.append(": '"), string).append('\'');
+            throw new PureCompilationException(getSourceInfoForValidation(instance), builder.toString());
+        }
+    }
+
+    private SourceInformation getSourceInfoForValidation(CoreInstance instance)
+    {
+        SourceInformation sourceInfo = instance.getSourceInformation();
+        return (sourceInfo == null) ? this.element.getSourceInformation() : sourceInfo;
     }
 
     private ListIterable<PropertyInfo> getPropertyInfos(CoreInstance classifier)

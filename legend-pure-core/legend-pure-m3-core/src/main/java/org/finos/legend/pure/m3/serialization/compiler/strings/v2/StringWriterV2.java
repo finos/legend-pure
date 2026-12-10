@@ -25,6 +25,7 @@ import org.eclipse.collections.impl.utility.Iterate;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringWriter;
 import org.finos.legend.pure.m4.serialization.Writer;
 import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
+import org.finos.legend.pure.m4.tools.TextTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -320,6 +321,13 @@ abstract class StringWriterV2 extends BaseStringIndex implements StringWriter
             {
                 // either no need to process or already processed
                 continue;
+            }
+
+            // strings are written as UTF-8, which cannot hold an unpaired surrogate; since every delimiter is ASCII,
+            // decomposition never splits a surrogate pair, so a string has one if and only if one of its parts does
+            if (TextTools.indexOfUnpairedSurrogate(string) != -1)
+            {
+                throw new IllegalArgumentException("Unpaired surrogate in string: '" + StringEscape.escape(string) + "'");
             }
 
             if (string.length() > 1)

@@ -24,6 +24,7 @@ import org.eclipse.collections.impl.utility.Iterate;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringWriter;
 import org.finos.legend.pure.m4.serialization.Writer;
 import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
+import org.finos.legend.pure.m4.tools.TextTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -180,6 +181,7 @@ abstract class StringWriterV1 extends BaseStringIndex implements StringWriter
 
         // Prepare string set
         MutableSet<String> stringSet = Iterate.reject(strings, BaseStringIndex::isSpecialString, Sets.mutable.empty());
+        stringSet.forEach(StringWriterV1::checkNoUnpairedSurrogate);
 
         // Create sorted array of strings
         String[] stringArray = stringSet.toArray(new String[stringSet.size()]);
@@ -200,6 +202,15 @@ abstract class StringWriterV1 extends BaseStringIndex implements StringWriter
         LOGGER.debug("Finished serializing string index with {} strings in {}s", stringArray.length, (end - buildEnd) / 1_000_000_000.0);
         LOGGER.debug("Finished writing string index with {} strings in {}s", stringArray.length, (end - start) / 1_000_000_000.0);
         return stringWriter;
+    }
+
+    private static void checkNoUnpairedSurrogate(String string)
+    {
+        // strings are written as UTF-8, which cannot hold an unpaired surrogate
+        if (TextTools.indexOfUnpairedSurrogate(string) != -1)
+        {
+            throw new IllegalArgumentException("Unpaired surrogate in string: '" + StringEscape.escape(string) + "'");
+        }
     }
 
     private static StringWriterV1 newStringWriter(ObjectIntMap<String> stringIndex)

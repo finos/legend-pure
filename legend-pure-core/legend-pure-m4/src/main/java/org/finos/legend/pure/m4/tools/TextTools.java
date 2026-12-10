@@ -324,6 +324,57 @@ public class TextTools
     }
 
     /**
+     * Return the index of the first unpaired surrogate found in the given text, or -1 if no unpaired surrogate is
+     * found. A surrogate is paired when it is a high surrogate directly followed by a low surrogate, or a low surrogate
+     * directly preceded by a high surrogate. Text with no unpaired surrogate is a sequence of Unicode scalar values,
+     * which UTF-8 can encode.
+     *
+     * @param text text
+     * @return index of first unpaired surrogate or -1
+     */
+    public static int indexOfUnpairedSurrogate(String text)
+    {
+        return indexOf(text, TextTools::isSurrogate);
+    }
+
+    /**
+     * Return the index of the first unpaired surrogate found in a region of text (starting from start), or -1 if no
+     * unpaired surrogate is found. Only chars within the region are considered: a low surrogate at the start of the
+     * region is unpaired, even if a high surrogate precedes it.
+     *
+     * @param text  text
+     * @param start start of region (inclusive)
+     * @return index of first unpaired surrogate or -1
+     * @see #indexOfUnpairedSurrogate(String)
+     */
+    public static int indexOfUnpairedSurrogate(String text, int start)
+    {
+        return indexOf(text, start, TextTools::isSurrogate);
+    }
+
+    /**
+     * Return the index of the first unpaired surrogate found in a region of text, or -1 if no unpaired surrogate is
+     * found. Only chars within the region are considered: a surrogate pair that straddles the start or the end of the
+     * region contributes an unpaired surrogate to it.
+     *
+     * @param text  text
+     * @param start start of region (inclusive)
+     * @param end   end of region (exclusive)
+     * @return index of first unpaired surrogate or -1
+     * @see #indexOfUnpairedSurrogate(String)
+     */
+    public static int indexOfUnpairedSurrogate(String text, int start, int end)
+    {
+        return indexOf(text, start, end, TextTools::isSurrogate);
+    }
+
+    private static boolean isSurrogate(int codePoint)
+    {
+        // a surrogate pair is traversed as one supplementary code point, so only an unpaired surrogate is in range
+        return (Character.MIN_SURROGATE <= codePoint) && (codePoint <= Character.MAX_SURROGATE);
+    }
+
+    /**
      * Convert a code point of a string to lower case using the rules of the root locale, whatever the default locale.
      *
      * @param string string
