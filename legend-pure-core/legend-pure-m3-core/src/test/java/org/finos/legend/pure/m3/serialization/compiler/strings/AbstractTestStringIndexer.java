@@ -89,6 +89,13 @@ public abstract class AbstractTestStringIndexer
     }
 
     @Test
+    public void testOneQuoteInBrackets()
+    {
+        // the quote after '[' or '=' is also the quote before ']'
+        testSerializationRoundTrip("x[']", "[']", "a[k=']", "a.x[']", "a::x[']", "x['']", "a[k='']");
+    }
+
+    @Test
     public void testManyStrings()
     {
         MutableSet<String> strings = Sets.mutable.with(M3Paths.Class, M3Paths.Association, "model::test::MyTestClass", "model::test::assocs::MyTestAssociation", "/test_module/testClass.pure", "/test_module/testAssocs.pure", "Integer.generalizations[0]", "meta::pure::functions::meta::tests::elementToPath::testEphemeralPackageableElements__Boolean_1_.expressionSequence[3].parametersValues[1].parametersValues[0].parametersValues[2].values[1].expression.parametersValues[2].values[1].expression.parametersValues[0].genericType.typeArguments[0]", "meta::pure::metamodel::type::Class.properties['property'].genericType", "test::model::TestClass.qualifiedProperties[id='qp(String[1])']");
