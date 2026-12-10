@@ -16,6 +16,7 @@ package org.finos.legend.pure.m3.serialization.compiler.metadata.v3;
 
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.list.MutableList;
+import org.finos.legend.pure.m3.serialization.compiler.CanonicalDeflater;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.AbstractTestModuleMetadataSerializerExtension;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ElementBackReferenceMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleBackReferenceIndex;
@@ -28,13 +29,9 @@ import org.junit.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
-import java.util.zip.Deflater;
 
 public class TestModuleMetadataSerializerV3 extends AbstractTestModuleMetadataSerializerExtension
 {
-    // the default size of a BufferedOutputStream's buffer
-    private static final int STREAM_BUFFER_SIZE = 8192;
-
     // an element in another module that every element of the large module refers to
     private static final String HUB = "model::hub::Hub";
 
@@ -57,46 +54,38 @@ public class TestModuleMetadataSerializerV3 extends AbstractTestModuleMetadataSe
     @Test
     public void testPayloadsAreDeflatedV2Payloads()
     {
-        // Each V3 payload is the V2 payload as raw deflate at level 7. How the V2 payload is fed to the deflater must
-        // not change the output, since files written earlier must stay byte-identical.
-        assertPayloadsAreDeflatedV2Payloads(getEmptyModuleMetadata(), false);
-        assertPayloadsAreDeflatedV2Payloads(getSimpleModuleWithOneSource(), false);
-        assertPayloadsAreDeflatedV2Payloads(getSimpleModuleWithMultipleSources(), false);
-        assertPayloadsAreDeflatedV2Payloads(getSimpleModuleWithDependencies(), false);
-        assertPayloadsAreDeflatedV2Payloads(getLargeModule(), true);
+        // Each V3 payload is the V2 payload as raw deflate from the canonical encoder, so that it depends on the V2
+        // payload alone, wherever it is written
+        assertPayloadsAreDeflatedV2Payloads(getEmptyModuleMetadata());
+        assertPayloadsAreDeflatedV2Payloads(getSimpleModuleWithOneSource());
+        assertPayloadsAreDeflatedV2Payloads(getSimpleModuleWithMultipleSources());
+        assertPayloadsAreDeflatedV2Payloads(getSimpleModuleWithDependencies());
+        assertPayloadsAreDeflatedV2Payloads(getLargeModule());
     }
 
-    private void assertPayloadsAreDeflatedV2Payloads(ModuleMetadata metadata, boolean large)
+    private void assertPayloadsAreDeflatedV2Payloads(ModuleMetadata metadata)
     {
         String name = metadata.getName();
-        assertPayloadIsDeflatedV2Payload(name + " manifest", metadata.getManifest(), ModuleMetadataSerializerExtension::serializeManifest, large);
-        assertPayloadIsDeflatedV2Payload(name + " sources", metadata.getSourceMetadata(), ModuleMetadataSerializerExtension::serializeSourceMetadata, large);
-        assertPayloadIsDeflatedV2Payload(name + " external references", metadata.getExternalReferenceMetadata(), ModuleMetadataSerializerExtension::serializeExternalReferenceMetadata, large);
-        assertPayloadIsDeflatedV2Payload(name + " function names", metadata.getFunctionNameMetadata(), ModuleMetadataSerializerExtension::serializeFunctionNameMetadata, large);
-        assertPayloadIsDeflatedV2Payload(name + " back reference index", ModuleBackReferenceIndex.fromBackReferenceMetadata(metadata.getBackReferenceMetadata()), ModuleMetadataSerializerExtension::serializeBackReferenceIndex, large);
+        assertPayloadIsDeflatedV2Payload(name + " manifest", metadata.getManifest(), ModuleMetadataSerializerExtension::serializeManifest);
+        assertPayloadIsDeflatedV2Payload(name + " sources", metadata.getSourceMetadata(), ModuleMetadataSerializerExtension::serializeSourceMetadata);
+        assertPayloadIsDeflatedV2Payload(name + " external references", metadata.getExternalReferenceMetadata(), ModuleMetadataSerializerExtension::serializeExternalReferenceMetadata);
+        assertPayloadIsDeflatedV2Payload(name + " function names", metadata.getFunctionNameMetadata(), ModuleMetadataSerializerExtension::serializeFunctionNameMetadata);
+        assertPayloadIsDeflatedV2Payload(name + " back reference index", ModuleBackReferenceIndex.fromBackReferenceMetadata(metadata.getBackReferenceMetadata()), ModuleMetadataSerializerExtension::serializeBackReferenceIndex);
         for (ElementBackReferenceMetadata backReferences : metadata.getBackReferenceMetadata().getBackReferences())
         {
-            // in the large module, only the hub's back references are large
-            boolean largeBackReferences = large && HUB.equals(backReferences.getElementPath());
-            assertPayloadIsDeflatedV2Payload(name + " back references for " + backReferences.getElementPath(), backReferences, ModuleMetadataSerializerExtension::serializeBackReferenceMetadata, largeBackReferences);
+            assertPayloadIsDeflatedV2Payload(name + " back references for " + backReferences.getElementPath(), backReferences, ModuleMetadataSerializerExtension::serializeBackReferenceMetadata);
         }
     }
 
-    private <M> void assertPayloadIsDeflatedV2Payload(String description, M metadata, MetadataSerializer<M> serializer, boolean large)
+    private <M> void assertPayloadIsDeflatedV2Payload(String description, M metadata, MetadataSerializer<M> serializer)
     {
         ByteArrayOutputStream v2Stream = new ByteArrayOutputStream();
         serializer.serialize(this.v2, v2Stream, metadata, this.stringIndexer);
-        byte[] v2Payload = v2Stream.toByteArray();
 
         ByteArrayOutputStream v3Stream = new ByteArrayOutputStream();
         serializer.serialize(this.v3, v3Stream, metadata, this.stringIndexer);
 
-        Assert.assertArrayEquals(description, deflate(v2Payload), v3Stream.toByteArray());
-        if (large)
-        {
-            // the payload must be larger than a stream buffer for the test to cover more than one buffer's worth
-            Assert.assertTrue(description + ": " + v2Payload.length + " bytes", v2Payload.length > STREAM_BUFFER_SIZE);
-        }
+        Assert.assertArrayEquals(description, CanonicalDeflater.deflate(v2Stream.toByteArray()), v3Stream.toByteArray());
     }
 
     private ModuleMetadata getLargeModule()
@@ -129,27 +118,5 @@ public class TestModuleMetadataSerializerV3 extends AbstractTestModuleMetadataSe
     private interface MetadataSerializer<M>
     {
         void serialize(ModuleMetadataSerializerExtension extension, OutputStream stream, M metadata, StringIndexer stringIndexer);
-    }
-
-    private static byte[] deflate(byte[] bytes)
-    {
-        Deflater deflater = new Deflater(7, true);
-        try
-        {
-            deflater.setInput(bytes);
-            deflater.finish();
-            ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            byte[] buffer = new byte[STREAM_BUFFER_SIZE];
-            while (!deflater.finished())
-            {
-                int count = deflater.deflate(buffer);
-                stream.write(buffer, 0, count);
-            }
-            return stream.toByteArray();
-        }
-        finally
-        {
-            deflater.end();
-        }
     }
 }

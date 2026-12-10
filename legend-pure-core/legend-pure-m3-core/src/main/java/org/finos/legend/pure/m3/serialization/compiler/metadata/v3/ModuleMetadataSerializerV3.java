@@ -14,6 +14,7 @@
 
 package org.finos.legend.pure.m3.serialization.compiler.metadata.v3;
 
+import org.finos.legend.pure.m3.serialization.compiler.CanonicalDeflater;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ElementBackReferenceMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleBackReferenceIndex;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleExternalReferenceMetadata;
@@ -26,20 +27,17 @@ import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
 import org.finos.legend.pure.m3.tools.CompressorPool;
 
 import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 public class ModuleMetadataSerializerV3 implements ModuleMetadataSerializerExtension
 {
-    private static final int COMPRESSION_LEVEL = 7;
-
     private final ModuleMetadataSerializerV2 v2 = new ModuleMetadataSerializerV2();
 
     @Override
@@ -122,14 +120,13 @@ public class ModuleMetadataSerializerV3 implements ModuleMetadataSerializerExten
 
     private static void compress(OutputStream stream, Consumer<? super OutputStream> v2Serializer)
     {
-        try (CompressorPool.CloseableDeflater deflater = CompressorPool.getInstance().borrowDeflater(COMPRESSION_LEVEL, true))
+        // The canonical encoder compresses the whole V2 payload at once, and its output depends on that payload alone,
+        // so the file has the same bytes wherever it is written
+        ByteArrayOutputStream payload = new ByteArrayOutputStream();
+        v2Serializer.accept(payload);
+        try
         {
-            // V2 writes a primitive at a time: the buffer saves a call to the deflater for each one
-            DeflaterOutputStream zipStream = new DeflaterOutputStream(stream, deflater);
-            BufferedOutputStream bufferedStream = new BufferedOutputStream(zipStream);
-            v2Serializer.accept(bufferedStream);
-            bufferedStream.flush();
-            zipStream.finish();
+            stream.write(CanonicalDeflater.deflate(payload.toByteArray()));
         }
         catch (IOException e)
         {

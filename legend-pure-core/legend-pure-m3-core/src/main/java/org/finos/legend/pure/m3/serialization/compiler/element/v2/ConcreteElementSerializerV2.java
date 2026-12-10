@@ -15,27 +15,25 @@
 package org.finos.legend.pure.m3.serialization.compiler.element.v2;
 
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
+import org.finos.legend.pure.m3.serialization.compiler.CanonicalDeflater;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializerExtension;
 import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.v1.ConcreteElementSerializerV1;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProvider;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
-import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m3.tools.CompressorPool;
+import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 
 import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
-import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
 public class ConcreteElementSerializerV2 implements ConcreteElementSerializerExtension
 {
-    private static final int COMPRESSION_LEVEL = 7;
-
     private final ConcreteElementSerializerV1 v1 = new ConcreteElementSerializerV1();
 
     @Override
@@ -47,14 +45,13 @@ public class ConcreteElementSerializerV2 implements ConcreteElementSerializerExt
     @Override
     public void serialize(OutputStream stream, CoreInstance element, StringIndexer stringIndexer, ReferenceIdProvider referenceIdProvider, ProcessorSupport processorSupport)
     {
-        try (CompressorPool.CloseableDeflater deflater = CompressorPool.getInstance().borrowDeflater(COMPRESSION_LEVEL, true))
+        // The canonical encoder compresses the whole V1 payload at once, and its output depends on that payload alone,
+        // so the file has the same bytes wherever it is written
+        ByteArrayOutputStream payload = new ByteArrayOutputStream();
+        this.v1.serialize(payload, element, stringIndexer, referenceIdProvider, processorSupport);
+        try
         {
-            // V1 writes a primitive at a time: the buffer saves a call to the deflater for each one
-            DeflaterOutputStream zipStream = new DeflaterOutputStream(stream, deflater);
-            BufferedOutputStream bufferedStream = new BufferedOutputStream(zipStream);
-            this.v1.serialize(bufferedStream, element, stringIndexer, referenceIdProvider, processorSupport);
-            bufferedStream.flush();
-            zipStream.finish();
+            stream.write(CanonicalDeflater.deflate(payload.toByteArray()));
         }
         catch (IOException e)
         {
