@@ -15,14 +15,20 @@
 package org.finos.legend.pure.m3.tools;
 
 import org.eclipse.collections.impl.SpreadFunctions;
-import org.finos.legend.pure.m4.tools.SafeAppendable;
 
+/**
+ * File path tools with fixed settings: file names of at most 126 UTF-16 code units, extension included, with the hash
+ * of a longer name's overage written in base 32. Code whose file names must never change, such as a file format,
+ * should use its own {@link FilePathFormatter}, with settings and a hash function of its own, so that its names do
+ * not depend on this class's.
+ */
 public class FilePathTools
 {
     // UTF-16 uses 2 bytes per Java char, possibly plus a byte order marker of 2 bytes
     // To be conservative, file names should be no more than 255 bytes in UTF-16; so 126 is the length limit for names (126 * 2 + 2 = 254)
     private static final int NAME_LEN_LIMIT = 126;
-    private static final int SUFFIX_LEN = 13;
+
+    private static final FilePathFormatter FORMATTER = new FilePathFormatter(NAME_LEN_LIMIT, FilePathFormatter.LengthUnit.UTF16_CODE_UNITS, 32, FilePathTools::hashOverage);
 
     /**
      * Convert the given string to a file path by splitting on the given delimiter and using the given file system
@@ -38,7 +44,7 @@ public class FilePathTools
      */
     public static String toFilePath(String string, String delimiter, String fsSeparator, String extension)
     {
-        return toFilePath(new StringBuilder(string.length() + ((extension == null) ? 0 : extension.length())), string, delimiter, fsSeparator, extension).toString();
+        return FORMATTER.toFilePath(string, delimiter, fsSeparator, extension);
     }
 
     /**
@@ -57,66 +63,27 @@ public class FilePathTools
      */
     public static <T extends Appendable> T toFilePath(T appendable, String string, String delimiter, String fsSeparator, String extension)
     {
-        SafeAppendable safeAppendable = SafeAppendable.wrap(appendable);
-        int delimiterLen = delimiter.length();
-        int start = 0;
-        int end;
-        while ((end = string.indexOf(delimiter, start)) != -1)
-        {
-            appendFilePathName(safeAppendable, string, start, end, null).append(fsSeparator);
-            start = end + delimiterLen;
-        }
-        appendFilePathName(safeAppendable, string, start, string.length(), extension);
-        return appendable;
+        return FORMATTER.toFilePath(appendable, string, delimiter, fsSeparator, extension);
     }
 
     public static String getFilePathName(String name)
     {
-        if (name.length() <= NAME_LEN_LIMIT)
-        {
-            return name;
-        }
-        return getFilePathForLongName(name, 0, name.length(), null);
+        return FORMATTER.getFilePathName(name);
     }
 
     public static String getFilePathName(String name, String extension)
     {
-        if (extension == null)
-        {
-            return getFilePathName(name);
-        }
-        if ((name.length() + extension.length()) <= NAME_LEN_LIMIT)
-        {
-            return name + extension;
-        }
-        return getFilePathForLongName(name, 0, name.length(), extension);
+        return FORMATTER.getFilePathName(name, extension);
     }
 
     public static String getFilePathName(String string, int start, int end)
     {
-        if ((end - start) <= NAME_LEN_LIMIT)
-        {
-            return string.substring(start, end);
-        }
-        return getFilePathForLongName(string, start, end, null);
+        return FORMATTER.getFilePathName(string, start, end);
     }
 
     public static String getFilePathName(String string, int start, int end, String extension)
     {
-        if (extension == null)
-        {
-            return getFilePathName(string, start, end);
-        }
-        if (((end - start) + extension.length()) <= NAME_LEN_LIMIT)
-        {
-            return string.substring(start, end) + extension;
-        }
-        return getFilePathForLongName(string, start, end, extension);
-    }
-
-    private static String getFilePathForLongName(String string, int start, int end, String extension)
-    {
-        return appendFilePathName(new StringBuilder(NAME_LEN_LIMIT), string, start, end, extension).toString();
+        return FORMATTER.getFilePathName(string, start, end, extension);
     }
 
     public static <T extends Appendable> T appendFilePathName(T appendable, String name)
@@ -155,48 +122,10 @@ public class FilePathTools
      */
     public static <T extends Appendable> T appendFilePathName(T appendable, String string, int start, int end, String extension)
     {
-        appendFilePathName(SafeAppendable.wrap(appendable), string, start, end, extension);
-        return appendable;
+        return FORMATTER.appendFilePathName(appendable, string, start, end, extension);
     }
 
-    private static SafeAppendable appendFilePathName(SafeAppendable appendable, String string, int start, int end, String extension)
-    {
-        int extLen = (extension == null) ? 0 : extension.length();
-        if (((end - start) + extLen) <= NAME_LEN_LIMIT)
-        {
-            // append the name, possibly plus extension, as it's below the limit
-            appendable.append(string, start, end);
-            return (extension == null) ? appendable : appendable.append(extension);
-        }
-
-        if (extLen > (NAME_LEN_LIMIT - SUFFIX_LEN))
-        {
-            throw new IllegalArgumentException("File extension exceeds the limit of " + (NAME_LEN_LIMIT - SUFFIX_LEN) + " characters: " + extension);
-        }
-
-        // if the name is too long, append an initial segment plus a fixed length suffix computed from the overage
-        int overageStart = start + NAME_LEN_LIMIT - SUFFIX_LEN - extLen;
-        if (Character.isLowSurrogate(string.charAt(overageStart)) && Character.isHighSurrogate(string.charAt(overageStart - 1)))
-        {
-            // avoid splitting the string in the middle of a supplementary pair
-            overageStart--;
-        }
-        appendable.append(string, start, overageStart);
-        String suffix = getOverageSuffix(string, overageStart, end);
-        for (int i = suffix.length(); i < SUFFIX_LEN; i++)
-        {
-            appendable.append('0');
-        }
-        appendable.append(suffix);
-        return (extension == null) ? appendable : appendable.append(extension);
-    }
-
-    private static String getOverageSuffix(String string, int start, int end)
-    {
-        return Long.toUnsignedString(hashOverage(string, start, end), 32);
-    }
-
-    // exposed for testing
+    // This class's own hash function; exposed for testing
     static long hashOverage(String string, int start, int end)
     {
         long hash = 0;
