@@ -26,7 +26,9 @@ import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadataSe
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleSourceMetadata;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.SourceInformation;
+import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
 import org.finos.legend.pure.m4.tools.FileWriteTools;
+import org.finos.legend.pure.m4.tools.TextTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,6 +74,7 @@ public class FileSerializer
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
         String elementPath = PackageableElement.getUserPathForPackageableElement(element);
+        checkElementPath(elementPath, element);
         Path filePath = this.filePathProvider.getElementFilePath(directory, elementPath, filePathVersion);
         LOGGER.debug("Serializing {} to {}", elementPath, filePath);
         try
@@ -122,6 +125,7 @@ public class FileSerializer
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
         String elementPath = PackageableElement.getUserPathForPackageableElement(element);
+        checkElementPath(elementPath, element);
         String entryName = this.filePathProvider.getElementFilePath(elementPath, "/", filePathVersion);
         LOGGER.debug("Serializing {} to zip entry '{}'", elementPath, entryName);
         try
@@ -168,6 +172,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleManifest.getModuleName());
         Path filePath = this.filePathProvider.getModuleManifestFilePath(directory, moduleManifest.getModuleName(), filePathVersion);
         LOGGER.debug("Serializing module {} manifest to {}", moduleManifest.getModuleName(), filePath);
         try
@@ -206,6 +211,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleManifest.getModuleName());
         String entryName = this.filePathProvider.getModuleManifestFilePath(moduleManifest.getModuleName(), "/", filePathVersion);
         LOGGER.debug("Serializing module {} manifest to zip entry '{}'", moduleManifest.getModuleName(), entryName);
         try
@@ -247,6 +253,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleSourceMetadata.getModuleName());
         Path filePath = this.filePathProvider.getModuleSourceMetadataFilePath(directory, moduleSourceMetadata.getModuleName(), filePathVersion);
         LOGGER.debug("Serializing module {} source metadata to {}", moduleSourceMetadata.getModuleName(), filePath);
         try
@@ -285,6 +292,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleSourceMetadata.getModuleName());
         String entryName = this.filePathProvider.getModuleSourceMetadataFilePath(moduleSourceMetadata.getModuleName(), "/", filePathVersion);
         LOGGER.debug("Serializing module {} source metadata to zip entry '{}'", moduleSourceMetadata.getModuleName(), entryName);
         try
@@ -326,6 +334,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleExtRefMetadata.getModuleName());
         Path filePath = this.filePathProvider.getModuleExternalReferenceMetadataFilePath(directory, moduleExtRefMetadata.getModuleName(), filePathVersion);
         LOGGER.debug("Serializing module {} external reference metadata to {}", moduleExtRefMetadata.getModuleName(), filePath);
         try
@@ -364,6 +373,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleExtRefMetadata.getModuleName());
         String entryName = this.filePathProvider.getModuleExternalReferenceMetadataFilePath(moduleExtRefMetadata.getModuleName(), "/", filePathVersion);
         LOGGER.debug("Serializing module {} external reference metadata to zip entry '{}'", moduleExtRefMetadata.getModuleName(), entryName);
         try
@@ -453,6 +463,8 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleName);
+        checkElementPath(elementBackRefMetadata.getElementPath(), null);
         Path filePath = this.filePathProvider.getModuleElementBackReferenceMetadataFilePath(directory, moduleName, elementBackRefMetadata.getElementPath(), filePathVersion);
         LOGGER.debug("Serializing module {} element {} back reference metadata to {}", moduleName, elementBackRefMetadata.getElementPath(), filePath);
         try
@@ -492,6 +504,8 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleName);
+        checkElementPath(elementBackRefMetadata.getElementPath(), null);
         String entryName = this.filePathProvider.getModuleElementBackReferenceMetadataFilePath(moduleName, elementBackRefMetadata.getElementPath(), "/", filePathVersion);
         LOGGER.debug("Serializing module {} element {} back reference metadata to zip entry '{}'", moduleName, elementBackRefMetadata.getElementPath(), entryName);
         try
@@ -535,6 +549,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(backReferenceIndex.getModuleName());
         Path filePath = this.filePathProvider.getModuleBackReferenceIndexFilePath(directory, backReferenceIndex.getModuleName(), filePathVersion);
         LOGGER.debug("Serializing module {} back reference index to {}", backReferenceIndex.getModuleName(), filePath);
         try
@@ -573,6 +588,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(backReferenceIndex.getModuleName());
         String entryName = this.filePathProvider.getModuleBackReferenceIndexFilePath(backReferenceIndex.getModuleName(), "/", filePathVersion);
         LOGGER.debug("Serializing module {} back reference index to zip entry '{}'", backReferenceIndex.getModuleName(), entryName);
         try
@@ -613,6 +629,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleFunctionNameMetadata.getModuleName());
         Path filePath = this.filePathProvider.getModuleFunctionNameMetadataFilePath(directory, moduleFunctionNameMetadata.getModuleName(), filePathVersion);
         LOGGER.debug("Serializing module {} function name metadata to {}", moduleFunctionNameMetadata.getModuleName(), filePath);
         try
@@ -651,6 +668,7 @@ public class FileSerializer
 
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
+        checkModuleName(moduleFunctionNameMetadata.getModuleName());
         String entryName = this.filePathProvider.getModuleFunctionNameMetadataFilePath(moduleFunctionNameMetadata.getModuleName(), "/", filePathVersion);
         LOGGER.debug("Serializing module {} function name metadata to zip entry '{}'", moduleFunctionNameMetadata.getModuleName(), entryName);
         try
@@ -678,6 +696,37 @@ public class FileSerializer
     }
 
     // Miscellaneous
+
+    // Each name in an element path, and each module name, becomes a file name. Path provider version 1 requires those
+    // names to be ASCII, which every file system and zip reader encodes the same way, and whose lengths in characters
+    // are also their lengths in bytes. Only writers check: a reader just finds no file for such a name.
+
+    private static void checkModuleName(String moduleName)
+    {
+        if (TextTools.indexOf(moduleName, FileSerializer::isNotAscii) != -1)
+        {
+            throw new IllegalArgumentException("Module name outside ASCII: '" + StringEscape.escape(moduleName) + "'");
+        }
+    }
+
+    private static void checkElementPath(String elementPath, CoreInstance element)
+    {
+        if (TextTools.indexOf(elementPath, FileSerializer::isNotAscii) != -1)
+        {
+            StringBuilder builder = StringEscape.escape(new StringBuilder("Element path outside ASCII: '"), elementPath).append('\'');
+            SourceInformation sourceInfo = (element == null) ? null : element.getSourceInformation();
+            if (sourceInfo != null)
+            {
+                sourceInfo.appendMessage(builder.append(" (")).append(')');
+            }
+            throw new IllegalArgumentException(builder.toString());
+        }
+    }
+
+    private static boolean isNotAscii(int codePoint)
+    {
+        return codePoint > 0x7F;
+    }
 
     public FileDeserializer getDeserializer()
     {
