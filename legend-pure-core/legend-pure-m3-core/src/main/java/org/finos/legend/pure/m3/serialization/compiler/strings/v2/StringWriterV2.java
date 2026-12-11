@@ -340,7 +340,8 @@ abstract class StringWriterV2 extends BaseStringIndex implements StringWriter
                 {
                     String prefix = string.substring(0, index);
                     deque.push(prefix);
-                    if (((lastIndex - index) > 1) && (string.charAt(lastIndex - 1) == '\''))
+                    // an opening quote (after '[' or '=') must not also be the closing quote (before ']')
+                    if (((lastIndex - index) > 2) && (string.charAt(lastIndex - 1) == '\''))
                     {
                         if (string.charAt(index + 1) == '\'')
                         {
@@ -351,7 +352,7 @@ abstract class StringWriterV2 extends BaseStringIndex implements StringWriter
                         }
 
                         int equalIndex = string.indexOf('=', index + 1);
-                        if ((equalIndex != -1) && ((lastIndex - equalIndex) > 1) && (string.charAt(equalIndex + 1) == '\''))
+                        if ((equalIndex != -1) && ((lastIndex - equalIndex) > 2) && (string.charAt(equalIndex + 1) == '\''))
                         {
                             String key = string.substring(index + 1, equalIndex);
                             String value = string.substring(equalIndex + 2, lastIndex - 1);
