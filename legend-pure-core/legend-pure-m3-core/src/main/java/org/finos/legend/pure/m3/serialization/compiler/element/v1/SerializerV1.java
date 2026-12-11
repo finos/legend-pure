@@ -198,9 +198,12 @@ class SerializerV1 extends BaseV1
                     }
                     default:
                     {
-                        if (!strings.contains(propertyInfo.name) && node.instance.getValueForMetaPropertyToMany(propertyInfo.name).anySatisfy(this.internalIds::containsKey))
+                        // the property is written with its name and source type, as any other is
+                        if (!(strings.contains(propertyInfo.name) && strings.contains(propertyInfo.sourceType)) &&
+                                node.instance.getValueForMetaPropertyToMany(propertyInfo.name).anySatisfy(this.internalIds::containsKey))
                         {
                             strings.add(propertyInfo.name);
+                            strings.add(propertyInfo.sourceType);
                         }
                     }
                 }
