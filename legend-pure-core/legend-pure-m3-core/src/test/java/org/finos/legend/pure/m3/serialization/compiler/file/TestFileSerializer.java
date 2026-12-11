@@ -14,13 +14,17 @@
 
 package org.finos.legend.pure.m3.serialization.compiler.file;
 
+import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.factory.Maps;
 import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.map.MutableMap;
+import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementDeserializer;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializer;
 import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.ElementBackReferenceMetadata;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleManifest;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadataGenerator;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadataSerializer;
@@ -45,6 +49,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.jar.JarOutputStream;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import java.util.zip.ZipOutputStream;
 
 public class TestFileSerializer extends AbstractPureTestWithCoreCompiled
 {
@@ -127,6 +134,45 @@ public class TestFileSerializer extends AbstractPureTestWithCoreCompiled
             ElementNotFoundException e = Assert.assertThrows(ElementNotFoundException.class, () -> fileDeserializer.deserializeElement(classLoader, noSuchElementPath));
             Assert.assertEquals(noSuchElementPath, e.getElementPath());
             Assert.assertEquals("Element '" + noSuchElementPath + "' not found: cannot find resource " + filePathProvider.getElementResourceName(noSuchElementPath), e.getMessage());
+        }
+    }
+
+    @Test
+    public void testNamesOutsideAscii() throws IOException
+    {
+        // names that become file names must be ASCII; the grammar does not let them be otherwise, so rename an element
+        Path directory = TMP.newFolder().toPath();
+        CoreInstance element = runtime.getCoreInstance(M3Paths.Any);
+        try
+        {
+            element.setName("\u00C5ny");
+            String expectedMessage = element.getSourceInformation()
+                    .appendMessage(new StringBuilder("Element path outside ASCII: 'meta::pure::metamodel::type::\\u00C5ny' ("))
+                    .append(')').toString();
+            IllegalArgumentException e1 = Assert.assertThrows(IllegalArgumentException.class, () -> fileSerializer.serializeElement(directory, element));
+            Assert.assertEquals(expectedMessage, e1.getMessage());
+            try (ZipOutputStream zipStream = new ZipOutputStream(new ByteArrayOutputStream()))
+            {
+                IllegalArgumentException e2 = Assert.assertThrows(IllegalArgumentException.class, () -> fileSerializer.serializeElement(zipStream, element));
+                Assert.assertEquals(expectedMessage, e2.getMessage());
+            }
+        }
+        finally
+        {
+            element.setName("Any");
+        }
+
+        ModuleManifest manifest = ModuleManifest.builder("caf\u00E9").build();
+        IllegalArgumentException e3 = Assert.assertThrows(IllegalArgumentException.class, () -> fileSerializer.serializeModuleManifest(directory, manifest));
+        Assert.assertEquals("Module name outside ASCII: 'caf\\u00E9'", e3.getMessage());
+
+        ElementBackReferenceMetadata backRefs = ElementBackReferenceMetadata.builder("test::Caf\u00E9").withReferenceIdVersion(1).build();
+        IllegalArgumentException e4 = Assert.assertThrows(IllegalArgumentException.class, () -> fileSerializer.serializeElementBackReferenceMetadata(directory, "test_module", backRefs));
+        Assert.assertEquals("Element path outside ASCII: 'test::Caf\\u00E9'", e4.getMessage());
+
+        try (Stream<Path> files = Files.list(directory))
+        {
+            Assert.assertEquals(Lists.fixedSize.empty(), files.collect(Collectors.toList()));
         }
     }
 
