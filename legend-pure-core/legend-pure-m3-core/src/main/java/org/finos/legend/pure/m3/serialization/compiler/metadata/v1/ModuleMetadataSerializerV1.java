@@ -70,6 +70,12 @@ public class ModuleMetadataSerializerV1 extends BaseModuleMetadataSerializerExte
     @Override
     public void serializeManifest(OutputStream stream, ModuleManifest manifest, StringIndexer stringIndexer)
     {
+        // version 1 predates dependencies, so it cannot hold them, and must not drop them
+        ImmutableList<String> dependencies = manifest.getDependencies();
+        if (dependencies.notEmpty())
+        {
+            throw new IllegalArgumentException(dependencies.makeString("Module " + manifest.getModuleName() + " has dependencies (", ", ", "), which module metadata version 1 cannot hold"));
+        }
         try (Writer writer = BinaryWriters.newBinaryWriter(stream, false))
         {
             Writer stringIndexedWriter = stringIndexer.writeStringIndex(writer, collectStrings(manifest));
