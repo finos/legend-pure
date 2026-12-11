@@ -30,6 +30,7 @@ import org.eclipse.collections.impl.factory.primitive.IntLists;
 import org.eclipse.collections.impl.factory.primitive.IntObjectMaps;
 import org.eclipse.collections.impl.factory.primitive.ObjectIntMaps;
 import org.eclipse.collections.impl.list.primitive.IntInterval;
+import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.navigation.M3PropertyPaths;
 import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
@@ -172,6 +173,75 @@ public abstract class AbstractTestConcreteElementSerializerExtension extends Abs
             Assert.assertEquals("Unpaired surrogate in a value of property 'values' at test::unpairedSurrogate__String_1_.expressionSequence: 'a\\uD802b'", e.getInfo());
             Assert.assertEquals(sourceId, e.getSourceInformation().getSourceId());
             Assert.assertEquals(3, e.getSourceInformation().getLine());
+        }
+        finally
+        {
+            runtime.delete(sourceId);
+            runtime.compile();
+        }
+    }
+
+    @Test
+    public void testBackReferencePropertySourceType()
+    {
+        // b applies a, so the applications of a hold an internal back reference. The source type of applications,
+        // Function, is also that of name and functionName: remove them, so that no other property brings that string.
+        String sourceId = "/ref_test/back_reference_source_type.pure";
+        compileTestSource(sourceId, "Class test::BackReferenceSourceType\n{\n  a() {1}: Integer[1];\n  b() {$this.a()}: Integer[1];\n}\n");
+        try
+        {
+            String path = "test::BackReferenceSourceType";
+            CoreInstance element = runtime.getCoreInstance(path);
+            element.getValueForMetaPropertyToMany(M3Properties.qualifiedProperties).forEach(qp ->
+            {
+                qp.removeProperty(M3Properties.name);
+                qp.removeProperty(M3Properties.functionName);
+            });
+
+            DeserializedConcreteElement deserialized = serializeAndDeserialize(path, element, this.serializer, this.deserializer);
+            Assert.assertTrue(deserialized.getInstanceData().anySatisfy(data -> data.getPropertyValues().anySatisfy(pv ->
+                    M3Properties.applications.equals(pv.getPropertyName()) && M3Paths.Function.equals(pv.getPropertySourceType()))));
+
+            // the test shows something only if applications is the one place that the element writes Function
+            MutableList<String> otherUses = Lists.mutable.empty();
+            deserialized.getInstanceData().forEachWithIndex((data, id) ->
+            {
+                if (M3Paths.Function.equals(data.getClassifierPath()) || M3Paths.Function.equals(data.getReferenceId()))
+                {
+                    otherUses.add("instance " + id);
+                }
+                data.getPropertyValues().forEach(pv ->
+                {
+                    String where = "instance " + id + "." + pv.getPropertyName();
+                    if (!M3Properties.applications.equals(pv.getPropertyName()) && M3Paths.Function.equals(pv.getPropertySourceType()))
+                    {
+                        otherUses.add(where + " (source type)");
+                    }
+                    pv.getValues().forEach(new ValueOrReferenceConsumer()
+                    {
+                        @Override
+                        protected void accept(Reference.ExternalReference reference)
+                        {
+                            if (M3Paths.Function.equals(reference.getId()))
+                            {
+                                otherUses.add(where + " (reference)");
+                            }
+                        }
+
+                        @Override
+                        protected void accept(Value.StringValue value)
+                        {
+                            if (M3Paths.Function.equals(value.getValue()))
+                            {
+                                otherUses.add(where + " (value)");
+                            }
+                        }
+                    });
+                });
+            });
+            Assert.assertEquals(Lists.fixedSize.empty(), otherUses);
+
+            testSerializeDeserialize(element);
         }
         finally
         {
