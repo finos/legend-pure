@@ -48,6 +48,7 @@ import org.finos.legend.pure.m3.serialization.runtime.PureRuntimeBuilder;
 import org.finos.legend.pure.m3.tools.GraphTools;
 import org.finos.legend.pure.m4.ModelRepository;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
+import org.finos.legend.pure.m4.coreinstance.SourceInformation;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
 import org.junit.Assert;
 import org.junit.Before;
@@ -242,6 +243,37 @@ public abstract class AbstractTestConcreteElementSerializerExtension extends Abs
             Assert.assertEquals(Lists.fixedSize.empty(), otherUses);
 
             testSerializeDeserialize(element);
+        }
+        finally
+        {
+            runtime.delete(sourceId);
+            runtime.compile();
+        }
+    }
+
+    @Test
+    public void testSourceIdOfReferenceUsage()
+    {
+        // The type of next is the class, so the class has reference usages whose owners, generic types of next, belong to
+        // the element. Each reference usage then belongs to the element too, whatever its own source information.
+        String sourceId = "/ref_test/source_id_of_reference_usage.pure";
+        compileTestSource(sourceId, "Class test::SourceIdOfReferenceUsage\n{\n  next: test::SourceIdOfReferenceUsage[0..1];\n}\n");
+        try
+        {
+            String path = "test::SourceIdOfReferenceUsage";
+            CoreInstance element = runtime.getCoreInstance(path);
+            CoreInstance refUsage = element.getValueForMetaPropertyToMany(M3Properties.referenceUsages).getFirst();
+            Assert.assertNotNull(refUsage);
+
+            // in the element's source, the reference usage keeps its source information
+            refUsage.setSourceInformation(new SourceInformation(sourceId, 3, 9, 3, 9, 3, 38));
+            testSerializeDeserialize(element);
+
+            // in another source, it cannot: readers would give it the element's source id
+            SourceInformation otherSourceInfo = new SourceInformation("/ref_test/other.pure", 3, 9, 3, 9, 3, 38);
+            refUsage.setSourceInformation(otherSourceInfo);
+            IllegalStateException e = Assert.assertThrows(IllegalStateException.class, () -> this.serializer.serialize(new ByteArrayOutputStream(), element));
+            Assert.assertEquals("Instance of meta::pure::metamodel::ReferenceUsage in test::SourceIdOfReferenceUsage has source information in a source other than the element's, '" + sourceId + "': " + otherSourceInfo.getMessage(), e.getMessage());
         }
         finally
         {
