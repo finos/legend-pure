@@ -17,6 +17,7 @@ package org.finos.legend.pure.m3.tests.elements.association;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiledPlatform;
 import org.finos.legend.pure.m3.tools.test.ToFix;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
+import org.finos.legend.pure.m4.serialization.grammar.antlr.PureParserException;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -85,6 +86,52 @@ public class TestAssociation extends AbstractPureTestWithCoreCompiledPlatform
                         "   name : String[1];\n" +
                         "}\n"));
         assertPureException(PureCompilationException.class, "Expected 2 properties for association 'ProdSyn', found 3", "fromString.pure", 6, 13, e);
+    }
+
+    @Test
+    public void testAssociationWithQuotedPropertyName()
+    {
+        PureParserException e = Assert.assertThrows(PureParserException.class, () -> compileTestSource(
+                "fromString.pure",
+                "Class Product\n" +
+                        "{\n" +
+                        "   name : String[1];\n" +
+                        "}\n" +
+                        "\n" +
+                        "Association ProdSyn\n" +
+                        "{\n" +
+                        "   product : Product[1];\n" +
+                        "   'all synonyms' : Synonym[*];\n" +
+                        "}\n" +
+                        "\n" +
+                        "Class Synonym\n" +
+                        "{\n" +
+                        "   name : String[1];\n" +
+                        "}\n"));
+        assertPureException(PureParserException.class, "Invalid property name 'all synonyms': the name of a property in a class or an association cannot be quoted", "fromString.pure", 9, 4, 9, 17, e);
+    }
+
+    @Test
+    public void testAssociationWithPathSeparatorAsPropertyName()
+    {
+        PureParserException e = Assert.assertThrows(PureParserException.class, () -> compileTestSource(
+                "fromString.pure",
+                "Class Product\n" +
+                        "{\n" +
+                        "   name : String[1];\n" +
+                        "}\n" +
+                        "\n" +
+                        "Association ProdSyn\n" +
+                        "{\n" +
+                        "   product : Product[1];\n" +
+                        "   :: : Synonym[*];\n" +
+                        "}\n" +
+                        "\n" +
+                        "Class Synonym\n" +
+                        "{\n" +
+                        "   name : String[1];\n" +
+                        "}\n"));
+        assertPureException(PureParserException.class, "Invalid property name '::'", "fromString.pure", 9, 4, 9, 5, e);
     }
 
     @Test

@@ -560,6 +560,10 @@ Class meta::mypackage::Person
 }
 ```
 
+The name of a property, in a class or an association, can contain only ASCII letters and digits, `_`, and `$`. Unlike
+the [name of a relation column](legend-grammar-reference.md#64-quoted-column-names), it cannot be quoted, so
+`'first name' : String[1]` is a parser error in a class.
+
 ### Class with Constraints
 
 ```pure

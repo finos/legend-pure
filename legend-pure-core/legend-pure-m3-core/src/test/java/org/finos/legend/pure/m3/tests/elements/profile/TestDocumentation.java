@@ -242,14 +242,15 @@ public class TestDocumentation extends AbstractPureTestWithCoreCompiledPlatform
         Assert.assertEquals("Documented.", docOf(ListHelper.wrapListIterable(((Class<?>) runtime.getCoreInstance("test::A"))._properties()).getLast()));
     }
 
-    /** A quoted property name is a STRING; documentation is a MULTILINE_STRING. Not confusable. */
+    /**
+     * A quoted property name is a STRING; documentation is a MULTILINE_STRING. Not confusable, so the error is about
+     * the name, which cannot be quoted, and not about the documentation.
+     */
     @Test
-    public void testDocumentationOnAQuotedPropertyName()
+    public void testDocumentationOnAQuotedPropertyNameIsAnErrorAboutTheName()
     {
-        compile("Class test::A\n{\n  '''\n  Documented.\n  '''\n  'first name': String[1];\n}");
-        Property<?, ?> property = firstProperty("test::A");
-        Assert.assertEquals("first name", property._name());
-        Assert.assertEquals("Documented.", docOf(property));
+        PureParserException e = Assert.assertThrows(PureParserException.class, () -> compile("Class test::A\n{\n  '''\n  Documented.\n  '''\n  'first name': String[1];\n}"));
+        assertPureException(PureParserException.class, "Invalid property name 'first name': the name of a property in a class or an association cannot be quoted", "/test/testSource.pure", 6, 3, e);
     }
 
     @Test

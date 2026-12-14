@@ -2617,6 +2617,9 @@ public class AntlrContextToM3CoreInstance
             sourceInfo = new SourceInformation(tmp.getSourceId(), tmp.getStartLine(), tmp.getStartColumn(), tmp.getLine(), tmp.getColumn(), rootNode.getSourceInformation().getEndLine(), rootNode.getSourceInformation().getEndColumn());
         }
 
+        // Each derived property becomes a property of the class projection, named for its node
+        rootNode._children().forEach(node -> validateDeclaredPropertyName(node._name(), node.getSourceInformation()));
+
         String name = ctx.qualifiedName().identifier().getText();
         ClassProjection<?> projection = ClassProjectionInstance.createPersistent(this.repository, name, sourceInfo, rootNode)._name(name);
         rootNode._owner(projection);
@@ -2725,7 +2728,7 @@ public class AntlrContextToM3CoreInstance
     private void simpleProperty(PropertyContext ctx, MutableList<Property<? extends CoreInstance, ?>> properties, MutableList<String> typeParameterNames,
                                 MutableList<String> multiplicityParameterNames, ListIterable<VariableExpression> typeVariables, ImportStub isOwner, ImportGroup importId, boolean addLines)
     {
-        String propertyName = removeQuotes(ctx.propertyName().getText());
+        String propertyName = declaredPropertyName(ctx.propertyName());
 
         String aggregation;
         if (ctx.aggregation() != null)
@@ -2828,6 +2831,38 @@ public class AntlrContextToM3CoreInstance
         properties.add(propertyInstance);
     }
 
+    /**
+     * Get the name of a property declared in a class or an association. The name cannot be quoted. The grammar accepts
+     * a quoted name so that the error can say what is wrong with it.
+     */
+    private String declaredPropertyName(PropertyNameContext ctx)
+    {
+        if (ctx.STRING() != null)
+        {
+            throw new PureParserException(this.sourceInformation.getPureSourceInformation(ctx.getStart()), "Invalid property name " + ctx.getText() + ": the name of a property in a class or an association cannot be quoted");
+        }
+        return declaredPropertyName(ctx.identifier());
+    }
+
+    private String declaredPropertyName(IdentifierContext ctx)
+    {
+        String name = ctx.getText();
+        validateDeclaredPropertyName(name, this.sourceInformation.getPureSourceInformation(ctx.getStart()));
+        return name;
+    }
+
+    /**
+     * Check the name of a property declared in a class or an association. The grammar's identifier rule includes the
+     * path separator, which cannot be the name of a property.
+     */
+    private static void validateDeclaredPropertyName(String name, SourceInformation sourceInfo)
+    {
+        if ("::".equals(name))
+        {
+            throw new PureParserException(sourceInfo, "Invalid property name '::'");
+        }
+    }
+
     private void qualifiedProperty(Class<?> classInstance, QualifiedPropertyContext ctx, MutableList<QualifiedProperty<? extends CoreInstance>> qualifiedProperties, MutableList<String> typeParameterNames, MutableList<String> multiplicityParameterNames, ListIterable<VariableExpression> typeVariables, ImportStub isOwner, ImportGroup importId, boolean addLines, int qualifiedPropertyIndex)
     {
         SourceInformation sourceInfo = this.sourceInformation.getPureSourceInformation(ctx.identifier().getStart(), ctx.identifier().getStart(), ctx.getStop());
@@ -2837,7 +2872,7 @@ public class AntlrContextToM3CoreInstance
         GenericType genericType = this.type(ctx.propertyReturnType().type(), typeParameterNames, "", importId, addLines);
         Multiplicity multiplicity = this.buildMultiplicity(ctx.propertyReturnType().multiplicity().multiplicityArgument());
 
-        String propertyName = ctx.identifier().getText();
+        String propertyName = declaredPropertyName(ctx.identifier());
         String qualifiedPropertyName = propertyName + "_" + qualifiedPropertyIndex;
 
         if (ctx.qualifiedPropertyBody() != null)
