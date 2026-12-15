@@ -377,8 +377,29 @@ class SerializerV1 extends BaseV1
 
     private void addNodeToSerialize(NodeToSerialize node)
     {
+        validateSourceId(node);
         this.internalIds.put(node.instance, this.nodesToSerialize.size());
         this.nodesToSerialize.add(node);
+    }
+
+    private void validateSourceId(NodeToSerialize node)
+    {
+        // The file holds one source id, the element's, and readers give it to every instance with source information.
+        // An instance belongs to the element only if the element's source information subsumes its own, which requires
+        // the same source id, but a reference usage belongs to the element when its owner does, whatever its own.
+        SourceInformation sourceInfo = node.instance.getSourceInformation();
+        if (sourceInfo != null)
+        {
+            String elementSourceId = this.element.getSourceInformation().getSourceId();
+            if (!elementSourceId.equals(sourceInfo.getSourceId()))
+            {
+                StringBuilder builder = new StringBuilder("Instance of ");
+                PackageableElement.writeUserPathForPackageableElement(builder, node.classifier);
+                PackageableElement.writeUserPathForPackageableElement(builder.append(" in "), this.element);
+                builder.append(" has source information in a source other than the element's, '").append(elementSourceId).append("': ");
+                throw new IllegalStateException(sourceInfo.appendMessage(builder).toString());
+            }
+        }
     }
 
     private NodeToSerialize toSerialize(CoreInstance instance)
