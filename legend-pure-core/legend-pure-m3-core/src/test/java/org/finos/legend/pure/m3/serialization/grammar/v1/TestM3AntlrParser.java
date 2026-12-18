@@ -27,6 +27,7 @@ import org.finos.legend.pure.m3.statelistener.M3M4StateListener;
 import org.finos.legend.pure.m3.statelistener.VoidM3M4StateListener;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiledPlatform;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
+import org.finos.legend.pure.m4.serialization.grammar.antlr.PureParserException;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -266,7 +267,7 @@ public class TestM3AntlrParser extends AbstractPureTestWithCoreCompiledPlatform
     }
 
     @Test
-    public void testClassWithPropertiesHavingSpaces()
+    public void testClassWithQuotedPropertyName()
     {
         String code = "Class Person4\n" +
                 "      {\n" +
@@ -276,15 +277,16 @@ public class TestM3AntlrParser extends AbstractPureTestWithCoreCompiledPlatform
                 "               title + ' ' +  this.firstName + ' ' + this.lastName" +
                 "          }: String[1];" +
                 "      }";
-        new M3AntlrParser(null).parse(code, "test" + i++, true, 0, repository, this.newInstances, VoidM3M4StateListener.VOID_M3_M4_STATE_LISTENER, context, 0, null);
+        PureParserException e = Assert.assertThrows(PureParserException.class, () -> new M3AntlrParser(null).parse(code, "test" + i++, true, 0, repository, this.newInstances, VoidM3M4StateListener.VOID_M3_M4_STATE_LISTENER, context, 0, null));
+        Assert.assertEquals("Invalid property name 'first Name': the name of a property in a class or an association cannot be quoted", e.getInfo());
     }
 
     @Test
-    public void testAccessingPropertyWithSpace()
+    public void testAccessingPropertyWithQuotedName()
     {
         String code = "Class Person5\n" +
                 "      {\n" +
-                "         'first Name': String[1];\n" +
+                "         firstName: String[1];\n" +
                 "         lastName: String[1];\n" +
                 "         fullName(title: String[*]) {" +
                 "               title + ' ' +  this.firstName + ' ' + this.lastName" +
@@ -292,7 +294,7 @@ public class TestM3AntlrParser extends AbstractPureTestWithCoreCompiledPlatform
                 "      }\n" +
                 "      function myT():Person3[*]" +
                 "      {" +
-                "           Person5.all()->filter(p|$p.'first name' == 'ok')" +
+                "           Person5.all()->filter(p|$p.'firstName' == 'ok')" +
                 "      }";
         new M3AntlrParser(null).parse(code, "test" + i++, true, 0, repository, this.newInstances, VoidM3M4StateListener.VOID_M3_M4_STATE_LISTENER, context, 0, null);
     }

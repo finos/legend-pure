@@ -16,6 +16,7 @@ package org.finos.legend.pure.m3.tests.elements.function;
 
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiledPlatform;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
+import org.finos.legend.pure.m4.serialization.grammar.antlr.PureParserException;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -35,82 +36,103 @@ public class TestProperty extends AbstractPureTestWithCoreCompiledPlatform
         runtime.delete("fromString.pure");
         runtime.delete("fromString2.pure");
         runtime.delete("fromString3.pure");
+        runtime.compile();
     }
 
     @Test
     public void testNewWithProperty()
     {
-        try
-        {
-            compileTestSource("fromString.pure", "Class A{name : String[1];}\n" +
-                    "function myFunc():A[1]\n" +
-                    "{\n" +
-                    "    ^A(nameError = 'ok');\n" +
-                    "}\n");
-            Assert.fail();
-        }
-        catch (Exception e)
-        {
-            assertPureException(PureCompilationException.class, "The property 'nameError' can't be found in the type 'A' or in its hierarchy.", 4, 8, e);
-        }
+        PureCompilationException e = Assert.assertThrows(PureCompilationException.class, () -> compileTestSource("fromString.pure",
+                "Class A{name : String[1];}\n" +
+                        "function myFunc():A[1]\n" +
+                        "{\n" +
+                        "    ^A(nameError = 'ok');\n" +
+                        "}\n"));
+        assertPureException(PureCompilationException.class, "The property 'nameError' can't be found in the type 'A' or in its hierarchy.", 4, 8, e);
     }
 
     @Test
-    public void testNewWithPropertySpaceError()
+    public void testNewWithQuotedPropertyError()
     {
-        try
-        {
-            compileTestSource("fromString.pure", "Class A{'first name' : String[1];}\n" +
-                    "function myFunc():A[1]\n" +
-                    "{\n" +
-                    "    ^A('firstname' = 'ok');\n" +
-                    "}\n");
-            Assert.fail();
-        }
-        catch (Exception e)
-        {
-            assertPureException(PureCompilationException.class, "The property 'firstname' can't be found in the type 'A' or in its hierarchy.", 4, 8, e);
-        }
+        PureCompilationException e = Assert.assertThrows(PureCompilationException.class, () -> compileTestSource("fromString.pure",
+                "Class A{name : String[1];}\n" +
+                        "function myFunc():A[1]\n" +
+                        "{\n" +
+                        "    ^A('first name' = 'ok');\n" +
+                        "}\n"));
+        assertPureException(PureCompilationException.class, "The property 'first name' can't be found in the type 'A' or in its hierarchy.", 4, 8, e);
     }
 
     @Test
-    public void testNewWithPropertySpaceOk()
+    public void testNewWithQuotedPropertyOk()
     {
-        compileTestSource("fromString.pure", "Class A{'first name' : String[1];}\n" +
+        compileTestSource("fromString.pure", "Class A{name : String[1];}\n" +
                 "function myFunc():A[1]\n" +
                 "{\n" +
-                "    ^A('first name' = 'ok');\n" +
+                "    ^A('name' = 'ok');\n" +
                 "}\n");
 
     }
 
     @Test
-    public void testPropertyAccessOk()
+    public void testQuotedPropertyAccessOk()
     {
-        compileTestSource("fromString.pure", "Class A{'first name' : String[1];}\n" +
+        compileTestSource("fromString.pure", "Class A{name : String[1];}\n" +
                 "function myFunc():A[1]\n" +
                 "{\n" +
-                "    A.all()->filter(a|$a.'first name' == 'ok')->toOne();\n" +
+                "    A.all()->filter(a|$a.'name' == 'ok')->toOne();\n" +
                 "}\n");
 
     }
 
     @Test
-    public void testPropertyAccessError()
+    public void testQuotedPropertyAccessError()
     {
-        try
+        PureCompilationException e = Assert.assertThrows(PureCompilationException.class, () -> compileTestSource("fromString.pure",
+                "Class A{name : String[1];}\n" +
+                        "function myFunc():A[1]\n" +
+                        "{\n" +
+                        "    A.all()->filter(a|$a.'first name' == 'ok')->toOne();\n" +
+                        "}\n"));
+        assertPureException(PureCompilationException.class, "Can't find the property 'first name' in the class A", 4, 26, e);
+    }
+
+    @Test
+    public void testQuotedPropertyNameInClass()
+    {
+        // Even a name that would be valid without the quotes is not allowed
+        for (String name : new String[] {"'first name'", "'name'", "'it\\'s'", "'::'", "''"})
         {
-            compileTestSource("fromString.pure", "Class A{'first name' : String[1];}\n" +
-                    "function myFunc():A[1]\n" +
-                    "{\n" +
-                    "    A.all()->filter(a|$a.'first _name' == 'ok')->toOne();\n" +
-                    "}\n");
-            Assert.fail();
-        }
-        catch (Exception e)
-        {
-            assertPureException(PureCompilationException.class, "Can't find the property 'first _name' in the class A", 4, 26, e);
+            PureParserException e = Assert.assertThrows(name, PureParserException.class, () -> compileTestSource("fromString.pure",
+                    "Class A\n" +
+                            "{\n" +
+                            "  other : String[1];\n" +
+                            "  " + name + " : String[1];\n" +
+                            "}\n"));
+            assertPureException(PureParserException.class, "Invalid property name " + name + ": the name of a property in a class or an association cannot be quoted", "fromString.pure", 4, 3, 4, 2 + name.length(), e);
+            clearRuntime();
         }
     }
 
+    @Test
+    public void testPathSeparatorAsPropertyNameInClass()
+    {
+        PureParserException e = Assert.assertThrows(PureParserException.class, () -> compileTestSource("fromString.pure",
+                "Class A\n" +
+                        "{\n" +
+                        "  :: : String[1];\n" +
+                        "}\n"));
+        assertPureException(PureParserException.class, "Invalid property name '::'", "fromString.pure", 3, 3, 3, 4, e);
+    }
+
+    @Test
+    public void testPathSeparatorAsQualifiedPropertyNameInClass()
+    {
+        PureParserException e = Assert.assertThrows(PureParserException.class, () -> compileTestSource("fromString.pure",
+                "Class A\n" +
+                        "{\n" +
+                        "  ::() { 'ok' } : String[1];\n" +
+                        "}\n"));
+        assertPureException(PureParserException.class, "Invalid property name '::'", "fromString.pure", 3, 3, 3, 4, e);
+    }
 }

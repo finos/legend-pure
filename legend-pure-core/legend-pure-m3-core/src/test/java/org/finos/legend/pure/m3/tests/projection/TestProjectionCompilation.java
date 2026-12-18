@@ -36,6 +36,7 @@ import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiledPlatform;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.SourceInformation;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
+import org.finos.legend.pure.m4.serialization.grammar.antlr.PureParserException;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.BeforeClass;
@@ -465,6 +466,38 @@ public class TestProjectionCompilation extends AbstractPureTestWithCoreCompiledP
         // TODO should end on column 2
 //        Assert.assertEquals(new SourceInformation("file.pure", 20, 1, 20, 7, 24, 2), projection.getSourceInformation());
         Assert.assertEquals(new SourceInformation("file.pure", 20, 1, 20, 7, 24, 1), projection.getSourceInformation());
+    }
+
+    @Test
+    public void testPathSeparatorAsDerivedPropertyName()
+    {
+        String classes = "Class Person\n" +
+                "{\n" +
+                "  name: String[1];\n" +
+                "  address: Address[1];\n" +
+                "}\n" +
+                "Class Address\n" +
+                "{\n" +
+                "  street: String[1];\n" +
+                "}\n";
+        String[] derivedProperties = {
+                ">:: [$this.address.street]",
+                ">street [$this.address.street] as ::"
+        };
+        for (String derivedProperty : derivedProperties)
+        {
+            for (String hash : new String[] {"", "#"})
+            {
+                String projection = "Class PersonProjection projects " + hash + "Person\n" +
+                        "{\n" +
+                        "   *\n" +
+                        "   " + derivedProperty + "\n" +
+                        "}" + hash + "\n";
+                PureParserException e = Assert.assertThrows(projection, PureParserException.class, () -> compileTestSource("file.pure", classes + projection));
+                assertPureException(PureParserException.class, "Invalid property name '::'", "file.pure", 13, 5, e);
+                cleanRuntime();
+            }
+        }
     }
 
     @Test
