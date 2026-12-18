@@ -34,7 +34,8 @@ public final class PeltFileDifference
         ONLY_IN_SECOND,
 
         /**
-         * The files have different content.
+         * The files have different content. For element files, and for the back reference metadata of elements,
+         * {@link org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementComparer} finds where it differs.
          */
         DIFFERENT_CONTENT,
 
