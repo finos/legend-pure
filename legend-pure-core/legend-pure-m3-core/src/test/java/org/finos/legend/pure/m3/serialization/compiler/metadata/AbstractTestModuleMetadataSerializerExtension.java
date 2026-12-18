@@ -14,11 +14,14 @@
 
 package org.finos.legend.pure.m3.serialization.compiler.metadata;
 
+import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.list.ImmutableList;
 import org.eclipse.collections.api.list.primitive.MutableIntList;
 import org.eclipse.collections.api.map.primitive.MutableIntObjectMap;
 import org.eclipse.collections.impl.factory.primitive.IntLists;
 import org.eclipse.collections.impl.factory.primitive.IntObjectMaps;
 import org.eclipse.collections.impl.utility.LazyIterate;
+import org.finos.legend.pure.m4.coreinstance.SourceInformation;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -214,6 +217,34 @@ public abstract class AbstractTestModuleMetadataSerializerExtension extends Abst
                         newSourceSection("Pure", "model::classes::MySimpleClass")))
                 .withExternalReferences("model::classes::MySimpleClass", "model::classes::MyOtherClass.properties['simple'].classifierGenericType.typeArguments[1]")
                 .build();
+    }
+
+    @Test
+    public void testReferenceUsagesThatTie()
+    {
+        // reference usages that tie on owner, property, and offset sort by source information: absent first, then by
+        // source id, then by start line, start column, line, column, end line, and end column
+        String owner = "model::classes::MyOtherClass.properties['simple'].classifierGenericType.typeArguments[1]";
+        ImmutableList<BackReference> expected = Lists.immutable.with(
+                refUsage(owner, "rawType", 0),
+                refUsage(owner, "rawType", 0, new SourceInformation("/tie_module/a.pure", 9, 9, 9, 9, 9, 9)),
+                // the start line decides, although the main line would decide the other way
+                refUsage(owner, "rawType", 0, new SourceInformation("/tie_module/b.pure", 1, 5, 3, 1, 4, 1)),
+                refUsage(owner, "rawType", 0, new SourceInformation("/tie_module/b.pure", 2, 1, 2, 1, 2, 9)),
+                refUsage(owner, "rawType", 0, new SourceInformation("/tie_module/b.pure", 2, 3, 2, 3, 2, 9)),
+                refUsage(owner, "rawType", 0, new SourceInformation("/tie_module/b.pure", 2, 3, 3, 1, 3, 9)),
+                refUsage(owner, "rawType", 0, new SourceInformation("/tie_module/b.pure", 2, 3, 3, 2, 3, 9)),
+                refUsage(owner, "rawType", 0, new SourceInformation("/tie_module/b.pure", 2, 3, 3, 2, 4, 1)),
+                refUsage(owner, "rawType", 0, new SourceInformation("/tie_module/b.pure", 2, 3, 3, 2, 4, 2)));
+
+        // each is added twice, in two calls, and never next to itself: no duplicate may remain
+        ElementBackReferenceMetadata metadata = ElementBackReferenceMetadata.builder("model::classes::MySimpleClass")
+                .withReferenceIdVersion(1)
+                .withInstanceBackReferenceMetadata("model::classes::MySimpleClass", IntLists.immutable.with(5, 2, 8, 0, 3, 7, 1, 6, 4).collect(expected::get))
+                .withInstanceBackReferenceMetadata("model::classes::MySimpleClass", IntLists.immutable.with(8, 6, 1, 7, 3, 0, 4, 2, 5).collect(expected::get))
+                .build();
+        Assert.assertEquals(expected, metadata.getInstanceBackReferenceMetadata().getOnly().getBackReferences());
+        testSerializes(metadata, metadata, this.serializer::serializeBackReferenceMetadata, this.serializer::deserializeBackReferenceMetadata);
     }
 
     protected abstract ModuleMetadataSerializerExtension getExtension();

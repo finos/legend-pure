@@ -509,6 +509,44 @@ public abstract class BackReference implements Comparable<BackReference>
             if (cmp == 0)
             {
                 cmp = Integer.compare(first.getOffset(), second.getOffset());
+                if (cmp == 0)
+                {
+                    // this also makes the order consistent with equals, so that sorting brings duplicates together
+                    cmp = compareSourceInfos(first.getSourceInformation(), second.getSourceInformation());
+                }
+            }
+        }
+        return cmp;
+    }
+
+    // Absent source information sorts first. Then source information sorts by source id, and then by its six values
+    // in the order that files write them: start position, main position, and end position, each line then column.
+    // This is not SourceInformation's natural order, which compares main positions before start positions.
+    private static int compareSourceInfos(SourceInformation first, SourceInformation second)
+    {
+        if (first == second)
+        {
+            return 0;
+        }
+        if (first == null)
+        {
+            return -1;
+        }
+        if (second == null)
+        {
+            return 1;
+        }
+        int cmp = SourceInformation.compareBySourceId(first, second);
+        if (cmp == 0)
+        {
+            cmp = SourceInformation.compareByStartPosition(first, second);
+            if (cmp == 0)
+            {
+                cmp = SourceInformation.compareByMainPosition(first, second);
+                if (cmp == 0)
+                {
+                    cmp = SourceInformation.compareByEndPosition(first, second);
+                }
             }
         }
         return cmp;
