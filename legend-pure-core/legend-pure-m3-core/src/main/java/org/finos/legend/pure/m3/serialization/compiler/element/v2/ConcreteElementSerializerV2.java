@@ -17,7 +17,7 @@ package org.finos.legend.pure.m3.serialization.compiler.element.v2;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.serialization.compiler.CanonicalDeflater;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializerExtension;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.v1.ConcreteElementSerializerV1;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProvider;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
@@ -60,7 +60,7 @@ public class ConcreteElementSerializerV2 implements ConcreteElementSerializerExt
     }
 
     @Override
-    public DeserializedConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion)
+    public SerializableConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion)
     {
         try (CompressorPool.CloseableInflater inflater = CompressorPool.getInstance().borrowInflater(true))
         {

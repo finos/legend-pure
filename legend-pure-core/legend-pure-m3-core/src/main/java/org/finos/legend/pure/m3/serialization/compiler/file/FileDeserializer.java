@@ -15,7 +15,7 @@
 package org.finos.legend.pure.m3.serialization.compiler.file;
 
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementDeserializer;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ElementBackReferenceMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleBackReferenceIndex;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleExternalReferenceMetadata;
@@ -75,7 +75,7 @@ public class FileDeserializer
      * @return deserialized element
      * @throws ElementNotFoundException if the element cannot be found
      */
-    public DeserializedConcreteElement deserializeElement(Path directory, String elementPath)
+    public SerializableConcreteElement deserializeElement(Path directory, String elementPath)
     {
         return deserializeElement(directory, elementPath, this.filePathProvider.getDefaultVersion());
     }
@@ -90,7 +90,7 @@ public class FileDeserializer
      * @return deserialized element
      * @throws ElementNotFoundException if the element cannot be found
      */
-    public DeserializedConcreteElement deserializeElement(Path directory, String elementPath, int filePathVersion)
+    public SerializableConcreteElement deserializeElement(Path directory, String elementPath, int filePathVersion)
     {
         Objects.requireNonNull(directory, "directory is required");
         Objects.requireNonNull(elementPath, "element path is required");
@@ -152,7 +152,7 @@ public class FileDeserializer
      * @return deserialized element
      * @throws ElementNotFoundException if the element cannot be found
      */
-    public DeserializedConcreteElement deserializeElement(ClassLoader classLoader, String elementPath)
+    public SerializableConcreteElement deserializeElement(ClassLoader classLoader, String elementPath)
     {
         return deserializeElement(classLoader, elementPath, this.filePathProvider.getDefaultVersion());
     }
@@ -167,7 +167,7 @@ public class FileDeserializer
      * @return deserialized element
      * @throws ElementNotFoundException if the element cannot be found
      */
-    public DeserializedConcreteElement deserializeElement(ClassLoader classLoader, String elementPath, int filePathVersion)
+    public SerializableConcreteElement deserializeElement(ClassLoader classLoader, String elementPath, int filePathVersion)
     {
         Objects.requireNonNull(classLoader, "class loader is required");
         Objects.requireNonNull(elementPath, "element path is required");

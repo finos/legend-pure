@@ -16,9 +16,9 @@ package org.finos.legend.pure.m3.coreinstance.lazy;
 
 import org.eclipse.collections.api.list.ImmutableList;
 import org.eclipse.collections.api.list.ListIterable;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ElementBuilder;
 import org.finos.legend.pure.m3.serialization.compiler.element.InstanceData;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReference;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferenceProvider;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ConcreteElementMetadata;
@@ -43,7 +43,7 @@ public abstract class AbstractLazyConcreteElement extends AbstractLazyCoreInstan
     protected final String path;
     private volatile Init init;
 
-    protected AbstractLazyConcreteElement(ModelRepository repository, int internalSyntheticId, ConcreteElementMetadata metadata, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
+    protected AbstractLazyConcreteElement(ModelRepository repository, int internalSyntheticId, ConcreteElementMetadata metadata, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
     {
         super(repository, internalSyntheticId, getNameFromPath(metadata.getPath()), metadata.getSourceInformation(), 0, metadata.getClassifierPath(), referenceIds.packagePathResolver());
         this.path = metadata.getPath();
@@ -112,7 +112,7 @@ public abstract class AbstractLazyConcreteElement extends AbstractLazyCoreInstan
                     LOGGER.debug("Initializing {}", this.path);
                     try
                     {
-                        DeserializedConcreteElement deserialized = local.deserializer.get();
+                        SerializableConcreteElement deserialized = local.deserializer.get();
                         BackReferenceProvider backRefProvider = local.backRefProviderDeserializer.get();
                         ReferenceIdResolver refIdResolver = local.referenceIds.resolver(deserialized.getReferenceIdVersion());
                         IntFunction<CoreInstance> intIdResolver = newInternalIdResolver(deserialized, backRefProvider, local.elementBuilder, refIdResolver);
@@ -137,7 +137,7 @@ public abstract class AbstractLazyConcreteElement extends AbstractLazyCoreInstan
         }
     }
 
-    protected IntFunction<CoreInstance> newInternalIdResolver(DeserializedConcreteElement deserialized, BackReferenceProvider backRefProvider, ElementBuilder elementBuilder, ReferenceIdResolver referenceIdResolver)
+    protected IntFunction<CoreInstance> newInternalIdResolver(SerializableConcreteElement deserialized, BackReferenceProvider backRefProvider, ElementBuilder elementBuilder, ReferenceIdResolver referenceIdResolver)
     {
         return new InternalIdResolver(this, deserialized, backRefProvider, elementBuilder, referenceIdResolver);
     }
@@ -149,10 +149,10 @@ public abstract class AbstractLazyConcreteElement extends AbstractLazyCoreInstan
         private final ElementBuilder elementBuilder;
         private final ReferenceIdResolvers referenceIds;
         private final PrimitiveValueResolver primitiveValueResolver;
-        private final Supplier<? extends DeserializedConcreteElement> deserializer;
+        private final Supplier<? extends SerializableConcreteElement> deserializer;
         private final Supplier<? extends BackReferenceProvider> backRefProviderDeserializer;
 
-        private Init(ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
+        private Init(ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
         {
             this.elementBuilder = elementBuilder;
             this.referenceIds = referenceIds;
@@ -169,7 +169,7 @@ public abstract class AbstractLazyConcreteElement extends AbstractLazyCoreInstan
         private final CoreInstance concreteElement;
         private final InternalIdResolverData data;
 
-        protected InternalIdResolver(CoreInstance concreteElement, DeserializedConcreteElement deserialized, BackReferenceProvider backRefProvider, ElementBuilder elementBuilder, ReferenceIdResolver referenceIdResolver)
+        protected InternalIdResolver(CoreInstance concreteElement, SerializableConcreteElement deserialized, BackReferenceProvider backRefProvider, ElementBuilder elementBuilder, ReferenceIdResolver referenceIdResolver)
         {
             ImmutableList<InstanceData> internalInstances = deserialized.getInstanceData();
             LOGGER.debug("{} internal instances for {}", internalInstances.size(), deserialized.getPath());

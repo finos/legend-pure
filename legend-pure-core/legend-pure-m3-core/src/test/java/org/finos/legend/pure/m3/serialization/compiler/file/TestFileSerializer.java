@@ -22,7 +22,7 @@ import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementDeserializer;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializer;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ElementBackReferenceMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleManifest;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadata;
@@ -85,7 +85,7 @@ public class TestFileSerializer extends AbstractPureTestWithCoreCompiled
     public void testAllElementsInDirectory() throws IOException
     {
         Path directory = TMP.newFolder().toPath();
-        MutableMap<String, DeserializedConcreteElement> expectedElements = Maps.mutable.empty();
+        MutableMap<String, SerializableConcreteElement> expectedElements = Maps.mutable.empty();
         GraphTools.getTopLevelAndPackagedElements(processorSupport).select(e -> e.getSourceInformation() != null).forEach(element ->
         {
             String elementPath = PackageableElement.getUserPathForPackageableElement(element);
@@ -115,7 +115,7 @@ public class TestFileSerializer extends AbstractPureTestWithCoreCompiled
     {
         Path directory = TMP.newFolder().toPath();
         Path jarPath = directory.resolve("elements_test.jar");
-        MutableMap<String, DeserializedConcreteElement> expectedElements = Maps.mutable.empty();
+        MutableMap<String, SerializableConcreteElement> expectedElements = Maps.mutable.empty();
         try (JarOutputStream jarStream = new JarOutputStream(new BufferedOutputStream(Files.newOutputStream(jarPath))))
         {
             GraphTools.getTopLevelAndPackagedElements(processorSupport).select(e -> e.getSourceInformation() != null).forEach(element ->
@@ -265,7 +265,7 @@ public class TestFileSerializer extends AbstractPureTestWithCoreCompiled
                 fileDeserializer.deserializeElement(directory, elementPath));
     }
 
-    private DeserializedConcreteElement getExpectedDeserializedElement(CoreInstance element)
+    private SerializableConcreteElement getExpectedDeserializedElement(CoreInstance element)
     {
         ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
         elementSerializer.serialize(byteStream, element);

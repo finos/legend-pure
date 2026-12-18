@@ -18,13 +18,24 @@ import org.eclipse.collections.api.list.ImmutableList;
 
 import java.util.Objects;
 
-public class DeserializedConcreteElement
+/**
+ * The serializable form of a concrete element: the element as data, in the form in which it is serialized. Despite its
+ * name, this is not a kind of element, and it is not part of a compiled graph. It holds the data of each instance in
+ * the element, in which a property value is a primitive value, the index of another instance in the element, or the
+ * reference id of an instance outside it.
+ * <p>
+ * Deserializing an element gives this form, whatever version of {@link ConcreteElementSerializerExtension} serialized
+ * it, and an {@link ElementBuilder} builds the element from it. The form has no version of its own. Forms are equal if
+ * they have the same content, and they compare reference ids as strings, so forms with different reference id versions
+ * are never equal.
+ */
+public class SerializableConcreteElement
 {
     private final String path;
     private final int referenceIdVersion;
     private final ImmutableList<InstanceData> instanceData;
 
-    private DeserializedConcreteElement(String path, int referenceIdVersion, ImmutableList<InstanceData> instanceData)
+    private SerializableConcreteElement(String path, int referenceIdVersion, ImmutableList<InstanceData> instanceData)
     {
         this.path = Objects.requireNonNull(path);
         this.referenceIdVersion = referenceIdVersion;
@@ -36,7 +47,7 @@ public class DeserializedConcreteElement
     }
 
     /**
-     * Get the package path of the concrete element that was deserialized.
+     * Get the package path of the concrete element.
      *
      * @return concrete element package path
      */
@@ -46,7 +57,7 @@ public class DeserializedConcreteElement
     }
 
     /**
-     * Get the reference id version used when the element was serialized.
+     * Get the version of the reference ids in this form.
      *
      * @return reference id version
      */
@@ -56,11 +67,11 @@ public class DeserializedConcreteElement
     }
 
     /**
-     * Get the instance data for all instances that were deserialized, including the concrete element itself and all
-     * component instances. The concrete element itself will always be first in the list. (As a consequence, the list
-     * will never be empty.)
+     * Get the instance data for all instances in the element, including the concrete element itself and all component
+     * instances. The concrete element itself will always be first in the list. (As a consequence, the list will never be
+     * empty.)
      *
-     * @return deserialized instance data
+     * @return instance data
      */
     public ImmutableList<InstanceData> getInstanceData()
     {
@@ -95,11 +106,11 @@ public class DeserializedConcreteElement
         {
             return true;
         }
-        if (!(other instanceof DeserializedConcreteElement))
+        if (!(other instanceof SerializableConcreteElement))
         {
             return false;
         }
-        DeserializedConcreteElement that = (DeserializedConcreteElement) other;
+        SerializableConcreteElement that = (SerializableConcreteElement) other;
         return (this.referenceIdVersion == that.referenceIdVersion) &&
                 this.path.equals(that.path) &&
                 this.instanceData.equals(that.instanceData);
@@ -114,7 +125,7 @@ public class DeserializedConcreteElement
     @Override
     public String toString()
     {
-        StringBuilder builder = new StringBuilder(InstanceData.class.getSimpleName())
+        StringBuilder builder = new StringBuilder(getClass().getSimpleName())
                 .append("{path=").append(this.path)
                 .append(" referenceIdVersion=").append(this.referenceIdVersion)
                 .append(" instances=[");
@@ -123,8 +134,8 @@ public class DeserializedConcreteElement
         return builder.append("]}").toString();
     }
 
-    public static DeserializedConcreteElement newDeserializedConcreteElement(String path, int referenceIdVersion, ImmutableList<InstanceData> instanceData)
+    public static SerializableConcreteElement newSerializableConcreteElement(String path, int referenceIdVersion, ImmutableList<InstanceData> instanceData)
     {
-        return new DeserializedConcreteElement(path, referenceIdVersion, instanceData);
+        return new SerializableConcreteElement(path, referenceIdVersion, instanceData);
     }
 }
