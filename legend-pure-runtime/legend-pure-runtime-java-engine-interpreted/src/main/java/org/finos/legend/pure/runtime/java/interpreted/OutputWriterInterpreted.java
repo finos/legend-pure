@@ -17,6 +17,7 @@ package org.finos.legend.pure.runtime.java.interpreted;
 import org.eclipse.collections.api.list.ListIterable;
 import org.finos.legend.pure.m3.execution.OutputWriter;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
+import org.finos.legend.pure.runtime.java.interpreted.natives.NumericUtilities;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -29,7 +30,7 @@ public class OutputWriterInterpreted implements OutputWriter<ListIterable<? exte
     {
         for (CoreInstance value : values)
         {
-            outputStream.write(value.getName().getBytes(StandardCharsets.UTF_8));
+            outputStream.write(NumericUtilities.getPlainName(value).getBytes(StandardCharsets.UTF_8));
         }
     }
 }

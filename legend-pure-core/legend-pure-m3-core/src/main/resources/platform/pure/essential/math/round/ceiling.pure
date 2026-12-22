@@ -79,6 +79,14 @@ function <<PCT.test>> meta::pure::functions::math::tests::ceiling::testDecimalCe
     assertEq(4, $f->eval(|3.14d->ceiling()));
     assertEq(-3, $f->eval(|ceiling(-3.14d)));
 }
+
+function <<test.Test>> meta::pure::functions::math::tests::ceiling::testDecimalWithExponentCeiling():Boolean[1]
+{
+    assertEq(1000, 1e3d->ceiling());
+    assertEq(12300, 1.23e4d->ceiling());
+    assertEq(0, 0e5d->ceiling());
+}
+
 function <<test.Test>> meta::pure::functions::math::tests::ceiling::testCeilingEval():Boolean[1]
 {
     assertEq(2, ceiling_Number_1__Integer_1_->eval(1.3));

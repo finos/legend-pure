@@ -33,6 +33,7 @@ import org.finos.legend.pure.runtime.java.interpreted.FunctionExecutionInterpret
 import org.finos.legend.pure.runtime.java.interpreted.VariableContext;
 import org.finos.legend.pure.runtime.java.interpreted.natives.InstantiationContext;
 import org.finos.legend.pure.runtime.java.interpreted.natives.NativeFunction;
+import org.finos.legend.pure.runtime.java.interpreted.natives.NumericUtilities;
 import org.finos.legend.pure.runtime.java.interpreted.profiler.Profiler;
 
 import java.util.Stack;
@@ -55,7 +56,7 @@ public class ToString extends NativeFunction
         CoreInstance type = processorSupport.getClassifier(value);
         if (Type.isPrimitiveType(type, processorSupport))
         {
-            String string = M3Paths.Byte.equals(type.getName()) ? PrimitiveUtilities.byteToHexString(PrimitiveUtilities.getByteValue(value)) : value.getName();
+            String string = M3Paths.Byte.equals(type.getName()) ? PrimitiveUtilities.byteToHexString(PrimitiveUtilities.getByteValue(value)) : NumericUtilities.getPlainName(value);
             return ValueSpecificationBootstrap.newStringLiteral(this.repository, string, processorSupport);
         }
         else

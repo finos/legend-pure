@@ -35,6 +35,14 @@ function <<PCT.test>> meta::pure::functions::string::tests::parseDecimal::testPa
     assertEq(-3.1415900000d, $f->eval(|parseDecimal('-0000003.1415900000')));
 }
 
+function <<test.Test>> meta::pure::functions::string::tests::parseDecimal::testParseDecimalWithExponent():Boolean[1]
+{
+    assertEq(1e3d, parseDecimal('1e3'));
+    assertEq(1e3d, parseDecimal('1E3D'));
+    assertEq(15e2d, parseDecimal('1.5e3d'));
+    assertEq(0.125d, parseDecimal('1.25e-1'));
+}
+
 function <<PCT.test>> meta::pure::functions::string::tests::parseDecimal::testParseZero<Z|y>(f:Function<{Function<{->Z[y]}>[1]->Z[y]}>[1]):Boolean[1]
 {
     assertEq(0.0d, $f->eval(|parseDecimal('0.0')));

@@ -25,4 +25,21 @@ public interface DecimalCoreInstance extends PrimitiveCoreInstance<BigDecimal>
 
     @Override
     DecimalCoreInstance copy();
+
+    /**
+     * Get the canonical numeral of a Decimal value, which is what names it in the compiled graph. It is read back by
+     * {@link BigDecimal#BigDecimal(String)} as exactly the value it names, with the same unscaled value and scale.
+     * <p>
+     * If the scale is zero or more, this is the plain numeral with as many digits after the point as the scale, such as
+     * {@code 1000} or {@code 7.50}. No plain numeral has a negative scale. For that, this is the unscaled value,
+     * {@code E}, and the negated scale, such as {@code 1E3} or {@code 15E2}.
+     *
+     * @param value Decimal value
+     * @return canonical numeral
+     */
+    static String toCanonicalNumeral(BigDecimal value)
+    {
+        int scale = value.scale();
+        return (scale < 0) ? (value.unscaledValue() + "E" + -((long) scale)) : value.toPlainString();
+    }
 }

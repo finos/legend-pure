@@ -576,7 +576,7 @@ public abstract class ValCoreInstance<T> extends AbstractCompiledCoreInstance im
         @Override
         public String getName()
         {
-            return CompiledSupport.primitiveToString(getValue());
+            return DecimalCoreInstance.toCanonicalNumeral(getValue());
         }
 
         @Override

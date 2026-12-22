@@ -30,6 +30,7 @@ import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
 public class TestPrimitiveSerialization
@@ -76,7 +77,8 @@ public class TestPrimitiveSerialization
                 BigDecimal.valueOf(Double.MIN_VALUE).toPlainString(), Long.MIN_VALUE + ".0", Integer.MIN_VALUE + ".0", "-3.14159265358979323846264338327950288419716939937510", "-2", "-1.0", "-1.00000",
                 "0.0", "0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
                 "0.000000", "1.0", "2", "3.14159265358979323846264338327950288419716939937510", Integer.MAX_VALUE + ".0", Long.MAX_VALUE + ".0", BigDecimal.valueOf(Double.MAX_VALUE).toPlainString() + ".0",
-                "9876543210123456789098765432101234567890.9876543210123456789098765432101234567890"})
+                "9876543210123456789098765432101234567890.9876543210123456789098765432101234567890",
+                "-9876543210123456789098765432101234567890E2147483647", "-15E2", "-1E1", "0E5", "1E3", "10E2", "150E1", "11E11", "12E345", "9876543210123456789098765432101234567890E2147483647"})
         {
             byte[] serialized = serialize(this.modelRepository.newDecimalCoreInstance(decimalString), BaseV1::serializeDecimal);
             Reader reader = BinaryReaders.newBinaryReader(serialized);
@@ -85,6 +87,54 @@ public class TestPrimitiveSerialization
             Assert.assertEquals(BaseV1.DECIMAL_TYPE, code & BaseV1.NUMBER_TYPE_MASK);
             Assert.assertEquals(decimalString, BaseV1.deserializeDecimal(reader, code));
         }
+    }
+
+    @Test
+    public void testDecimalWithExponentEncoding()
+    {
+        // code without the point bit, empty digit string, digits of the unscaled value, digits of the negated scale
+        assertDecimalEncoding("1E3", 0xB8, 0x80, 0x40, '1', 0x40, '3');
+        assertDecimalEncoding("-1E3", 0xB9, 0x80, 0x40, '1', 0x40, '3');
+        assertDecimalEncoding("15E2", 0xB8, 0x80, 0x00, 2, 15, 0x40, '2');
+        assertDecimalEncoding("-150E10", 0xB9, 0x80, 0x00, 3, 15, 0, 0x00, 2, 10);
+        assertDecimalEncoding("0E11", 0xB8, 0x80, 0x40, '0', 0xC0, 2, '1');
+
+        // without an exponent
+        assertDecimalEncoding("1000", 0xB8, 0x00, 4, 10, 0);
+        assertDecimalEncoding("-1.5", 0xBB, 0x40, '1', 0x40, '5');
+    }
+
+    @Test
+    public void testUnknownExponentCodes()
+    {
+        // a Decimal with the reserved bit
+        assertUnknownExponentCode(0xBC, BaseV1::deserializeDecimal);
+        assertUnknownExponentCode(0xBD, BaseV1::deserializeDecimal);
+
+        // a Float
+        assertUnknownExponentCode(0xB0, BaseV1::deserializeFloat);
+        assertUnknownExponentCode(0xB4, BaseV1::deserializeFloat);
+    }
+
+    private void assertDecimalEncoding(String name, int... expected)
+    {
+        byte[] expectedBytes = new byte[expected.length];
+        for (int i = 0; i < expected.length; i++)
+        {
+            expectedBytes[i] = (byte) expected[i];
+        }
+        Assert.assertArrayEquals(name, expectedBytes, serialize(this.modelRepository.newDecimalCoreInstance(name), BaseV1::serializeDecimal));
+
+        Reader reader = BinaryReaders.newBinaryReader(expectedBytes);
+        int code = reader.readByte();
+        Assert.assertEquals(name, BaseV1.deserializeDecimal(reader, code));
+    }
+
+    private void assertUnknownExponentCode(int code, BiFunction<Reader, Integer, String> deserializer)
+    {
+        Reader reader = BinaryReaders.newBinaryReader(new byte[]{(byte) 0x80, 0x40, '1', 0x40, '3'});
+        RuntimeException e = Assert.assertThrows(RuntimeException.class, () -> deserializer.apply(reader, (int) (byte) code));
+        Assert.assertEquals("Unknown code for a number with an exponent: " + Integer.toHexString(code), e.getMessage());
     }
 
     @Test

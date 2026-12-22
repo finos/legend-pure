@@ -36,6 +36,7 @@ import org.finos.legend.pure.runtime.java.interpreted.FunctionExecutionInterpret
 import org.finos.legend.pure.runtime.java.interpreted.VariableContext;
 import org.finos.legend.pure.runtime.java.interpreted.natives.InstantiationContext;
 import org.finos.legend.pure.runtime.java.interpreted.natives.NativeFunction;
+import org.finos.legend.pure.runtime.java.interpreted.natives.NumericUtilities;
 import org.finos.legend.pure.runtime.java.interpreted.profiler.Profiler;
 
 import java.util.Stack;
@@ -67,7 +68,7 @@ public class Print extends NativeFunction
                 {
                     CoreInstance potentialUnitType = Instance.getValueForMetaPropertyToOneResolved(params.getFirst(), M3Properties.genericType, M3Properties.rawType, processorSupport);
                     CoreInstance numericValue = Instance.getValueForMetaPropertyToOneResolved(params.getFirst(), M3Properties.values, M3Properties.values, processorSupport);
-                    result = (numericValue == null) ? potentialUnitType.getName() : (numericValue.getName() + " " + potentialUnitType.getName());
+                    result = (numericValue == null) ? potentialUnitType.getName() : (NumericUtilities.getPlainName(numericValue) + " " + potentialUnitType.getName());
                 }
                 else if (this.console.isConsole())
                 {
@@ -78,7 +79,7 @@ public class Print extends NativeFunction
                     }
                     else if (Type.isPrimitiveType(processorSupport.getClassifier(toPrintVal), processorSupport))
                     {
-                        result = toPrintVal.getName();
+                        result = NumericUtilities.getPlainName(toPrintVal);
                     }
                     else
                     {
@@ -87,7 +88,7 @@ public class Print extends NativeFunction
                 }
                 else
                 {
-                    result = toPrintVal.getName();
+                    result = NumericUtilities.getPlainName(toPrintVal);
                 }
                 this.console.print(result);
             }
@@ -115,7 +116,7 @@ public class Print extends NativeFunction
                     }
                     else if (Type.isPrimitiveType(processorSupport.getClassifier(instance), processorSupport))
                     {
-                        builder.append("   ").append(instance.getName());
+                        builder.append("   ").append(NumericUtilities.getPlainName(instance));
                     }
                     else
                     {

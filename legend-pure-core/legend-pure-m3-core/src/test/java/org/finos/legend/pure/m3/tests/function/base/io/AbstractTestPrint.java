@@ -73,6 +73,17 @@ public abstract class AbstractTestPrint extends AbstractPureTestWithCoreCompiled
     }
 
     @Test
+    public void testPrintDecimal()
+    {
+        compileTestSource("fromString.pure","function testPrintDecimal():Nil[0]\n" +
+                "{\n" +
+                "    print(123.450d, 1);\n" +
+                "}\n");
+        this.execute("testPrintDecimal():Nil[0]");
+        Assert.assertEquals("123.450", functionExecution.getConsole().getLine(0));
+    }
+
+    @Test
     public void testPrintDate()
     {
         compileTestSource("fromString.pure","function testPrintDate():Nil[0]\n" +

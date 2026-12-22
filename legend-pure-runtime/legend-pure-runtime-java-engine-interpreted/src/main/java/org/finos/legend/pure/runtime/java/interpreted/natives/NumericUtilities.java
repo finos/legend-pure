@@ -254,6 +254,19 @@ public class NumericUtilities
         throw new IllegalArgumentException("Not a number: " + pureNumber);
     }
 
+    /**
+     * Get the string that functions such as toString write for a primitive value, other than a Byte. This is its name,
+     * unless it is a Decimal. A Decimal with a negative scale has an exponent in its name, such as {@code 1E3}, but
+     * functions write all Decimals without exponents, such as {@code 1000}.
+     *
+     * @param instance instance
+     * @return name of the instance, or the plain numeral for a Decimal
+     */
+    public static String getPlainName(CoreInstance instance)
+    {
+        return (instance instanceof DecimalCoreInstance) ? ((DecimalCoreInstance) instance).getValue().toPlainString() : instance.getName();
+    }
+
     public static boolean isInteger(CoreInstance instance, ProcessorSupport processorSupport)
     {
         return isNumberOfType(instance, IntegerCoreInstance.class, M3Paths.Integer, processorSupport);

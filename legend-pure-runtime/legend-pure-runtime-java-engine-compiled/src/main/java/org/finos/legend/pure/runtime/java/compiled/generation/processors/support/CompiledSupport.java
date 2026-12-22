@@ -66,6 +66,7 @@ import org.finos.legend.pure.m4.coreinstance.AbstractCoreInstance;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.SourceInformation;
 import org.finos.legend.pure.m4.coreinstance.compileState.CompileState;
+import org.finos.legend.pure.m4.coreinstance.primitive.DecimalCoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.LatestDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
@@ -1295,7 +1296,7 @@ public class CompiledSupport
         }
         if (value instanceof BigDecimal)
         {
-            return primitiveToString((BigDecimal) value) + "D";
+            return DecimalCoreInstance.toCanonicalNumeral((BigDecimal) value) + "D";
         }
         if (value instanceof Byte)
         {

@@ -66,6 +66,8 @@ class BaseV1
     static final int HAS_DECIMAL_POINT = 0b0000_0010;
     static final int HAS_NO_DECIMAL_POINT = 0b0000_0000;
 
+    static final int EXPONENT_RESERVED_MASK = 0b0000_0100;
+
     static final int DATE_TYPE_MASK = 0b0001_1000;
     static final int DATE_TYPE = 0b0000_0000;
     static final int STRICT_DATE_TYPE = 0b0000_1000;
@@ -175,6 +177,17 @@ class BaseV1
     private static void serializeFloatOrDecimal(Writer writer, int type, String name)
     {
         boolean negative = name.charAt(0) == '-';
+        int exponentIndex = name.indexOf('E');
+        if (exponentIndex != -1)
+        {
+            // An empty digit string where the integer part should be marks an exponent. No numeral has an empty integer
+            // part, and readers from before there were exponents fail on one, rather than read the wrong value.
+            writer.writeByte((byte) (NUMBER | type | HAS_NO_DECIMAL_POINT | getNegative(negative)));
+            writeDigitString(writer, "");
+            writeDigitString(writer, name.substring(negative ? 1 : 0, exponentIndex));
+            writeDigitString(writer, name.substring(exponentIndex + 1));
+            return;
+        }
         int decimalIndex = name.indexOf('.');
         boolean hasDecimal = decimalIndex != -1;
         writer.writeByte((byte) (NUMBER | type | getHasDecimalPoint(hasDecimal) | getNegative(negative)));
@@ -206,10 +219,24 @@ class BaseV1
         {
             builder.append('-');
         }
-        builder.append(readDigitString(reader));
+        String digits = readDigitString(reader);
         if (hasDecimalPoint(code))
         {
-            builder.append('.').append(readDigitString(reader));
+            builder.append(digits).append('.').append(readDigitString(reader));
+        }
+        else if (digits.isEmpty())
+        {
+            // Only a Decimal can have an exponent, and it cannot be negative. The reserved bit is checked so that a
+            // later format can use it, for example for negative exponents, without being misread here.
+            if (((code & NUMBER_TYPE_MASK) != DECIMAL_TYPE) || ((code & EXPONENT_RESERVED_MASK) != 0))
+            {
+                throw new RuntimeException(String.format("Unknown code for a number with an exponent: %02x", code & 0xFF));
+            }
+            builder.append(readDigitString(reader)).append('E').append(readDigitString(reader));
+        }
+        else
+        {
+            builder.append(digits);
         }
         return builder.toString();
     }

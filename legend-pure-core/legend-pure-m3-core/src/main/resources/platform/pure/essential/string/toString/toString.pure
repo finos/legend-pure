@@ -90,6 +90,15 @@ function <<PCT.test>> meta::pure::functions::string::tests::toString::testFloatT
     assertEq('0.000000013421', $f->eval(|0.000000013421->toString()));
 }
 
+function <<test.Test>> meta::pure::functions::string::tests::toString::testDecimalToStringWithExponent():Boolean[1]
+{
+    assertEq('1000', 1e3d->toString());
+    assertEq('1500', 1.5e3d->toString());
+    assertEq('0', 0e5d->toString());
+    assertEq('15.0', 1.50e1d->toString());
+    assertEq('0.001', 1e-3d->toString());
+}
+
 function <<PCT.test>> meta::pure::functions::string::tests::toString::testBooleanToString<Z|y>(f:Function<{Function<{->Z[y]}>[1]->Z[y]}>[1]):Boolean[1]
 {
     assertEq('true', $f->eval(|true->toString()));

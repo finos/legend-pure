@@ -39,7 +39,7 @@ public class SimpleDecimalCoreInstance extends AbstractSimplePrimitiveCoreInstan
     {
         if (this.name == null)
         {
-            this.name = getValue().toPlainString();
+            this.name = DecimalCoreInstance.toCanonicalNumeral(getValue());
         }
         return this.name;
     }
