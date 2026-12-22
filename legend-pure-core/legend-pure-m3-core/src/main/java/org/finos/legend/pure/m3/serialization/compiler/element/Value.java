@@ -17,6 +17,7 @@ package org.finos.legend.pure.m3.serialization.compiler.element;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
+import org.finos.legend.pure.m4.tools.NumberTools;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -116,7 +117,7 @@ public abstract class Value<T> extends ValueOrReference
         int lastIndex = value.length() - 1;
         char lastChar = value.charAt(lastIndex);
         boolean endsWithD = (lastChar == 'd') || (lastChar == 'D');
-        return newDecimalValue(new BigDecimal(endsWithD ? value.substring(0, lastIndex) : value));
+        return newDecimalValue(NumberTools.parsePureDecimal(endsWithD ? value.substring(0, lastIndex) : value));
     }
 
     public static DecimalValue newDecimalValue(BigDecimal value)

@@ -32,11 +32,11 @@ import org.finos.legend.pure.m4.coreinstance.primitive.PrimitiveCoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.DateFunctions;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.LatestDate;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
+import org.finos.legend.pure.m4.tools.NumberTools;
 import org.finos.legend.pure.m4.transaction.ModelRepositoryTransaction;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.math.BigDecimal;
 
 public abstract class ReflectiveCoreInstance extends AbstractCompiledCoreInstance
 {
@@ -628,7 +628,7 @@ public abstract class ReflectiveCoreInstance extends AbstractCompiledCoreInstanc
             }
             case M3Paths.Decimal:
             {
-                return new BigDecimal(value.getName());
+                return NumberTools.parsePureDecimal(value.getName());
             }
             case M3Paths.Boolean:
             {

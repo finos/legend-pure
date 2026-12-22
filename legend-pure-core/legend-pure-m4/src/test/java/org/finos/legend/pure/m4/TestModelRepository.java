@@ -53,14 +53,8 @@ public class TestModelRepository
         assertDecimalInstance("0", -5, "0E5", repository.newDecimalCoreInstance("-0e5d"));
         assertDecimalInstance("12345678901234567890123", -10, "12345678901234567890123E10", repository.newDecimalCoreInstance("12345678901234567890123e10"));
         assertDecimalInstance("1", -2147483647, "1E2147483647", repository.newDecimalCoreInstance("1e2147483647d"));
-    }
-
-    @Test
-    public void testNewDecimalCoreInstanceWithScaleOutOfRange()
-    {
-        ModelRepository repository = new ModelRepository();
-        IllegalArgumentException e = Assert.assertThrows(IllegalArgumentException.class, () -> repository.newDecimalCoreInstance(new BigDecimal(BigInteger.ONE, Integer.MIN_VALUE)));
-        Assert.assertEquals("Decimal scale out of range (minimum -2147483647): 1E+2147483648", e.getMessage());
+        assertDecimalInstance("1", -2147483648, "1E2147483648", repository.newDecimalCoreInstance("1e2147483648d"));
+        assertDecimalInstance("-15", -2147483648, "-15E2147483648", repository.newDecimalCoreInstance("-1.5e2147483649d"));
     }
 
     private void assertDecimalInstance(String expectedUnscaledValue, int expectedScale, String expectedName, DecimalCoreInstance instance)

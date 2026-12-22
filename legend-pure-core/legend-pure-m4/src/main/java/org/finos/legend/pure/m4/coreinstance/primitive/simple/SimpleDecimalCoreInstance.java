@@ -16,6 +16,7 @@ package org.finos.legend.pure.m4.coreinstance.primitive.simple;
 
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.DecimalCoreInstance;
+import org.finos.legend.pure.m4.tools.NumberTools;
 
 import java.math.BigDecimal;
 
@@ -39,7 +40,7 @@ public class SimpleDecimalCoreInstance extends AbstractSimplePrimitiveCoreInstan
     {
         if (this.name == null)
         {
-            this.name = DecimalCoreInstance.toCanonicalNumeral(getValue());
+            this.name = NumberTools.toCanonicalPureDecimal(getValue());
         }
         return this.name;
     }

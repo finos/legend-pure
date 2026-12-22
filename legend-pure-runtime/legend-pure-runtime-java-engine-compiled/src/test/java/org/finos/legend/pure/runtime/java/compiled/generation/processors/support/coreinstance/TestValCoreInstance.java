@@ -21,6 +21,7 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 
 public class TestValCoreInstance
 {
@@ -33,6 +34,7 @@ public class TestValCoreInstance
         assertDecimalName("1E3", new BigDecimal("1e3"));
         assertDecimalName("-15E2", new BigDecimal("-1.5e3"));
         assertDecimalName("0E5", new BigDecimal("0e5"));
+        assertDecimalName("1E2147483648", new BigDecimal(BigInteger.ONE, Integer.MIN_VALUE));
     }
 
     private void assertDecimalName(String expectedName, BigDecimal value)

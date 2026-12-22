@@ -21,6 +21,8 @@ import org.finos.legend.pure.m4.coreinstance.primitive.date.LatestDate;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.math.BigDecimal;
+
 public class TestPureStringFormat
 {
     @Test
@@ -29,6 +31,19 @@ public class TestPureStringFormat
         Assert.assertEquals("on 2014-03-10", format("on %t{yyyy-MM-dd}", date("2014-03-10T13:07:44.07")));
         Assert.assertEquals("on 070", format("on %t{S3}", date("2014-03-10T13:07:44.07")));
         Assert.assertEquals("00042", format("%05d", 42L));
+    }
+
+    @Test
+    public void testFormatDecimal()
+    {
+        Assert.assertEquals("7.50", format("%s", new BigDecimal("7.50")));
+        Assert.assertEquals("1000", format("%s", new BigDecimal("1e3")));
+        Assert.assertEquals("1E3D", format("%r", new BigDecimal("1e3")));
+
+        Assert.assertEquals("7.50", format("%f", new BigDecimal("7.50")));
+        Assert.assertEquals("1000", format("%f", new BigDecimal("1e3")));
+        Assert.assertEquals("1500.00", format("%.2f", new BigDecimal("1.5e3")));
+        Assert.assertEquals("1500", format("%.0f", new BigDecimal("1.5e3")));
     }
 
     /**

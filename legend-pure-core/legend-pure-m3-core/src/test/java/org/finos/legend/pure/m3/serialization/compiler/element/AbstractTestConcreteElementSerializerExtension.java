@@ -187,7 +187,7 @@ public abstract class AbstractTestConcreteElementSerializerExtension extends Abs
     public void testDecimals()
     {
         String sourceId = "/ref_test/decimals.pure";
-        compileTestSource(sourceId, "function test::decimals():Decimal[*]\n{\n  [1e3d, 1.0e3d, 1.5e3d, 0e5d, 1000d, 7.50d, 1e-3d, 1e2147483647d]\n}\n");
+        compileTestSource(sourceId, "function test::decimals():Decimal[*]\n{\n  [1e3d, 1.0e3d, 1.5e3d, 0e5d, 1000d, 7.50d, 1e-3d, 1e2147483648d]\n}\n");
         try
         {
             CoreInstance function = runtime.getFunction("test::decimals():Decimal[*]");
@@ -204,7 +204,7 @@ public abstract class AbstractTestConcreteElementSerializerExtension extends Abs
 
             // these are the same Decimals as the compiler made, not only the same numbers
             Assert.assertEquals(
-                    Lists.mutable.with("1e3", "10e2", "15e2", "0e5", "1000", "7.50", "0.001", "1e2147483647").collect(BigDecimal::new),
+                    Lists.mutable.with("1e3", "10e2", "15e2", "0e5", "1000", "7.50", "0.001").collect(BigDecimal::new).with(BigDecimal.ONE.scaleByPowerOfTen(Integer.MAX_VALUE).scaleByPowerOfTen(1)),
                     decimals);
             testSerializeDeserialize(function);
         }

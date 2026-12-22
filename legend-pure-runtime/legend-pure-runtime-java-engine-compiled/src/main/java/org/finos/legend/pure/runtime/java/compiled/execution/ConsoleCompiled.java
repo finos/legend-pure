@@ -20,13 +20,19 @@ import org.eclipse.collections.api.set.MutableSet;
 import org.eclipse.collections.impl.utility.ArrayIterate;
 import org.finos.legend.pure.m3.coreinstance.BaseCoreInstance;
 import org.finos.legend.pure.m3.execution.AbstractConsole;
+import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.Printer;
 import org.finos.legend.pure.m4.ModelRepository;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
+import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
+import org.finos.legend.pure.m4.tools.NumberTools;
 import org.finos.legend.pure.m4.tools.SafeAppendable;
+import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.CompiledSupport;
+import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.coreinstance.QuantityCoreInstance;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.math.BigDecimal;
 import java.util.function.Predicate;
 
 public class ConsoleCompiled extends AbstractConsole
@@ -60,7 +66,7 @@ public class ConsoleCompiled extends AbstractConsole
 
     public static String toString(Object content, int max, Predicate<Object> isExcluded)
     {
-        return (content == null) ? "null" : append(new StringBuilder(), content, max, isExcluded).toString();
+        return append(new StringBuilder(), content, max, isExcluded).toString();
     }
 
     public static <T extends Appendable> T append(T appendable, Object content, int max)
@@ -78,7 +84,8 @@ public class ConsoleCompiled extends AbstractConsole
     {
         if (content == null)
         {
-            return appendable.append("null");
+            // null represents an empty value
+            return appendable.append("[]");
         }
         if (content instanceof RichIterable)
         {
@@ -91,37 +98,57 @@ public class ConsoleCompiled extends AbstractConsole
                 }
                 case 1:
                 {
-                    return appendTopLevelValue(appendable, collection.getAny(), max, isExcluded);
+                    return appendTopLevelValue(appendable, collection.getAny(), "", max, isExcluded);
                 }
                 default:
                 {
                     appendable.append("[");
-                    collection.forEach(o -> appendTopLevelValue(appendable.append("\n   "), o, max, isExcluded));
+                    collection.forEach(o -> appendTopLevelValue(appendable.append("\n"), (o instanceof String) ? ((String) o).replace("\n", "\n   ") : o, "   ", max, isExcluded));
                     return appendable.append("\n]");
                 }
             }
         }
-        return appendTopLevelValue(appendable, content, max, isExcluded);
+        return appendTopLevelValue(appendable, content, "", max, isExcluded);
     }
 
-    private static SafeAppendable appendTopLevelValue(SafeAppendable appendable, Object object, int max, Predicate<Object> isExcluded)
+    private static SafeAppendable appendTopLevelValue(SafeAppendable appendable, Object object, String space, int max, Predicate<Object> isExcluded)
     {
         if (object instanceof String)
         {
             String objectStr = object.toString();
+            appendable.append(space);
             return ("\n".equals(objectStr) || objectStr.isEmpty()) ?
                    appendable.append(objectStr) :
                    appendable.append('\'').append(objectStr).append('\'');
         }
-        if ((object instanceof Boolean) || (object instanceof Number))
+        if (object instanceof Boolean)
         {
-            return appendable.append(object);
+            return appendable.append(space).append(object);
+        }
+        if (object instanceof Number)
+        {
+            return appendable.append(space).append(numberToString((Number) object));
         }
         if (object instanceof PureDate)
         {
-            return ((PureDate) object).appendString(appendable);
+            return ((PureDate) object).appendString(appendable.append(space));
         }
-        return appendOneValue(appendable, object, Sets.mutable.empty(), "", 0, max, isExcluded);
+        if (object instanceof PureStrictTime)
+        {
+            return ((PureStrictTime) object).appendString(appendable.append(space));
+        }
+        if (object instanceof QuantityCoreInstance)
+        {
+            QuantityCoreInstance quantity = (QuantityCoreInstance) object;
+            String unitPath = quantity.getUnitPath();
+            return appendable.append(space).append(numberToString(quantity.getValue())).append(' ').append(unitPath, unitPath.lastIndexOf('~') + 1, unitPath.length());
+        }
+        return appendOneValue(appendable, object, Sets.mutable.empty(), space, 0, max, isExcluded);
+    }
+
+    private static String numberToString(Number number)
+    {
+        return (number instanceof BigDecimal) ? NumberTools.toCanonicalPureDecimal((BigDecimal) number) : CompiledSupport.primitiveToString(number);
     }
 
     private static SafeAppendable appendOneValue(SafeAppendable appendable, Object content, MutableSet<Object> processed, String space, int current, int max, Predicate<Object> isExcluded)
@@ -133,6 +160,10 @@ public class ConsoleCompiled extends AbstractConsole
         if (content instanceof String || content instanceof Boolean || content instanceof Long)
         {
             return appendable.append(space).append(content).append(" instance ").append(content.getClass().getSimpleName());
+        }
+        if (content instanceof BigDecimal)
+        {
+            return appendable.append(space).append(numberToString((BigDecimal) content)).append(" instance ").append(M3Paths.Decimal);
         }
         if (content instanceof RichIterable)
         {

@@ -14,6 +14,7 @@
 
 package org.finos.legend.pure.m4.tools;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 
 public class NumberTools
@@ -97,5 +98,109 @@ public class NumberTools
             return value.longValue();
         }
         return value;
+    }
+
+    /**
+     * Parse the numeral of a Pure Decimal, without the {@code d} or {@code D} that ends a literal. The scale of the
+     * result is the number of digits after the point less the exponent, and it may be any signed 32-bit integer.
+     * <p>
+     * This gives the same value as {@link BigDecimal#BigDecimal(String)} wherever that accepts the numeral. Before
+     * JDK 21, though, that rejects some numerals because of their exponents even when their scales are in range, such as
+     * {@code 1E2147483648}, whose scale is -2147483648. This accepts them on every JDK.
+     *
+     * @param numeral Pure Decimal numeral
+     * @return Decimal value
+     * @throws NumberFormatException if numeral is not a valid numeral, or if its scale is out of range
+     */
+    public static BigDecimal parsePureDecimal(String numeral)
+    {
+        int length = numeral.length();
+        int exponentIndex = 0;
+        while ((exponentIndex < length) && (numeral.charAt(exponentIndex) != 'E') && (numeral.charAt(exponentIndex) != 'e'))
+        {
+            exponentIndex++;
+        }
+        if (exponentIndex == length)
+        {
+            return new BigDecimal(numeral);
+        }
+
+        BigDecimal coefficient = new BigDecimal(numeral.substring(0, exponentIndex));
+        int index = exponentIndex + 1;
+        boolean negativeExponent = (index < length) && (numeral.charAt(index) == '-');
+        if (negativeExponent || ((index < length) && (numeral.charAt(index) == '+')))
+        {
+            index++;
+        }
+        if (index == length)
+        {
+            throw new NumberFormatException("Invalid Pure Decimal: '" + numeral + "'");
+        }
+        long exponent = 0L;
+        for (; index < length; index++)
+        {
+            char c = numeral.charAt(index);
+            if ((c < '0') || (c > '9'))
+            {
+                throw new NumberFormatException("Invalid Pure Decimal: '" + numeral + "'");
+            }
+            // Once the exponent is this large, the scale is out of range whatever the other digits are
+            if (exponent <= (2L * Integer.MAX_VALUE) + 1L)
+            {
+                exponent = (10L * exponent) + (c - '0');
+            }
+        }
+
+        long scale = negativeExponent ? (coefficient.scale() + exponent) : (coefficient.scale() - exponent);
+        if ((scale < Integer.MIN_VALUE) || (scale > Integer.MAX_VALUE))
+        {
+            throw new NumberFormatException("Scale of Pure Decimal is not a signed 32-bit integer: '" + numeral + "'");
+        }
+        return new BigDecimal(coefficient.unscaledValue(), (int) scale);
+    }
+
+    /**
+     * Get the canonical numeral of a Pure Decimal, without a {@code D} at the end. This is what names a Decimal in the
+     * compiled graph. {@link #parsePureDecimal} reads it back as exactly the same Decimal, with the same unscaled value
+     * and scale.
+     * <p>
+     * If the scale is zero or more, this is the plain numeral with as many digits after the point as the scale, such as
+     * {@code 1000} or {@code 7.50}. No plain numeral has a negative scale. For that, this is the unscaled value,
+     * {@code E}, and the negated scale, such as {@code 1E3} or {@code 15E2}.
+     *
+     * @param value Pure Decimal value
+     * @return canonical numeral
+     */
+    public static String toCanonicalPureDecimal(BigDecimal value)
+    {
+        int scale = value.scale();
+        return (scale < 0) ? (value.unscaledValue() + "E" + -((long) scale)) : value.toPlainString();
+    }
+
+    /**
+     * Get the canonical value of a Pure Float. This is the same number, with at least one digit after the point, and no
+     * more than are needed. So the plain string of the result is the canonical numeral of the Float, such as
+     * {@code 1000.0} or {@code 7.5}, and values that are numerically equal have the same one.
+     *
+     * @param value Pure Float value
+     * @return canonical value
+     */
+    public static BigDecimal canonicalizePureFloat(BigDecimal value)
+    {
+        String plainString = value.toPlainString();
+        int decimalIndex = plainString.indexOf('.');
+        if (decimalIndex == -1)
+        {
+            return new BigDecimal(plainString + ".0");
+        }
+
+        int index = plainString.length() - 1;
+        while ((index > decimalIndex) && (plainString.charAt(index) == '0'))
+        {
+            index--;
+        }
+        return (++index < plainString.length()) ?
+               new BigDecimal(plainString.substring(0, Math.max(index, decimalIndex + 2))) :
+               value;
     }
 }

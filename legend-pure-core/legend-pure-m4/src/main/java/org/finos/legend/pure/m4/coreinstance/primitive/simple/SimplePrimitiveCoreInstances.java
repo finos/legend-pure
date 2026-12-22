@@ -25,6 +25,7 @@ import org.finos.legend.pure.m4.coreinstance.primitive.StrictTimeCoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.StringCoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
+import org.finos.legend.pure.m4.tools.NumberTools;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -48,17 +49,12 @@ public class SimplePrimitiveCoreInstances
 
     public static DecimalCoreInstance newDecimalCoreInstance(BigDecimal value, CoreInstance classifier, int internalSyntheticId)
     {
-        if (value.scale() == Integer.MIN_VALUE)
-        {
-            // Before JDK 21, BigDecimal cannot read a numeral of this scale, so the value could not be read from its name
-            throw new IllegalArgumentException("Decimal scale out of range (minimum " + (Integer.MIN_VALUE + 1) + "): " + value);
-        }
         return new SimpleDecimalCoreInstance(value, classifier, internalSyntheticId);
     }
 
     public static FloatCoreInstance newFloatCoreInstance(BigDecimal value, CoreInstance classifier, int internalSyntheticId)
     {
-        return new SimpleFloatCoreInstance(FloatCoreInstance.canonicalizeBigDecimal(value), classifier, internalSyntheticId);
+        return new SimpleFloatCoreInstance(NumberTools.canonicalizePureFloat(value), classifier, internalSyntheticId);
     }
 
     public static IntegerCoreInstance newIntegerCoreInstance(Integer value, CoreInstance classifier, int internalSyntheticId)

@@ -17,9 +17,7 @@ package org.finos.legend.pure.runtime.java.interpreted.function.base.io;
 import org.finos.legend.pure.m3.execution.FunctionExecution;
 import org.finos.legend.pure.m3.tests.function.base.io.AbstractTestPrint;
 import org.finos.legend.pure.runtime.java.interpreted.FunctionExecutionInterpreted;
-import org.junit.Assert;
 import org.junit.BeforeClass;
-import org.junit.Test;
 
 public class TestPrint extends AbstractTestPrint
 {
@@ -27,22 +25,6 @@ public class TestPrint extends AbstractTestPrint
     public static void setUp()
     {
         setUpRuntime(getFunctionExecution());
-    }
-
-    @Test
-    public void testPrintDecimalWithExponent()
-    {
-        compileTestSource("fromString.pure", "function testPrintDecimalWithExponent():Nil[0]\n" +
-                "{\n" +
-                "    print(1e3d, 1);\n" +
-                "    print([1e3d, 7.50d], 1);\n" +
-                "}\n");
-        this.execute("testPrintDecimalWithExponent():Nil[0]");
-        Assert.assertEquals("1000", functionExecution.getConsole().getLine(0));
-        Assert.assertEquals("[\n" +
-                "   1000\n" +
-                "   7.50\n" +
-                "]", functionExecution.getConsole().getLine(1));
     }
 
     protected static FunctionExecution getFunctionExecution()

@@ -57,10 +57,14 @@ public class TestDecimalParsing extends AbstractPrimitiveParsingTest
     }
 
     @Test
-    public void testENotationWithExponentOutOfRange()
+    public void testENotationWithScaleAtLimit()
     {
         assertParsesTo("1E2147483647", "1e2147483647d");
-        assertFailsToParse("1e2147483648d");
+        assertParsesTo("1E2147483648", "1e2147483648d");
+        assertParsesTo("15E2147483648", "1.5e2147483649d");
+        assertFailsToParse("1e2147483649d");
+        assertFailsToParse("1e-2147483648d");
+        assertFailsToParse("1e99999999999999999999d");
     }
 
     @Override

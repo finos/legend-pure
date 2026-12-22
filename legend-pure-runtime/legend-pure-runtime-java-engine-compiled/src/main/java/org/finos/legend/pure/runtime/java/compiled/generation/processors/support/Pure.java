@@ -66,6 +66,7 @@ import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.StrictDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
 import org.finos.legend.pure.m4.exception.PureException;
+import org.finos.legend.pure.m4.tools.NumberTools;
 import org.finos.legend.pure.runtime.java.compiled.compiler.PureDynamicReactivateException;
 import org.finos.legend.pure.runtime.java.compiled.execution.CompiledExecutionSupport;
 import org.finos.legend.pure.runtime.java.compiled.generation.JavaPackageAndImportBuilder;
@@ -788,7 +789,11 @@ public class Pure
 
     public static String manageId(Object obj)
     {
-        return (obj instanceof Any) ? ((Any) obj).getName() : String.valueOf(obj);
+        if (obj instanceof Any)
+        {
+            return ((Any) obj).getName();
+        }
+        return (obj instanceof BigDecimal) ? NumberTools.toCanonicalPureDecimal((BigDecimal) obj) : String.valueOf(obj);
     }
 
 

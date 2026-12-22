@@ -568,13 +568,13 @@ public class ModelRepository
 
     public DecimalCoreInstance newDecimalCoreInstance(String name)
     {
-        return newDecimalCoreInstance(new BigDecimal(name.endsWith("D") || name.endsWith("d") ? name.substring(0, name.length() - 1) : name));
+        return newDecimalCoreInstance(NumberTools.parsePureDecimal(name.endsWith("D") || name.endsWith("d") ? name.substring(0, name.length() - 1) : name));
     }
 
     // Should be used only by BinaryRepositorySerializer
     public DecimalCoreInstance newDecimalCoreInstance(String name, int internalSyntheticId)
     {
-        return newDecimalCoreInstance(new BigDecimal(name), getOrCreateTopLevel(DECIMAL_TYPE_NAME, null), internalSyntheticId);
+        return newDecimalCoreInstance(NumberTools.parsePureDecimal(name), getOrCreateTopLevel(DECIMAL_TYPE_NAME, null), internalSyntheticId);
     }
 
     public DecimalCoreInstance newDecimalCoreInstance(BigDecimal value)
