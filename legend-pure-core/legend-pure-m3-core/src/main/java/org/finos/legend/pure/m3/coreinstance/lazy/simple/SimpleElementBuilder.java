@@ -19,10 +19,10 @@ import org.finos.legend.pure.m3.coreinstance.lazy.ModelRepositoryPrimitiveValueR
 import org.finos.legend.pure.m3.coreinstance.lazy.PrimitiveValueResolver;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.PrimitiveUtilities;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ElementBuilder;
 import org.finos.legend.pure.m3.serialization.compiler.element.ElementLoader;
 import org.finos.legend.pure.m3.serialization.compiler.element.InstanceData;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReference;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferenceProvider;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferencesByVersion;
@@ -72,7 +72,7 @@ public class SimpleElementBuilder implements ElementBuilder
     }
 
     @Override
-    public CoreInstance buildConcreteElement(ConcreteElementMetadata metadata, MetadataIndex index, ReferenceIdResolvers referenceIds, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
+    public CoreInstance buildConcreteElement(ConcreteElementMetadata metadata, MetadataIndex index, ReferenceIdResolvers referenceIds, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
     {
         LOGGER.debug("Building concrete element {} of type {}", metadata.getPath(), metadata.getClassifierPath());
         return new SimpleLazyConcreteElement(this.repository, metadata, index, this, referenceIds, this.primitiveValueResolver, deserializer, backRefProviderDeserializer);

@@ -15,13 +15,14 @@
 package org.finos.legend.pure.m3.serialization.compiler.element;
 
 import org.finos.legend.pure.m3.serialization.compiler.ExtensibleSerializer;
+import org.finos.legend.pure.m3.serialization.compiler.PeltFileType;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
 
 import java.util.Objects;
 
 abstract class BaseConcreteElementSerializer extends ExtensibleSerializer<ConcreteElementSerializerExtension>
 {
-    static final long PURE_ELEMENT_SIGNATURE = Long.parseLong("PureElement", 36);
+    static final long PURE_ELEMENT_SIGNATURE = PeltFileType.ELEMENT.getSignature();
 
     final StringIndexer stringIndexer;
 

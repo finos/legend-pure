@@ -21,7 +21,7 @@ import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.map.MutableMap;
 import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializer;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.file.FileDeserializer;
 import org.finos.legend.pure.m3.serialization.compiler.file.FilePathProvider;
 import org.finos.legend.pure.m3.serialization.compiler.file.FileSerializer;
@@ -100,7 +100,7 @@ public class TestPureCompilerSerializer extends BaseReferenceTest
             moduleInfo.elements.forEachKeyValue((path, element) ->
             {
                 Assert.assertTrue(path, fileDeserializer.elementExists(directory, path));
-                DeserializedConcreteElement deserialized = fileDeserializer.deserializeElement(directory, path);
+                SerializableConcreteElement deserialized = fileDeserializer.deserializeElement(directory, path);
                 Assert.assertEquals(path, element.getSourceInformation(), deserialized.getConcreteElementData().getSourceInformation());
             });
         });
@@ -123,7 +123,7 @@ public class TestPureCompilerSerializer extends BaseReferenceTest
                 moduleInfo.elements.forEachKeyValue((path, element) ->
                 {
                     Assert.assertTrue(path, fileDeserializer.elementExists(classLoader, path));
-                    DeserializedConcreteElement deserialized = fileDeserializer.deserializeElement(classLoader, path);
+                    SerializableConcreteElement deserialized = fileDeserializer.deserializeElement(classLoader, path);
                     Assert.assertEquals(path, element.getSourceInformation(), deserialized.getConcreteElementData().getSourceInformation());
                 });
             });
@@ -301,14 +301,14 @@ public class TestPureCompilerSerializer extends BaseReferenceTest
     private void assertElementSerialized(Path directory, String path, CoreInstance element)
     {
         Assert.assertTrue(path, fileDeserializer.elementExists(directory, path));
-        DeserializedConcreteElement deserialized = fileDeserializer.deserializeElement(directory, path);
+        SerializableConcreteElement deserialized = fileDeserializer.deserializeElement(directory, path);
         Assert.assertEquals(path, element.getSourceInformation(), deserialized.getConcreteElementData().getSourceInformation());
     }
 
     private void assertElementSerialized(ClassLoader classLoader, String path, CoreInstance element)
     {
         Assert.assertTrue(path, fileDeserializer.elementExists(classLoader, path));
-        DeserializedConcreteElement deserialized = fileDeserializer.deserializeElement(classLoader, path);
+        SerializableConcreteElement deserialized = fileDeserializer.deserializeElement(classLoader, path);
         Assert.assertEquals(path, element.getSourceInformation(), deserialized.getConcreteElementData().getSourceInformation());
     }
 

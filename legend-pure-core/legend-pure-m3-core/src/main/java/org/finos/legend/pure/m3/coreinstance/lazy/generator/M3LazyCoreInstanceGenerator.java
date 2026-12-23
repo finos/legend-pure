@@ -54,10 +54,10 @@ import org.finos.legend.pure.m3.navigation.generictype.GenericType;
 import org.finos.legend.pure.m3.navigation.multiplicity.Multiplicity;
 import org.finos.legend.pure.m3.navigation.property.Property;
 import org.finos.legend.pure.m3.navigation.type.Type;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ElementBuilder;
 import org.finos.legend.pure.m3.serialization.compiler.element.InstanceData;
 import org.finos.legend.pure.m3.serialization.compiler.element.PropertyValues;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReference;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferenceProvider;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferencesByVersion;
@@ -223,13 +223,13 @@ public class M3LazyCoreInstanceGenerator
         MutableList<Class<?>> additionalImports = Lists.mutable.with(
                 BackReferenceProvider.class,
                 ConcreteElementMetadata.class,
-                DeserializedConcreteElement.class,
                 InstanceData.class,
                 IntFunction.class,
                 MetadataIndex.class,
                 PropertyValues.class,
                 ReferenceIdResolver.class,
                 ReferenceIdResolvers.class,
+                SerializableConcreteElement.class,
                 Supplier.class);
         if (qualifiedProperties.notEmpty())
         {
@@ -480,7 +480,7 @@ public class M3LazyCoreInstanceGenerator
     private StringBuilder appendConcreteElementConstructor(StringBuilder builder, String className)
     {
         return builder
-                .append("    public ").append(className).append("(ModelRepository repository, ConcreteElementMetadata metadata, MetadataIndex index, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)\n")
+                .append("    public ").append(className).append("(ModelRepository repository, ConcreteElementMetadata metadata, MetadataIndex index, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)\n")
                 .append("    {\n")
                 .append("        super(repository, metadata, elementBuilder, referenceIds, primitiveValueResolver, deserializer, backRefProviderDeserializer);\n")
                 .append("        this.state = new _State(getName(), metadata.getPath(), index, referenceIds, primitiveValueResolver);\n")

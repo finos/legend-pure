@@ -44,10 +44,10 @@ import org.finos.legend.pure.m3.navigation.generictype.GenericType;
 import org.finos.legend.pure.m3.navigation.multiplicity.Multiplicity;
 import org.finos.legend.pure.m3.navigation.profile.Profile;
 import org.finos.legend.pure.m3.navigation.property.Property;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ElementBuilder;
 import org.finos.legend.pure.m3.serialization.compiler.element.InstanceData;
 import org.finos.legend.pure.m3.serialization.compiler.element.PropertyValues;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReference;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferenceProvider;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferencesByVersion;
@@ -145,7 +145,6 @@ public class ClassPeltImplProcessor
                 BackReference.class,
                 BackReferenceProvider.class,
                 ConcreteElementMetadata.class,
-                DeserializedConcreteElement.class,
                 ElementBuilder.class,
                 InstanceData.class,
                 IntFunction.class,
@@ -154,6 +153,7 @@ public class ClassPeltImplProcessor
                 PropertyValues.class,
                 ReferenceIdResolvers.class,
                 ReferenceIdResolver.class,
+                SerializableConcreteElement.class,
                 Supplier.class);
         StringBuilder builder = initClass(javaPackage, additionalImports, qualifiedProperties.notEmpty(), classNamePlusTypeParams, superClass, interfaceNamePlusTypeParams, _class, processorContext, processorSupport).append('\n');
         appendSimplePropertyFields(builder, simpleProperties, superClass).append('\n');
@@ -189,9 +189,9 @@ public class ClassPeltImplProcessor
         ImmutableList<Class<?>> additionalImports = Lists.immutable.with(
                 BackReferenceProvider.class,
                 ConcreteElementMetadata.class,
-                DeserializedConcreteElement.class,
                 MetadataIndex.class,
                 ReferenceIdResolvers.class,
+                SerializableConcreteElement.class,
                 Supplier.class);
         StringBuilder builder = initCompClass(javaPackage, additionalImports, qualifiedProperties, requiresEquals, classNamePlusTypeParams, superClassName).append('\n');
         appendConcreteElementCompConstructor(builder, className).append('\n');
@@ -413,7 +413,7 @@ public class ClassPeltImplProcessor
 
     private static StringBuilder appendConcreteElementConstructor(StringBuilder builder, String className, ListIterable<PropertyInfo> simpleProperties)
     {
-        builder.append("    public ").append(className).append("(ModelRepository repository, ConcreteElementMetadata metadata, MetadataIndex index, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)\n");
+        builder.append("    public ").append(className).append("(ModelRepository repository, ConcreteElementMetadata metadata, MetadataIndex index, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)\n");
         builder.append("    {\n");
         builder.append("        super(repository, metadata, elementBuilder, referenceIds, primitiveValueResolver, deserializer, backRefProviderDeserializer);\n");
         builder.append("        this._package = computePackage(metadata.getPath(), referenceIds);\n");
@@ -427,7 +427,7 @@ public class ClassPeltImplProcessor
 
     private static StringBuilder appendConcreteElementCompConstructor(StringBuilder builder, String className)
     {
-        return builder.append("    public ").append(className).append("(ModelRepository repository, ConcreteElementMetadata metadata, MetadataIndex index, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)\n")
+        return builder.append("    public ").append(className).append("(ModelRepository repository, ConcreteElementMetadata metadata, MetadataIndex index, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)\n")
                 .append("    {\n")
                 .append("        super(repository, metadata, index, elementBuilder, referenceIds, primitiveValueResolver, deserializer, backRefProviderDeserializer);\n")
                 .append("    }\n");

@@ -17,9 +17,9 @@ package org.finos.legend.pure.m3.coreinstance.lazy.generator;
 import org.finos.legend.pure.m3.coreinstance.lazy.AbstractLazyConcreteElement;
 import org.finos.legend.pure.m3.coreinstance.lazy.OneValue;
 import org.finos.legend.pure.m3.coreinstance.lazy.PrimitiveValueResolver;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ElementBuilder;
 import org.finos.legend.pure.m3.serialization.compiler.element.InstanceData;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferenceProvider;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ConcreteElementMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdResolvers;
@@ -34,7 +34,7 @@ import java.util.function.Supplier;
 
 public abstract class AbstractM3GeneratedLazyConcreteElement extends AbstractLazyConcreteElement implements CoreInstanceWithStandardPrinting
 {
-    protected AbstractM3GeneratedLazyConcreteElement(ModelRepository repository, ConcreteElementMetadata metadata, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
+    protected AbstractM3GeneratedLazyConcreteElement(ModelRepository repository, ConcreteElementMetadata metadata, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
     {
         super(repository, repository.nextId(), metadata, elementBuilder, referenceIds, primitiveValueResolver, deserializer, backRefProviderDeserializer);
     }

@@ -251,10 +251,10 @@ public class TestElementLoader extends AbstractReferenceTest
             Assert.assertNull(path, concreteElem.getDeserialized());
 
             concreteElem.deserialize();
-            DeserializedConcreteElement deserialized = concreteElem.getDeserialized();
+            SerializableConcreteElement deserialized = concreteElem.getDeserialized();
             Assert.assertEquals(path, deserialized.getPath());
             Assert.assertEquals(path, classifierPath, deserialized.getConcreteElementData().getClassifierPath());
-            DeserializedConcreteElement expectedDeserialized = fileDeserializer.deserializeElement(serializationDir, path);
+            SerializableConcreteElement expectedDeserialized = fileDeserializer.deserializeElement(serializationDir, path);
             Assert.assertEquals(path, expectedDeserialized, deserialized);
 
             // Try loading a second time: ensure the builder is not invoked again
@@ -469,7 +469,7 @@ public class TestElementLoader extends AbstractReferenceTest
         }
 
         @Override
-        public CoreInstance buildConcreteElement(ConcreteElementMetadata metadata, MetadataIndex index, ReferenceIdResolvers referenceIds, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
+        public CoreInstance buildConcreteElement(ConcreteElementMetadata metadata, MetadataIndex index, ReferenceIdResolvers referenceIds, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
         {
             this.concreteElementCounter.incrementAndGet();
             return new FakeConcreteElement(metadata, deserializer);
@@ -522,10 +522,10 @@ public class TestElementLoader extends AbstractReferenceTest
     private static class FakeConcreteElement extends PackageableElementCoreInstanceWrapper implements ElementWrapper
     {
         private final ConcreteElementMetadata metadata;
-        private Supplier<? extends DeserializedConcreteElement> deserializer;
-        private DeserializedConcreteElement deserialized;
+        private Supplier<? extends SerializableConcreteElement> deserializer;
+        private SerializableConcreteElement deserialized;
 
-        public FakeConcreteElement(ConcreteElementMetadata metadata, Supplier<? extends DeserializedConcreteElement> deserializer)
+        public FakeConcreteElement(ConcreteElementMetadata metadata, Supplier<? extends SerializableConcreteElement> deserializer)
         {
             super(Objects.requireNonNull(processorSupport.package_getByUserPath(metadata.getPath()), metadata.getPath()));
             this.metadata = metadata;
@@ -552,7 +552,7 @@ public class TestElementLoader extends AbstractReferenceTest
             }
         }
 
-        DeserializedConcreteElement getDeserialized()
+        SerializableConcreteElement getDeserialized()
         {
             return this.deserialized;
         }

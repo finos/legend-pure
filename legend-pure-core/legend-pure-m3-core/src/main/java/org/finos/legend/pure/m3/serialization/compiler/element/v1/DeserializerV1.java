@@ -16,10 +16,10 @@ package org.finos.legend.pure.m3.serialization.compiler.element.v1;
 
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.list.MutableList;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.InstanceData;
 import org.finos.legend.pure.m3.serialization.compiler.element.PropertyValues;
 import org.finos.legend.pure.m3.serialization.compiler.element.Reference;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.Value;
 import org.finos.legend.pure.m3.serialization.compiler.element.ValueOrReference;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
@@ -38,14 +38,14 @@ public class DeserializerV1 extends BaseV1
     {
     }
 
-    DeserializedConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion)
+    SerializableConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion)
     {
         try (Reader reader = BinaryReaders.newBinaryReader(stream, false))
         {
             Reader stringIndexedReader = stringIndexer.readStringIndex(reader);
             String path = stringIndexedReader.readString();
             InstanceData[] nodes = deserializeNodes(stringIndexedReader);
-            return DeserializedConcreteElement.newDeserializedConcreteElement(path, referenceIdVersion, Lists.immutable.with(nodes));
+            return SerializableConcreteElement.newSerializableConcreteElement(path, referenceIdVersion, Lists.immutable.with(nodes));
         }
     }
 

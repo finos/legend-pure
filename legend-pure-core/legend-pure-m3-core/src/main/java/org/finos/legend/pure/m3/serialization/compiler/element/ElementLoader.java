@@ -208,12 +208,12 @@ public abstract class ElementLoader
         }
     }
 
-    private DeserializedConcreteElement deserialize(String path)
+    private SerializableConcreteElement deserialize(String path)
     {
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
         LOGGER.debug("Deserializing {}", path);
-        DeserializedConcreteElement deserialized = deserializeConcreteElement(path);
+        SerializableConcreteElement deserialized = deserializeConcreteElement(path);
         if (debug)
         {
             long end = System.nanoTime();
@@ -346,7 +346,7 @@ public abstract class ElementLoader
         }
     }
 
-    abstract DeserializedConcreteElement deserializeConcreteElement(String path);
+    abstract SerializableConcreteElement deserializeConcreteElement(String path);
 
     abstract ElementBackReferenceMetadata deserializeBackReferences(String moduleName, String path);
 
@@ -363,7 +363,7 @@ public abstract class ElementLoader
         }
 
         @Override
-        DeserializedConcreteElement deserializeConcreteElement(String path)
+        SerializableConcreteElement deserializeConcreteElement(String path)
         {
             return this.fileDeserializer.deserializeElement(this.classLoader, path);
         }
@@ -388,7 +388,7 @@ public abstract class ElementLoader
         }
 
         @Override
-        DeserializedConcreteElement deserializeConcreteElement(String path)
+        SerializableConcreteElement deserializeConcreteElement(String path)
         {
             return this.fileDeserializer.deserializeElement(this.directory, path);
         }

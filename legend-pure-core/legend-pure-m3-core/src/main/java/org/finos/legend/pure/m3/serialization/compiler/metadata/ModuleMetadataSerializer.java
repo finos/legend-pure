@@ -15,6 +15,7 @@
 package org.finos.legend.pure.m3.serialization.compiler.metadata;
 
 import org.finos.legend.pure.m3.serialization.compiler.ExtensibleSerializer;
+import org.finos.legend.pure.m3.serialization.compiler.PeltFileType;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
 import org.finos.legend.pure.m4.serialization.Reader;
 import org.finos.legend.pure.m4.serialization.Writer;
@@ -27,12 +28,12 @@ import java.util.Arrays;
 
 public class ModuleMetadataSerializer extends ExtensibleSerializer<ModuleMetadataSerializerExtension>
 {
-    private static final long PURE_MODULE_MANIFEST_SIGNATURE = Long.parseLong("PureManifest", 36);
-    private static final long PURE_MODULE_SOURCE_METADATA_SIGNATURE = Long.parseLong("PureSource", 36);
-    private static final long PURE_MODULE_EXT_REFS_SIGNATURE = Long.parseLong("PureExtRefs", 36);
-    private static final long PURE_ELEMENT_BACK_REFS_SIGNATURE = Long.parseLong("PureBackRefs", 36);
-    private static final long PURE_BACK_REF_INDEX_SIGNATURE = Long.parseLong("PureBRIndex", 36);
-    private static final long PURE_FUNCTION_NAMES_SIGNATURE = Long.parseLong("PureFuncName", 36);
+    private static final long PURE_MODULE_MANIFEST_SIGNATURE = PeltFileType.MODULE_MANIFEST.getSignature();
+    private static final long PURE_MODULE_SOURCE_METADATA_SIGNATURE = PeltFileType.MODULE_SOURCE_METADATA.getSignature();
+    private static final long PURE_MODULE_EXT_REFS_SIGNATURE = PeltFileType.MODULE_EXTERNAL_REFERENCE_METADATA.getSignature();
+    private static final long PURE_ELEMENT_BACK_REFS_SIGNATURE = PeltFileType.ELEMENT_BACK_REFERENCE_METADATA.getSignature();
+    private static final long PURE_BACK_REF_INDEX_SIGNATURE = PeltFileType.MODULE_BACK_REFERENCE_INDEX.getSignature();
+    private static final long PURE_FUNCTION_NAMES_SIGNATURE = PeltFileType.MODULE_FUNCTION_NAME_METADATA.getSignature();
 
     private final StringIndexer stringIndexer;
 

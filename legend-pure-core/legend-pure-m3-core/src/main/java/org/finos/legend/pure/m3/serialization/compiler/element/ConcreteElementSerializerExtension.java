@@ -27,5 +27,5 @@ public interface ConcreteElementSerializerExtension extends SerializerExtension
 {
     void serialize(OutputStream stream, CoreInstance element, StringIndexer stringIndexer, ReferenceIdProvider referenceIdProvider, ProcessorSupport processorSupport);
 
-    DeserializedConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion);
+    SerializableConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion);
 }

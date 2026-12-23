@@ -18,8 +18,8 @@ import org.finos.legend.pure.m3.coreinstance.helper.AnyStubHelper;
 import org.finos.legend.pure.m3.coreinstance.lazy.AbstractLazyConcreteElement;
 import org.finos.legend.pure.m3.coreinstance.lazy.PrimitiveValueResolver;
 import org.finos.legend.pure.m3.execution.ExecutionSupport;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.ElementBuilder;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReferenceProvider;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ConcreteElementMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdResolver;
@@ -35,12 +35,12 @@ import java.util.function.Supplier;
 
 public abstract class AbstractCompiledLazyConcreteElement extends AbstractLazyConcreteElement implements JavaCompiledCoreInstance
 {
-    protected AbstractCompiledLazyConcreteElement(ModelRepository repository, ConcreteElementMetadata metadata, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
+    protected AbstractCompiledLazyConcreteElement(ModelRepository repository, ConcreteElementMetadata metadata, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
     {
         super(repository, (repository == null) ? -1 : repository.nextId(), metadata, elementBuilder, referenceIds, primitiveValueResolver, deserializer, backRefProviderDeserializer);
     }
 
-    protected AbstractCompiledLazyConcreteElement(ConcreteElementMetadata metadata, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
+    protected AbstractCompiledLazyConcreteElement(ConcreteElementMetadata metadata, ElementBuilder elementBuilder, ReferenceIdResolvers referenceIds, PrimitiveValueResolver primitiveValueResolver, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
     {
         this(null, metadata, elementBuilder, referenceIds, primitiveValueResolver, deserializer, backRefProviderDeserializer);
     }
@@ -92,7 +92,7 @@ public abstract class AbstractCompiledLazyConcreteElement extends AbstractLazyCo
     }
 
     @Override
-    protected IntFunction<CoreInstance> newInternalIdResolver(DeserializedConcreteElement deserialized, BackReferenceProvider backRefProvider, ElementBuilder elementBuilder, ReferenceIdResolver referenceIdResolver)
+    protected IntFunction<CoreInstance> newInternalIdResolver(SerializableConcreteElement deserialized, BackReferenceProvider backRefProvider, ElementBuilder elementBuilder, ReferenceIdResolver referenceIdResolver)
     {
         return new CompiledInternalIdResolver(this, deserialized, backRefProvider, elementBuilder, referenceIdResolver);
     }
@@ -114,7 +114,7 @@ public abstract class AbstractCompiledLazyConcreteElement extends AbstractLazyCo
 
     private static class CompiledInternalIdResolver extends InternalIdResolver
     {
-        private CompiledInternalIdResolver(CoreInstance concreteElement, DeserializedConcreteElement deserialized, BackReferenceProvider backRefProvider, ElementBuilder elementBuilder, ReferenceIdResolver referenceIdResolver)
+        private CompiledInternalIdResolver(CoreInstance concreteElement, SerializableConcreteElement deserialized, BackReferenceProvider backRefProvider, ElementBuilder elementBuilder, ReferenceIdResolver referenceIdResolver)
         {
             super(concreteElement, deserialized, backRefProvider, elementBuilder, referenceIdResolver);
         }

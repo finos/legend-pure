@@ -686,7 +686,7 @@ public abstract class AbstractElementBuilderTest<VP extends CoreInstance, CE ext
         }
 
         @Override
-        public CoreInstance buildConcreteElement(ConcreteElementMetadata metadata, MetadataIndex index, ReferenceIdResolvers referenceIds, Supplier<? extends DeserializedConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
+        public CoreInstance buildConcreteElement(ConcreteElementMetadata metadata, MetadataIndex index, ReferenceIdResolvers referenceIds, Supplier<? extends SerializableConcreteElement> deserializer, Supplier<? extends BackReferenceProvider> backRefProviderDeserializer)
         {
             this.concreteElements.add(metadata.getPath());
             return this.delegate.buildConcreteElement(metadata, index, referenceIds, deserializer, backRefProviderDeserializer);

@@ -16,7 +16,7 @@ package org.finos.legend.pure.m3.serialization.compiler.element.v1;
 
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializerExtension;
-import org.finos.legend.pure.m3.serialization.compiler.element.DeserializedConcreteElement;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProvider;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
@@ -39,7 +39,7 @@ public class ConcreteElementSerializerV1 implements ConcreteElementSerializerExt
     }
 
     @Override
-    public DeserializedConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion)
+    public SerializableConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion)
     {
         return new DeserializerV1().deserialize(stream, stringIndexer, referenceIdVersion);
     }

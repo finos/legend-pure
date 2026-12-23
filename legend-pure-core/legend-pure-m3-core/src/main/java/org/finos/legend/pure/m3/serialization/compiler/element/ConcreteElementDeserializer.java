@@ -28,7 +28,7 @@ public class ConcreteElementDeserializer extends BaseConcreteElementSerializer
         super(extensions, defaultVersion, stringIndexer);
     }
 
-    public DeserializedConcreteElement deserialize(InputStream stream)
+    public SerializableConcreteElement deserialize(InputStream stream)
     {
         int version;
         int referenceIdVersion;
