@@ -19,6 +19,7 @@ import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.impl.utility.StringIterate;
 import org.finos.legend.pure.m3.navigation.M3Paths;
+import org.finos.legend.pure.m3.navigation.PrimitiveUtilities;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.DateTime;
@@ -26,6 +27,8 @@ import org.finos.legend.pure.m4.coreinstance.primitive.date.LatestDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.StrictDate;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.valuespecification.ValueSpecificationProcessor;
+
+import java.math.BigDecimal;
 
 public class JavaPurePrimitiveTypeMapping
 {
@@ -109,7 +112,10 @@ public class JavaPurePrimitiveTypeMapping
         }
         if (support.instance_instanceOf(instance, M3Paths.Decimal))
         {
-            return "new java.math.BigDecimal(\"" + instance.getName() + "\")";
+            BigDecimal value = PrimitiveUtilities.getDecimalValue(instance);
+            return (value.scale() < 0) ?
+                   ("new java.math.BigDecimal(new java.math.BigInteger(\"" + value.unscaledValue() + "\"), " + value.scale() + ")") :
+                   ("new java.math.BigDecimal(\"" + instance.getName() + "\")");
         }
         if (support.instance_instanceOf(instance, M3Paths.StrictDate))
         {

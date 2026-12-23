@@ -54,6 +54,8 @@ function <<test.Test>> meta::pure::functions::meta::tests::id::testPrimitives():
     assertEq('2017-01-01', $date->id());
     assertEq('CC_Person', 'CC_Person'->id());
     assertEq('1', 1->id());
+    assertEq('7.50', 7.50d->id());
+    assertEq('1E3', 1e3d->id());
 }
 function <<test.Test>> meta::pure::functions::meta::tests::id::testBasic():Boolean[1]
 {

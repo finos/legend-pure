@@ -14,10 +14,15 @@
 
 package org.finos.legend.pure.m3.tests.function.base.io;
 
+import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.impl.tuple.Tuples;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiled;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 
 public abstract class AbstractTestPrint extends AbstractPureTestWithCoreCompiled
 {
@@ -70,6 +75,167 @@ public abstract class AbstractTestPrint extends AbstractPureTestWithCoreCompiled
                 "}\n");
         this.execute("testPrintFloat():Nil[0]");
         Assert.assertEquals("123.456", functionExecution.getConsole().getLine(0));
+    }
+
+    @Test
+    public void testPrintDecimal()
+    {
+        compileTestSource("fromString.pure","function testPrintDecimal():Nil[0]\n" +
+                "{\n" +
+                "    print(123.450d, 1);\n" +
+                "}\n");
+        this.execute("testPrintDecimal():Nil[0]");
+        Assert.assertEquals("123.450", functionExecution.getConsole().getLine(0));
+    }
+
+    @Test
+    public void testPrintDecimalWithExponent()
+    {
+        assertPrints("1E3", "1e3d");
+        assertPrints("-15E2", "-1.5e3d");
+        assertPrints("15E2", "-(-1.5e3d)");
+        assertPrints("0E5", "0e5d");
+        assertPrints("1000", "1000d");
+        assertPrints("0.0000000001", "1e-10d");
+        assertPrints("0.0000000", "0e-7d");
+        assertPrints("1E2147483648", "1e2147483648d");
+        assertPrints("[\n   1E3\n   7.50\n   0.0000000001\n]", "[1e3d, 7.50d, 1e-10d]");
+        assertPrints("12E2", "1234d->round(-2)");
+        assertPrints("3E3", "1e3d + 2e3d");
+        assertPrints("3E3", "5e3d - 2e3d");
+        assertPrints("1001", "1e3d + 1d");
+    }
+
+    @Test
+    public void testPrintFloatWithExponent()
+    {
+        assertPrints("10000000000.0", "1.0e10");
+        assertPrints("0.0000000001", "1.0e-10");
+        assertPrints("0.0", "-0.0");
+        assertPrints("[\n   10000000000.0\n   0.0000000001\n]", "[1.0e10, 1.0e-10]");
+    }
+
+    @Test
+    public void testPrintStrictTime()
+    {
+        assertPrints("10:20:30", "%10:20:30");
+        assertPrints("[\n   10:20\n   10:20:30.123\n]", "[%10:20, %10:20:30.123]");
+    }
+
+    @Test
+    public void testPrintEmpty()
+    {
+        assertPrints("[]", "[]");
+        assertPrints("[]", "[1, 2]->filter(x | $x > 2)");
+    }
+
+    @Test
+    public void testPrintStringsWithNewlines()
+    {
+        assertPrints("'a\nb'", "'a\\nb'");
+        assertPrints("[\n   'a\n   b'\n   'c'\n   \n]", "['a\\nb', 'c', '']");
+    }
+
+    @Test
+    public void testPrintQuantity()
+    {
+        runtime.createInMemoryAndCompile(Tuples.pair("measure.pure", "Measure test::Mass\n" +
+                "{\n" +
+                "    *Gram: x -> $x;\n" +
+                "    Kilogram: x -> $x * 1000;\n" +
+                "}\n"));
+        try
+        {
+            assertPrints("5 Kilogram", "5 test::Mass~Kilogram");
+            assertPrints("1E3 Kilogram", "1e3d test::Mass~Kilogram");
+            assertPrints("10000000000.0 Gram", "1.0e10 test::Mass~Gram");
+            assertPrints("[\n   1E3 Kilogram\n   7.50 Gram\n]", "[1e3d test::Mass~Kilogram, 7.50d test::Mass~Gram]");
+            assertPrints("[\n   2 Gram\n   3 Gram\n]", "[2 test::Mass~Gram, 3 test::Mass~Gram]->map(q | $q)");
+        }
+        finally
+        {
+            runtime.delete("measure.pure");
+            runtime.compile();
+        }
+    }
+
+    @Test
+    public void testPrintEnumCollection()
+    {
+        runtime.createInMemoryAndCompile(Tuples.pair("enum.pure", "Enum test::Letter\n" +
+                "{\n" +
+                "    X, Y\n" +
+                "}\n"));
+        try
+        {
+            assertPrints("[\n" +
+                    "   X instance Letter\n" +
+                    "       name(Property):\n" +
+                    "           X instance String\n" +
+                    "   Y instance Letter\n" +
+                    "       name(Property):\n" +
+                    "           Y instance String\n" +
+                    "]", "[test::Letter.X, test::Letter.Y]");
+        }
+        finally
+        {
+            runtime.delete("enum.pure");
+            runtime.compile();
+        }
+    }
+
+    @Test
+    public void testPrintObjectWithDecimals()
+    {
+        compileTestSource("fromString.pure", "Class A\n" +
+                "{\n" +
+                "    values : Decimal[*];\n" +
+                "}\n" +
+                "\n" +
+                "function test():Nil[0]\n" +
+                "{\n" +
+                "    print(^A(values=[1e3d, 7.50d, 1e-10d]), 1);\n" +
+                "}\n");
+        this.execute("test():Nil[0]");
+        String printed = functionExecution.getConsole().getLine(0);
+        String expected = "    values(Property):\n" +
+                "        1E3 instance Decimal\n" +
+                "        7.50 instance Decimal\n" +
+                "        0.0000000001 instance Decimal";
+        Assert.assertTrue(printed, printed.contains(expected));
+    }
+
+    @Test
+    public void testOutputWriterDecimals()
+    {
+        assertWrites("7.50", "7.50d");
+        assertWrites("1000", "1000d");
+        assertWrites("1000", "1e3d");
+        assertWrites("-1500", "-1.5e3d");
+        assertWrites("10007.50", "[1e3d, 7.50d]");
+    }
+
+    private void assertWrites(String expected, String expression)
+    {
+        compileTestSource("fromString.pure", "function test():Any[*]\n" +
+                "{\n" +
+                "    " + expression + ";\n" +
+                "}\n");
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        functionExecution.start(runtime.getFunction("test():Any[*]"), Lists.immutable.empty(), stream, functionExecution.newOutputWriter());
+        Assert.assertEquals(expression, expected, new String(stream.toByteArray(), StandardCharsets.UTF_8));
+        cleanRuntime();
+    }
+
+    private void assertPrints(String expected, String expression)
+    {
+        compileTestSource("fromString.pure", "function test():Nil[0]\n" +
+                "{\n" +
+                "    print(" + expression + ", 1);\n" +
+                "}\n");
+        this.execute("test():Nil[0]");
+        Assert.assertEquals(expression, expected, functionExecution.getConsole().getLine(0));
+        cleanRuntime();
     }
 
     @Test

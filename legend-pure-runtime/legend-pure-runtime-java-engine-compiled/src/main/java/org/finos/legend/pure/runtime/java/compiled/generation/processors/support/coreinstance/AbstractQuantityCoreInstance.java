@@ -35,6 +35,7 @@ import org.finos.legend.pure.m4.exception.PureCompilationException;
 import org.finos.legend.pure.runtime.java.compiled.execution.CompiledExecutionSupport;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.CompiledSupport;
 
+import java.math.BigDecimal;
 import java.util.Objects;
 
 public abstract class AbstractQuantityCoreInstance extends ReflectiveCoreInstance implements QuantityCoreInstance
@@ -52,7 +53,7 @@ public abstract class AbstractQuantityCoreInstance extends ReflectiveCoreInstanc
 
     protected AbstractQuantityCoreInstance(Number value, String unitPath, CompiledExecutionSupport executionSupport)
     {
-        super(value + " " + unitPath);
+        super(buildName(value, unitPath));
         this.value = Objects.requireNonNull(value, "value may not be null");
         this.executionSupport = Objects.requireNonNull(executionSupport, "execution support may not be null");
         this.wrapped = true;
@@ -75,6 +76,13 @@ public abstract class AbstractQuantityCoreInstance extends ReflectiveCoreInstanc
     protected AbstractQuantityCoreInstance(AbstractQuantityCoreInstance src)
     {
         this(src, src.wrapped);
+    }
+
+    private static String buildName(Number value, String unitPath)
+    {
+        // For a Decimal with a negative scale, toString would write an exponent
+        String number = ((value instanceof BigDecimal) && (((BigDecimal) value).scale() < 0)) ? ((BigDecimal) value).toPlainString() : String.valueOf(value);
+        return number + " " + unitPath;
     }
 
     @Override

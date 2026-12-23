@@ -37,6 +37,11 @@ public class OutputWriterCompiled implements OutputWriter<Object>
                 this.write(object, outputStream);
             }
         }
+        else if ((result instanceof BigDecimal) && (((BigDecimal) result).scale() < 0))
+        {
+            // toString would write an exponent
+            outputStream.write(((BigDecimal) result).toPlainString().getBytes(StandardCharsets.UTF_8));
+        }
         else if (result instanceof String || result instanceof Boolean || result instanceof PureDate ||
                 result instanceof Integer || result instanceof Long || result instanceof BigInteger ||
                 result instanceof Float || result instanceof Double || result instanceof BigDecimal)

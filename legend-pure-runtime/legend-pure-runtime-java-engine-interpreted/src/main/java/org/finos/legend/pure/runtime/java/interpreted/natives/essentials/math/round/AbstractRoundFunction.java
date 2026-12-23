@@ -30,6 +30,7 @@ import org.finos.legend.pure.runtime.java.interpreted.ExecutionSupport;
 import org.finos.legend.pure.runtime.java.interpreted.VariableContext;
 import org.finos.legend.pure.runtime.java.interpreted.natives.InstantiationContext;
 import org.finos.legend.pure.runtime.java.interpreted.natives.NativeFunction;
+import org.finos.legend.pure.runtime.java.interpreted.natives.NumericUtilities;
 import org.finos.legend.pure.runtime.java.interpreted.profiler.Profiler;
 
 import java.math.BigInteger;
@@ -58,7 +59,7 @@ abstract class AbstractRoundFunction extends NativeFunction
         }
         else
         {
-            String name = number.getName();
+            String name = NumericUtilities.getPlainName(number);
             int decimalIndex = name.indexOf('.');
             if (decimalIndex == -1)
             {

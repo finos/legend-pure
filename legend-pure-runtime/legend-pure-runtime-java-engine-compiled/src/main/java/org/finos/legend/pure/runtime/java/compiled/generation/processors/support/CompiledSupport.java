@@ -71,6 +71,7 @@ import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
 import org.finos.legend.pure.m4.exception.PureException;
 import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
+import org.finos.legend.pure.m4.tools.NumberTools;
 import org.finos.legend.pure.runtime.java.compiled.compiler.MemoryClassLoader;
 import org.finos.legend.pure.runtime.java.compiled.compiler.MemoryFileManager;
 import org.finos.legend.pure.runtime.java.compiled.compiler.PureJavaCompileException;
@@ -1295,7 +1296,7 @@ public class CompiledSupport
         }
         if (value instanceof BigDecimal)
         {
-            return primitiveToString((BigDecimal) value) + "D";
+            return NumberTools.toCanonicalPureDecimal((BigDecimal) value) + "D";
         }
         if (value instanceof Byte)
         {
@@ -1489,10 +1490,17 @@ public class CompiledSupport
     @SuppressWarnings("unchecked")
     public static <T extends Number> T plus(RichIterable<T> numbers)
     {
-        Number sum = 0L;
-        for (Number n : numbers)
+        Iterator<T> iterator = numbers.iterator();
+        if (!iterator.hasNext())
         {
-            sum = plus(sum, n);
+            return (T) Long.valueOf(0L);
+        }
+        // Start from a Decimal as it is, since adding it to zero would lose a negative scale
+        Number first = iterator.next();
+        Number sum = (first instanceof BigDecimal) ? first : plus(0L, first);
+        while (iterator.hasNext())
+        {
+            sum = plus(sum, iterator.next());
         }
         return (T) sum;
     }

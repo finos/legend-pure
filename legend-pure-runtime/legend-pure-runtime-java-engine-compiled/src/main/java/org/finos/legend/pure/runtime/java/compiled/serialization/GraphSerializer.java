@@ -30,11 +30,10 @@ import org.finos.legend.pure.m4.coreinstance.primitive.IntegerCoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.PrimitiveCoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.DateFunctions;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.LatestDate;
+import org.finos.legend.pure.m4.tools.NumberTools;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.coreinstance.JavaCompiledCoreInstance;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.type.MetadataJavaPaths;
 import org.finos.legend.pure.runtime.java.compiled.metadata.Metadata;
-
-import java.math.BigDecimal;
 
 public class GraphSerializer
 {
@@ -82,7 +81,7 @@ public class GraphSerializer
         }
         if (Instance.instanceOf(instance, M3Paths.Decimal, processorSupport))
         {
-            return new BigDecimal(instance.getName());
+            return NumberTools.parsePureDecimal(instance.getName());
         }
         if (Instance.instanceOf(instance, M3Paths.Integer, processorSupport))
         {

@@ -79,6 +79,14 @@ function <<PCT.test>> meta::pure::functions::math::tests::floor::testDecimalFloo
     assertEq(3, $f->eval(|3.14d->floor()));
     assertEq(-4, $f->eval(|floor(-3.14d)));
 }
+
+function <<test.Test>> meta::pure::functions::math::tests::floor::testDecimalWithExponentFloor():Boolean[1]
+{
+    assertEq(1000, 1e3d->floor());
+    assertEq(12300, 1.23e4d->floor());
+    assertEq(0, 0e5d->floor());
+}
+
 function <<test.Test>> meta::pure::functions::math::tests::floor::testFloorEval():Boolean[1]
 {
     assertEq(1, floor_Number_1__Integer_1_->eval(1.9));

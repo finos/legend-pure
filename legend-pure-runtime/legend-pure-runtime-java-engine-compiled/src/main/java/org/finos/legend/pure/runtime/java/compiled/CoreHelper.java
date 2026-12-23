@@ -56,6 +56,7 @@ import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.StrictDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.Year;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.YearMonth;
+import org.finos.legend.pure.m4.tools.NumberTools;
 import org.finos.legend.pure.runtime.java.compiled.execution.CompiledExecutionSupport;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.Bridge;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.CompiledSupport;
@@ -1188,7 +1189,7 @@ public class CoreHelper
     // STRING ---------------------------------------------------------------------
     public static BigDecimal parseDecimal(String str)
     {
-        return new BigDecimal(str.endsWith("D") || str.endsWith("d") ? str.substring(0, str.length() - 1) : str);
+        return NumberTools.parsePureDecimal(str.endsWith("D") || str.endsWith("d") ? str.substring(0, str.length() - 1) : str);
     }
 
     public static BigDecimal parseDecimalWithScalePrecision(String str, Long precision, Long scale)

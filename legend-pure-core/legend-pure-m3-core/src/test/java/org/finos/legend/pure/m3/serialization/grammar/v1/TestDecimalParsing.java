@@ -49,6 +49,22 @@ public class TestDecimalParsing extends AbstractPrimitiveParsingTest
         assertParsesTo("173", "1.73e+2d");
         assertParsesTo("173.00", "1730.0e-1d");
         assertParsesTo("173.000", "17300.0e-2d");
+        assertParsesTo("173E1", "1.73e3d");
+        assertParsesTo("173E1", "1.73E+3D");
+        assertParsesTo("1730E2", "1.730e5d");
+        assertParsesTo("1E3", "1e3d");
+        assertParsesTo("0E3", "0e3d");
+    }
+
+    @Test
+    public void testENotationWithScaleAtLimit()
+    {
+        assertParsesTo("1E2147483647", "1e2147483647d");
+        assertParsesTo("1E2147483648", "1e2147483648d");
+        assertParsesTo("15E2147483648", "1.5e2147483649d");
+        assertFailsToParse("1e2147483649d");
+        assertFailsToParse("1e-2147483648d");
+        assertFailsToParse("1e99999999999999999999d");
     }
 
     @Override

@@ -14,15 +14,154 @@
 
 package org.finos.legend.pure.m4.tools;
 
+import org.finos.legend.pure.m4.coreinstance.primitive.FloatCoreInstance;
 import org.junit.Assert;
 import org.junit.Test;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Set;
 import java.util.TreeSet;
 
 public class TestNumberTools
 {
+    @Test
+    public void testToCanonicalPureDecimal()
+    {
+        // scale of zero or more: no exponent
+        assertCanonicalDecimal("0", "0", 0);
+        assertCanonicalDecimal("0.00", "0", 2);
+        assertCanonicalDecimal("1000", "1000", 0);
+        assertCanonicalDecimal("7.50", "750", 2);
+        assertCanonicalDecimal("-0.125", "-125", 3);
+        assertCanonicalDecimal("0.0000000001", "1", 10);
+
+        // negative scale: the unscaled value, E, and the negated scale
+        assertCanonicalDecimal("0E5", "0", -5);
+        assertCanonicalDecimal("1E3", "1", -3);
+        assertCanonicalDecimal("10E2", "10", -2);
+        assertCanonicalDecimal("-15E2", "-15", -2);
+        assertCanonicalDecimal("12345678901234567890123E10", "12345678901234567890123", -10);
+        assertCanonicalDecimal("1E2147483647", "1", -Integer.MAX_VALUE);
+        assertCanonicalDecimal("1E2147483648", "1", Integer.MIN_VALUE);
+    }
+
+    @Test
+    public void testCanonicalizePureFloat()
+    {
+        assertCanonicalFloat("0.0", "0");
+        assertCanonicalFloat("0.0", "0.0");
+        assertCanonicalFloat("0.0", "-0.000");
+        assertCanonicalFloat("0.0", "0e5");
+        assertCanonicalFloat("1.0", "1");
+        assertCanonicalFloat("1.0", "1.0");
+        assertCanonicalFloat("1.0", "1.000");
+        assertCanonicalFloat("1000.0", "1000");
+        assertCanonicalFloat("1000.0", "1e3");
+        assertCanonicalFloat("1500.0", "1.50e3");
+        assertCanonicalFloat("7.5", "7.5");
+        assertCanonicalFloat("7.5", "7.500");
+        assertCanonicalFloat("-7.05", "-7.0500");
+        assertCanonicalFloat("100.001", "100.00100");
+        assertCanonicalFloat("0.0000000001", "1e-10");
+        assertCanonicalFloat("0.0000000001", "1.00e-10");
+        assertCanonicalFloat("12345678901234567890.123", "12345678901234567890.1230");
+    }
+
+    @Test
+    public void testParseDecimal()
+    {
+        assertParsesToDecimal("0", 0, "0");
+        assertParsesToDecimal("0", 1, "-0.0");
+        assertParsesToDecimal("1000", 0, "1000");
+        assertParsesToDecimal("750", 2, "007.50");
+        assertParsesToDecimal("5", 1, ".5");
+        assertParsesToDecimal("-314159", 5, "-3.14159");
+        assertParsesToDecimal("314159", 5, "+3.14159");
+        assertParsesToDecimal("12345678901234567890123", 3, "12345678901234567890.123");
+    }
+
+    @Test
+    public void testParseDecimalWithExponent()
+    {
+        assertParsesToDecimal("1", -3, "1e3");
+        assertParsesToDecimal("1", -3, "1E3");
+        assertParsesToDecimal("1", -3, "1E+3");
+        assertParsesToDecimal("1", -3, "1E0003");
+        assertParsesToDecimal("1", 3, "1E-3");
+        assertParsesToDecimal("1", 0, "1E0");
+        assertParsesToDecimal("1", 0, "1E-0");
+        assertParsesToDecimal("15", -2, "1.5e3");
+        assertParsesToDecimal("-150", -1, "-1.50e3");
+        assertParsesToDecimal("150", 1, "1.50e1");
+        assertParsesToDecimal("0", -5, "0e5");
+        assertParsesToDecimal("5", 6, ".5e-5");
+        assertParsesToDecimal("1", -2147483647, "1E2147483647");
+        assertParsesToDecimal("1", 2147483647, "1E-2147483647");
+        assertParsesToDecimal("15", 2147483647, "1.5E-2147483646");
+    }
+
+    @Test
+    public void testParseDecimalWithExponentOutsideInt()
+    {
+        // the exponents are out of the range of an int, but the scales are not
+        assertDecimal("1", -2147483648, "1E2147483648");
+        assertDecimal("0", -2147483648, "0E2147483648");
+        assertDecimal("10", -2147483647, "1.0E2147483648");
+        assertDecimal("-1500", -2147483648, "-1.500E2147483651");
+    }
+
+    @Test
+    public void testParseDecimalWithScaleOutOfRange()
+    {
+        for (String numeral : new String[]{"1E2147483649", "1.5E2147483650", "0E2147483649", "1E-2147483648", "1.5E-2147483647", "0E-2147483648",
+                "1E4294967295", "1E-4294967296", "1E9223372036854775807", "1E9223372036854775808", "1E-9223372036854775809", "1E99999999999999999999999999999999"})
+        {
+            NumberFormatException e = Assert.assertThrows(numeral, NumberFormatException.class, () -> NumberTools.parsePureDecimal(numeral));
+            Assert.assertEquals("Scale of Pure Decimal is not a signed 32-bit integer: '" + numeral + "'", e.getMessage());
+        }
+    }
+
+    @Test
+    public void testParseInvalidDecimal()
+    {
+        for (String numeral : new String[]{"", ".", "-", "abc", "1.2.3", "1 ", " 1", "1d", "E3", ".E3", "-E3", "1E", "1E+", "1E-", "1E+-3", "1E 3", "1E3 ", "1E3.0", "1E3E4", "1e3e4", "1E3d", "1E\u0663"})
+        {
+            Assert.assertThrows(numeral, NumberFormatException.class, () -> NumberTools.parsePureDecimal(numeral));
+        }
+    }
+
+    private void assertCanonicalDecimal(String expected, String unscaledValue, int scale)
+    {
+        BigDecimal value = new BigDecimal(new BigInteger(unscaledValue), scale);
+        String actual = NumberTools.toCanonicalPureDecimal(value);
+        Assert.assertEquals(expected, actual);
+        Assert.assertEquals(expected, value, NumberTools.parsePureDecimal(actual));
+    }
+
+    @SuppressWarnings("deprecation")
+    private void assertCanonicalFloat(String expected, String value)
+    {
+        BigDecimal actual = NumberTools.canonicalizePureFloat(new BigDecimal(value));
+        Assert.assertEquals(value, new BigDecimal(expected), actual);
+        Assert.assertEquals(value, expected, actual.toPlainString());
+        Assert.assertEquals(value, actual, NumberTools.canonicalizePureFloat(actual));
+        Assert.assertEquals(value, actual, FloatCoreInstance.canonicalizeBigDecimal(new BigDecimal(value)));
+    }
+
+    private void assertParsesToDecimal(String expectedUnscaledValue, int expectedScale, String numeral)
+    {
+        assertDecimal(expectedUnscaledValue, expectedScale, numeral);
+        Assert.assertEquals(numeral, new BigDecimal(numeral), NumberTools.parsePureDecimal(numeral));
+    }
+
+    private void assertDecimal(String expectedUnscaledValue, int expectedScale, String numeral)
+    {
+        BigDecimal value = NumberTools.parsePureDecimal(numeral);
+        Assert.assertEquals(numeral, new BigInteger(expectedUnscaledValue), value.unscaledValue());
+        Assert.assertEquals(numeral, expectedScale, value.scale());
+    }
+
     @Test
     public void testParseZero()
     {

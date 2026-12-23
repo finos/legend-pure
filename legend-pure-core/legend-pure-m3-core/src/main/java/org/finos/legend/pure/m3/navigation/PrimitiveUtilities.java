@@ -103,7 +103,7 @@ public class PrimitiveUtilities
 
     public static BigDecimal getDecimalValue(CoreInstance instance)
     {
-        return (instance instanceof DecimalCoreInstance) ? ((DecimalCoreInstance) instance).getValue() : new BigDecimal(instance.getName());
+        return (instance instanceof DecimalCoreInstance) ? ((DecimalCoreInstance) instance).getValue() : NumberTools.parsePureDecimal(instance.getName());
     }
 
     public static BigDecimal getDecimalValueWithPrecisionScale(CoreInstance numberInstance, CoreInstance precisionInstance, CoreInstance scaleInstance)

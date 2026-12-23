@@ -187,6 +187,11 @@ function <<test.Test>> meta::pure::functions::string::tests::format::testFormatR
     assertEq('the quick brown fox jumps over the lazy 3.14D', format('the quick brown %s jumps over the lazy %r', ['fox', 3.14d]));
 }
 
+function <<test.Test>> meta::pure::functions::string::tests::format::testFormatDecimalWithExponent():Boolean[1]
+{
+    assertEq('1000 is 1E3D', format('%s is %r', [1e3d, 1e3d]));
+}
+
 function <<test.Test>> meta::pure::functions::string::tests::format::testFormatReprWithEnum():Boolean[1]
 {
     assertEq('the quick brown fox jumps over the lazy meta::pure::functions::date::DurationUnit.DAYS', format('the quick brown %s jumps over the lazy %r', ['fox', meta::pure::functions::date::DurationUnit.DAYS]));

@@ -20,6 +20,7 @@ import org.finos.legend.pure.m3.tests.AbstractTestMeasure;
 import org.finos.legend.pure.runtime.java.compiled.execution.FunctionExecutionCompiledBuilder;
 import org.finos.legend.pure.runtime.java.compiled.factory.JavaModelFactoryRegistryLoader;
 import org.junit.BeforeClass;
+import org.junit.Test;
 
 public class TestMeasureCompiled extends AbstractTestMeasure
 {
@@ -27,6 +28,23 @@ public class TestMeasureCompiled extends AbstractTestMeasure
     public static void setUp()
     {
         AbstractPureTestWithCoreCompiled.setUpRuntime(getFunctionExecution(), JavaModelFactoryRegistryLoader.loader());
+    }
+
+    @Test
+    public void testQuantityToString()
+    {
+        compileTestSource("testModel.pure", "Measure pkg::Mass\n" +
+                "{\n" +
+                "   *Gram: x -> $x;\n" +
+                "}\n");
+        compileTestSource("testFunc.pure", "import pkg::*;\n" +
+                "function testFunc():Any[*]\n" +
+                "{\n" +
+                "   assertEquals('5 pkg::Mass~Gram', 5 Mass~Gram->toString());\n" +
+                "   assertEquals('7.50 pkg::Mass~Gram', 7.50d Mass~Gram->toString());\n" +
+                "   assertEquals('1000 pkg::Mass~Gram', 1e3d Mass~Gram->toString());\n" +
+                "}\n");
+        execute("testFunc():Any[*]");
     }
 
     protected static FunctionExecution getFunctionExecution()

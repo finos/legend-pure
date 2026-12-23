@@ -31,6 +31,7 @@ import org.finos.legend.pure.runtime.java.interpreted.natives.NativeFunction;
 import org.finos.legend.pure.runtime.java.interpreted.natives.NumericUtilities;
 import org.finos.legend.pure.runtime.java.interpreted.profiler.Profiler;
 
+import java.math.BigDecimal;
 import java.util.Stack;
 
 public class Minus extends NativeFunction
@@ -56,8 +57,14 @@ public class Minus extends NativeFunction
             case 1:
             {
                 CoreInstance number = numbers.get(0);
+                Number javaNumber = NumericUtilities.toJavaNumber(number, processorSupport);
+                if (javaNumber instanceof BigDecimal)
+                {
+                    // Subtracting it from zero would lose a negative scale
+                    return NumericUtilities.toPureNumberValueExpression(((BigDecimal) javaNumber).negate(), NumericUtilities.isDecimal(number, processorSupport), this.repository, processorSupport);
+                }
                 NumericAccumulator accumulator = NumericAccumulator.newAccumulator(0);
-                accumulator.subtract(NumericUtilities.toJavaNumber(number, processorSupport));
+                accumulator.subtract(javaNumber);
                 return NumericUtilities.toPureNumberValueExpression(accumulator.getValue(), NumericUtilities.isDecimal(number, processorSupport), this.repository, processorSupport);
             }
             default:

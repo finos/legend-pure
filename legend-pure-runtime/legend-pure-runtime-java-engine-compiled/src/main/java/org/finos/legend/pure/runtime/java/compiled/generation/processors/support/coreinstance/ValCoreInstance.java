@@ -36,6 +36,7 @@ import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.StrictTimeFunctions;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
+import org.finos.legend.pure.m4.tools.NumberTools;
 import org.finos.legend.pure.m4.tools.SafeAppendable;
 import org.finos.legend.pure.m4.transaction.ModelRepositoryTransaction;
 import org.finos.legend.pure.runtime.java.compiled.generation.processors.support.CompiledSupport;
@@ -245,7 +246,7 @@ public abstract class ValCoreInstance<T> extends AbstractCompiledCoreInstance im
             }
             case M3Paths.Decimal:
             {
-                return new DecimalVal(new BigDecimal(val));
+                return new DecimalVal(NumberTools.parsePureDecimal(val));
             }
             case M3Paths.Float:
             {
@@ -576,7 +577,7 @@ public abstract class ValCoreInstance<T> extends AbstractCompiledCoreInstance im
         @Override
         public String getName()
         {
-            return CompiledSupport.primitiveToString(getValue());
+            return NumberTools.toCanonicalPureDecimal(getValue());
         }
 
         @Override

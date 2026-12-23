@@ -65,9 +65,7 @@ public class Print extends NativeFunction
                 String result;
                 if (Measure.isUnitOrMeasureInstance(params.getFirst(), processorSupport))
                 {
-                    CoreInstance potentialUnitType = Instance.getValueForMetaPropertyToOneResolved(params.getFirst(), M3Properties.genericType, M3Properties.rawType, processorSupport);
-                    CoreInstance numericValue = Instance.getValueForMetaPropertyToOneResolved(params.getFirst(), M3Properties.values, M3Properties.values, processorSupport);
-                    result = (numericValue == null) ? potentialUnitType.getName() : (numericValue.getName() + " " + potentialUnitType.getName());
+                    result = getUnitOrQuantityString(params.getFirst(), processorSupport);
                 }
                 else if (this.console.isConsole())
                 {
@@ -96,7 +94,7 @@ public class Print extends NativeFunction
                 StringBuilder builder = new StringBuilder();
                 if (this.console.isConsole())
                 {
-                    builder.append("[\n");
+                    builder.append(toPrint.isEmpty() ? "[" : "[\n");
                 }
                 for (CoreInstance instance : toPrint)
                 {
@@ -117,6 +115,10 @@ public class Print extends NativeFunction
                     {
                         builder.append("   ").append(instance.getName());
                     }
+                    else if (Measure.isUnitOrMeasureInstance(instance, processorSupport))
+                    {
+                        builder.append("   ").append(getUnitOrQuantityString(instance, processorSupport));
+                    }
                     else
                     {
                         Printer.print(builder, instance, "   ", max, processorSupport);
@@ -131,6 +133,17 @@ public class Print extends NativeFunction
             }
         }
         return ValueSpecificationBootstrap.wrapValueSpecification(Lists.immutable.with(), true, processorSupport);
+    }
+
+    private static String getUnitOrQuantityString(CoreInstance instance, ProcessorSupport processorSupport)
+    {
+        CoreInstance unit = Instance.getValueForMetaPropertyToOneResolved(instance, M3Properties.genericType, M3Properties.rawType, processorSupport);
+        CoreInstance numericValue = Instance.getValueForMetaPropertyToOneResolved(instance, M3Properties.values, processorSupport);
+        while ((numericValue != null) && Instance.instanceOf(numericValue, M3Paths.InstanceValue, processorSupport))
+        {
+            numericValue = Instance.getValueForMetaPropertyToOneResolved(numericValue, M3Properties.values, processorSupport);
+        }
+        return (numericValue == null) ? unit.getName() : (numericValue.getName() + " " + unit.getName());
     }
 
     public Console getConsole()

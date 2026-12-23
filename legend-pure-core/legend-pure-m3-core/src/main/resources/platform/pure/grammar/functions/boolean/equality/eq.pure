@@ -38,6 +38,15 @@ function <<PCT.test>> meta::pure::functions::boolean::tests::equality::eq::testE
     assertFalse($f->eval(|eq(6.3, 7.8)));
 }
 
+function <<test.Test>> meta::pure::functions::boolean::tests::equality::eq::testEqDecimalWithExponent():Boolean[1]
+{
+    assert(eq(1e3d, 1e3d));
+    assert(eq(1e3d, 0.1e4d));
+    assertFalse(eq(1e3d, 1.0e3d));
+    assertFalse(eq(1e3d, 1000d));
+    assertFalse(eq(1000d, 1e3d));
+}
+
 function <<PCT.test>> meta::pure::functions::boolean::tests::equality::eq::testEqString<Z|y>(f:Function<{Function<{->Z[y]}>[1]->Z[y]}>[1]):Boolean[1]
 {
     assert($f->eval(|eq('ab', 'ab')));
