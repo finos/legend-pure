@@ -19,6 +19,8 @@ import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement
 import org.finos.legend.pure.m3.serialization.compiler.CanonicalDeflater;
 import org.finos.legend.pure.m3.serialization.compiler.element.AbstractTestConcreteElementSerializerExtension;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializerExtension;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
+import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElementGenerator;
 import org.finos.legend.pure.m3.serialization.compiler.element.v1.ConcreteElementSerializerV1;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProvider;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProviders;
@@ -60,12 +62,13 @@ public class TestConcreteElementSerializerV2 extends AbstractTestConcreteElement
         for (CoreInstance element : elements)
         {
             String path = PackageableElement.getUserPathForPackageableElement(element);
+            SerializableConcreteElement serializable = SerializableConcreteElementGenerator.generate(element, referenceIdProvider, processorSupport);
 
             ByteArrayOutputStream v1Stream = new ByteArrayOutputStream();
-            v1.serialize(v1Stream, element, stringIndexer, referenceIdProvider, processorSupport);
+            v1.serialize(v1Stream, serializable, stringIndexer);
 
             ByteArrayOutputStream v2Stream = new ByteArrayOutputStream();
-            v2.serialize(v2Stream, element, stringIndexer, referenceIdProvider, processorSupport);
+            v2.serialize(v2Stream, serializable, stringIndexer);
 
             Assert.assertArrayEquals(path, CanonicalDeflater.deflate(v1Stream.toByteArray()), v2Stream.toByteArray());
         }

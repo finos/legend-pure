@@ -14,15 +14,15 @@
 
 package org.finos.legend.pure.m3.serialization.compiler.element.v1;
 
-import org.finos.legend.pure.m3.navigation.PrimitiveUtilities;
-import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.DateFunctions;
 import org.finos.legend.pure.m4.coreinstance.primitive.date.PureDate;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.PureStrictTime;
 import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.StrictTimeFunctions;
 import org.finos.legend.pure.m4.serialization.Reader;
 import org.finos.legend.pure.m4.serialization.Writer;
+import org.finos.legend.pure.m4.tools.NumberTools;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
 
@@ -111,11 +111,6 @@ class BaseV1
 
     // Boolean
 
-    static void serializeBoolean(Writer writer, CoreInstance booleanInstance)
-    {
-        serializeBoolean(writer, PrimitiveUtilities.getBooleanValue(booleanInstance));
-    }
-
     static void serializeBoolean(Writer writer, boolean value)
     {
         writer.writeByte((byte) (BOOLEAN | (value ? BOOLEAN_TRUE : BOOLEAN_FALSE)));
@@ -146,11 +141,6 @@ class BaseV1
 
     // Byte
 
-    static void serializeByte(Writer writer, CoreInstance byteInstance)
-    {
-        serializeByte(writer, PrimitiveUtilities.getByteValue(byteInstance));
-    }
-
     static void serializeByte(Writer writer, byte value)
     {
         writer.writeByte((byte) BYTE);
@@ -164,41 +154,42 @@ class BaseV1
 
     // Decimal/Float
 
-    static void serializeDecimal(Writer writer, CoreInstance decimalInstance)
+    static void serializeDecimal(Writer writer, BigDecimal value)
     {
-        serializeFloatOrDecimal(writer, DECIMAL_TYPE, decimalInstance.getName());
+        serializeFloatOrDecimal(writer, DECIMAL_TYPE, NumberTools.toCanonicalPureDecimal(value));
     }
 
-    static void serializeFloat(Writer writer, CoreInstance floatInstance)
+    static void serializeFloat(Writer writer, BigDecimal value)
     {
-        serializeFloatOrDecimal(writer, FLOAT_TYPE, floatInstance.getName());
+        // the plain string of a canonical Float is its canonical numeral
+        serializeFloatOrDecimal(writer, FLOAT_TYPE, value.toPlainString());
     }
 
-    private static void serializeFloatOrDecimal(Writer writer, int type, String name)
+    private static void serializeFloatOrDecimal(Writer writer, int type, String numeral)
     {
-        boolean negative = name.charAt(0) == '-';
-        int exponentIndex = name.indexOf('E');
+        boolean negative = numeral.charAt(0) == '-';
+        int exponentIndex = numeral.indexOf('E');
         if (exponentIndex != -1)
         {
             // An empty digit string where the integer part should be marks an exponent. No numeral has an empty integer
             // part, and readers from before there were exponents fail on one, rather than read the wrong value.
             writer.writeByte((byte) (NUMBER | type | HAS_NO_DECIMAL_POINT | getNegative(negative)));
             writeDigitString(writer, "");
-            writeDigitString(writer, name.substring(negative ? 1 : 0, exponentIndex));
-            writeDigitString(writer, name.substring(exponentIndex + 1));
+            writeDigitString(writer, numeral.substring(negative ? 1 : 0, exponentIndex));
+            writeDigitString(writer, numeral.substring(exponentIndex + 1));
             return;
         }
-        int decimalIndex = name.indexOf('.');
+        int decimalIndex = numeral.indexOf('.');
         boolean hasDecimal = decimalIndex != -1;
         writer.writeByte((byte) (NUMBER | type | getHasDecimalPoint(hasDecimal) | getNegative(negative)));
         if (hasDecimal)
         {
-            writeDigitString(writer, name.substring(negative ? 1 : 0, decimalIndex));
-            writeDigitString(writer, name.substring(decimalIndex + 1));
+            writeDigitString(writer, numeral.substring(negative ? 1 : 0, decimalIndex));
+            writeDigitString(writer, numeral.substring(decimalIndex + 1));
         }
         else
         {
-            writeDigitString(writer, name.substring(negative ? 1 : 0));
+            writeDigitString(writer, numeral.substring(negative ? 1 : 0));
         }
     }
 
@@ -243,15 +234,13 @@ class BaseV1
 
     // Integer
 
-    static void serializeInteger(Writer writer, CoreInstance integerInstance)
+    static void serializeInteger(Writer writer, Number value)
     {
-        Number value = PrimitiveUtilities.getIntegerValue(integerInstance);
         if (value instanceof BigInteger)
         {
-            boolean negative = ((BigInteger) value).signum() < 0;
-            writer.writeByte((byte) (NUMBER | BIG_INTEGER_TYPE | getNegative(negative)));
-            String name = integerInstance.getName();
-            writeDigitString(writer, negative ? name.substring(1) : name);
+            BigInteger bigInteger = (BigInteger) value;
+            writer.writeByte((byte) (NUMBER | BIG_INTEGER_TYPE | getNegative(bigInteger.signum() < 0)));
+            writeDigitString(writer, bigInteger.abs().toString());
         }
         else
         {
@@ -589,24 +578,19 @@ class BaseV1
 
     // Date/Time
 
-    static void serializeDate(Writer writer, CoreInstance instance)
+    static void serializeDate(Writer writer, PureDate value)
     {
-        serializePureDate(writer, instance, DATE_TYPE);
+        serializePureDate(writer, value, DATE_TYPE);
     }
 
-    static void serializeDateTime(Writer writer, CoreInstance instance)
+    static void serializeDateTime(Writer writer, PureDate value)
     {
-        serializePureDate(writer, instance, DATE_TIME_TYPE);
+        serializePureDate(writer, value, DATE_TIME_TYPE);
     }
 
-    static void serializeStrictDate(Writer writer, CoreInstance instance)
+    static void serializeStrictDate(Writer writer, PureDate value)
     {
-        serializePureDate(writer, instance, STRICT_DATE_TYPE);
-    }
-
-    static void serializeLatestDate(Writer writer, CoreInstance instance)
-    {
-        serializeLatestDate(writer);
+        serializePureDate(writer, value, STRICT_DATE_TYPE);
     }
 
     static void serializeLatestDate(Writer writer)
@@ -614,9 +598,8 @@ class BaseV1
         writer.writeByte((byte) (DATE | LATEST_DATE_TYPE));
     }
 
-    static void serializeStrictTime(Writer writer, CoreInstance instance)
+    static void serializeStrictTime(Writer writer, PureStrictTime value)
     {
-        PureStrictTime value = PrimitiveUtilities.getStrictTimeValue(instance);
         writer.writeByte((byte) (STRICT_TIME | getStrictTimeWidth(value)));
         writer.writeByte((byte) value.getHour());
         writer.writeByte((byte) value.getMinute());
@@ -739,11 +722,6 @@ class BaseV1
         }
     }
 
-    private static void serializePureDate(Writer writer, CoreInstance instance, int dateTypeCode)
-    {
-        serializePureDate(writer, PrimitiveUtilities.getDateValue(instance), dateTypeCode);
-    }
-
     private static void serializePureDate(Writer writer, PureDate date, int dateTypeCode)
     {
         writer.writeByte((byte) (DATE | dateTypeCode | getDateWidth(date)));
@@ -818,10 +796,10 @@ class BaseV1
 
     // String
 
-    static void serializeString(Writer writer, CoreInstance instance)
+    static void serializeString(Writer writer, String value)
     {
         writer.writeByte((byte) STRING);
-        writer.writeString(PrimitiveUtilities.getStringValue(instance));
+        writer.writeString(value);
     }
 
     static String deserializeString(Reader reader)

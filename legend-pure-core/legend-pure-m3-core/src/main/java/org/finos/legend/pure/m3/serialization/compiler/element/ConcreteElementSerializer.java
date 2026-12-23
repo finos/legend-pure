@@ -50,15 +50,44 @@ public class ConcreteElementSerializer extends BaseConcreteElementSerializer
         serialize(stream, element, serializerExtension, referenceIdProvider);
     }
 
+    /**
+     * Serialize the serializable form of a concrete element with the default serializer version.
+     *
+     * @param stream  stream to write to
+     * @param element serializable form of the element
+     */
+    public void serialize(OutputStream stream, SerializableConcreteElement element)
+    {
+        serialize(stream, element, getDefaultExtension());
+    }
+
+    /**
+     * Serialize the serializable form of a concrete element with the given serializer version. The reference id version
+     * is the form's.
+     *
+     * @param stream            stream to write to
+     * @param element           serializable form of the element
+     * @param serializerVersion serializer version
+     */
+    public void serialize(OutputStream stream, SerializableConcreteElement element, int serializerVersion)
+    {
+        serialize(stream, element, getExtension(serializerVersion));
+    }
+
     private void serialize(OutputStream stream, CoreInstance element, ConcreteElementSerializerExtension serializerExtension, ReferenceIdProvider referenceIdProvider)
+    {
+        serialize(stream, SerializableConcreteElementGenerator.generate(element, referenceIdProvider, this.processorSupport), serializerExtension);
+    }
+
+    private void serialize(OutputStream stream, SerializableConcreteElement element, ConcreteElementSerializerExtension serializerExtension)
     {
         try (Writer writer = BinaryWriters.newBinaryWriter(stream, false))
         {
             writer.writeLong(PURE_ELEMENT_SIGNATURE);
             writer.writeInt(serializerExtension.version());
-            writer.writeInt(referenceIdProvider.version());
+            writer.writeInt(element.getReferenceIdVersion());
         }
-        serializerExtension.serialize(stream, element, this.stringIndexer, referenceIdProvider, this.processorSupport);
+        serializerExtension.serialize(stream, element, this.stringIndexer);
     }
 
     public ConcreteElementDeserializer getDeserializer()

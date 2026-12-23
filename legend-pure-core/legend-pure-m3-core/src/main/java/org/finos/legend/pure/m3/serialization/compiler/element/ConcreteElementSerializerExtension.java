@@ -25,7 +25,34 @@ import java.io.OutputStream;
 
 public interface ConcreteElementSerializerExtension extends SerializerExtension
 {
-    void serialize(OutputStream stream, CoreInstance element, StringIndexer stringIndexer, ReferenceIdProvider referenceIdProvider, ProcessorSupport processorSupport);
+    /**
+     * Serialize a concrete element. This is retained temporarily for backward compatibility. It generates the element's
+     * serializable form with {@link SerializableConcreteElementGenerator}, and serializes that.
+     *
+     * @param stream              stream to write to
+     * @param element             concrete element
+     * @param stringIndexer       string indexer
+     * @param referenceIdProvider reference id provider
+     * @param processorSupport    processor support
+     * @deprecated generate the serializable form, and use {@link #serialize(OutputStream, SerializableConcreteElement, StringIndexer)}
+     */
+    @Deprecated
+    default void serialize(OutputStream stream, CoreInstance element, StringIndexer stringIndexer, ReferenceIdProvider referenceIdProvider, ProcessorSupport processorSupport)
+    {
+        serialize(stream, SerializableConcreteElementGenerator.generate(element, referenceIdProvider, processorSupport), stringIndexer);
+    }
+
+    /**
+     * Serialize the serializable form of a concrete element. What is written depends on nothing but the form and the
+     * string indexer's default version, and {@link #deserialize} gives back an equal form. This does not write the
+     * form's reference id version, which must be given to {@link #deserialize}.
+     *
+     * @param stream        stream to write to
+     * @param element       serializable form of the element
+     * @param stringIndexer string indexer
+     * @throws IllegalArgumentException if this version cannot hold the form, or the form does not conform to the format
+     */
+    void serialize(OutputStream stream, SerializableConcreteElement element, StringIndexer stringIndexer);
 
     SerializableConcreteElement deserialize(InputStream stream, StringIndexer stringIndexer, int referenceIdVersion);
 }

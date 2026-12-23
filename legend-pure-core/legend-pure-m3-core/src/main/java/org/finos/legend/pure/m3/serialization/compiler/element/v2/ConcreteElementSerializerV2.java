@@ -14,15 +14,12 @@
 
 package org.finos.legend.pure.m3.serialization.compiler.element.v2;
 
-import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.serialization.compiler.CanonicalDeflater;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializerExtension;
 import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.v1.ConcreteElementSerializerV1;
-import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProvider;
 import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
 import org.finos.legend.pure.m3.tools.CompressorPool;
-import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
@@ -43,12 +40,12 @@ public class ConcreteElementSerializerV2 implements ConcreteElementSerializerExt
     }
 
     @Override
-    public void serialize(OutputStream stream, CoreInstance element, StringIndexer stringIndexer, ReferenceIdProvider referenceIdProvider, ProcessorSupport processorSupport)
+    public void serialize(OutputStream stream, SerializableConcreteElement element, StringIndexer stringIndexer)
     {
         // The canonical encoder compresses the whole V1 payload at once, and its output depends on that payload alone,
         // so the file has the same bytes wherever it is written
         ByteArrayOutputStream payload = new ByteArrayOutputStream();
-        this.v1.serialize(payload, element, stringIndexer, referenceIdProvider, processorSupport);
+        this.v1.serialize(payload, element, stringIndexer);
         try
         {
             stream.write(CanonicalDeflater.deflate(payload.toByteArray()));

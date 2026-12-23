@@ -40,6 +40,7 @@ import org.finos.legend.pure.m3.serialization.compiler.reference.AbstractReferen
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProviders;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdResolver;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdResolvers;
+import org.finos.legend.pure.m3.serialization.compiler.strings.StringIndexer;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepository;
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.classpath.ClassLoaderCodeStorage;
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.composite.CompositeCodeStorage;
@@ -49,6 +50,8 @@ import org.finos.legend.pure.m3.tools.GraphTools;
 import org.finos.legend.pure.m4.ModelRepository;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.SourceInformation;
+import org.finos.legend.pure.m4.coreinstance.primitive.date.DateFunctions;
+import org.finos.legend.pure.m4.coreinstance.primitive.strictTime.StrictTimeFunctions;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
 import org.junit.Assert;
 import org.junit.Before;
@@ -57,6 +60,7 @@ import org.junit.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.function.Function;
 
 public abstract class AbstractTestConcreteElementSerializerExtension extends AbstractReferenceTest
@@ -305,8 +309,11 @@ public abstract class AbstractTestConcreteElementSerializerExtension extends Abs
             // in another source, it cannot: readers would give it the element's source id
             SourceInformation otherSourceInfo = new SourceInformation("/ref_test/other.pure", 3, 9, 3, 9, 3, 38);
             refUsage.setSourceInformation(otherSourceInfo);
-            IllegalStateException e = Assert.assertThrows(IllegalStateException.class, () -> this.serializer.serialize(new ByteArrayOutputStream(), element));
-            Assert.assertEquals("Instance of meta::pure::metamodel::ReferenceUsage in test::SourceIdOfReferenceUsage has source information in a source other than the element's, '" + sourceId + "': " + otherSourceInfo.getMessage(), e.getMessage());
+            SerializableConcreteElement generated = SerializableConcreteElementGenerator.generate(element, this.referenceIdProviders.provider(), processorSupport);
+            int index = generated.getInstanceData().detectIndex(data -> otherSourceInfo.equals(data.getSourceInformation()));
+            Assert.assertNotEquals(-1, index);
+            IllegalArgumentException e = Assert.assertThrows(IllegalArgumentException.class, () -> this.serializer.serialize(new ByteArrayOutputStream(), element));
+            Assert.assertEquals("Cannot serialize test::SourceIdOfReferenceUsage: source id other than the element's, '" + sourceId + "', in the source information of instance " + index + " (meta::pure::metamodel::ReferenceUsage): " + otherSourceInfo.getMessage(), e.getMessage());
         }
         finally
         {
@@ -315,10 +322,117 @@ public abstract class AbstractTestConcreteElementSerializerExtension extends Abs
         }
     }
 
+    @Test
+    public void testSerializeSerializableForm()
+    {
+        SerializableConcreteElement element = newSerializable(
+                InstanceData.newInstanceData("A", "a::C", new SourceInformation("/a.pure", 1, 1, 1, 7, 300, 1), "a::A", 3, Lists.immutable.with(
+                        PropertyValues.newPropertyValues("others", "a::C", Reference.newInternalReference(1), Reference.newExternalReference("a::B")),
+                        PropertyValues.newPropertyValues("values", "a::C",
+                                Value.newBooleanValue(true),
+                                Value.newByteValue((byte) -1),
+                                Value.newDateValue(DateFunctions.newPureDate(2026)),
+                                Value.newDateTimeValue(DateFunctions.newPureDate(2026, 12, 23, 9, 5, 3, "0120")),
+                                Value.newStrictDateValue(DateFunctions.newPureDate(2026, 12, 23)),
+                                Value.newLatestDateValue(),
+                                Value.newDecimalValue(new BigDecimal("1E+3")),
+                                Value.newDecimalValue(new BigDecimal("-7.50")),
+                                Value.newFloatValue(new BigDecimal("-0.25")),
+                                Value.newIntegerValue(Integer.MIN_VALUE),
+                                Value.newIntegerValue(Integer.MAX_VALUE + 1L),
+                                Value.newIntegerValue(BigInteger.valueOf(Long.MIN_VALUE).subtract(BigInteger.ONE)),
+                                Value.newStrictTimeValue(StrictTimeFunctions.newPureStrictTime(8, 4)),
+                                Value.newStringValue("caf\u00E9 \uD802\uDC00"),
+                                Value.newStringValue("")))),
+                InstanceData.newInstanceData(null, "a::D", null, null, 0, Lists.immutable.empty()));
+
+        byte[] bytes = serialize(element.getPath(), element);
+        SerializableConcreteElement deserialized = deserialize(element.getPath(), bytes, this.deserializer);
+        Assert.assertEquals(element, deserialized);
+        Assert.assertArrayEquals(bytes, serialize(element.getPath(), deserialized));
+
+        ByteArrayOutputStream withVersion = new ByteArrayOutputStream();
+        this.serializer.serialize(withVersion, element, this.extension.version());
+        Assert.assertArrayEquals(bytes, withVersion.toByteArray());
+
+        // the reference id version is the form's, whatever versions the serializer has
+        SerializableConcreteElement otherVersion = SerializableConcreteElement.newSerializableConcreteElement(element.getPath(), -7, element.getInstanceData());
+        Assert.assertEquals(otherVersion, deserialize(element.getPath(), serialize(element.getPath(), otherVersion), this.deserializer));
+    }
+
+    @Test
+    public void testSerializeUnrepresentableForms()
+    {
+        SourceInformation sourceInfo = new SourceInformation("/a.pure", 1, 1, 1, 1, 9, 1);
+        assertUnserializable("the element has no source information",
+                InstanceData.newInstanceData("A", "a::C", null, "a::A", 0, Lists.immutable.empty()));
+        assertUnserializable("source id other than the element's, '/a.pure', in the source information of instance 1 (a::D): /b.pure:2cc3-4",
+                InstanceData.newInstanceData("A", "a::C", sourceInfo, "a::A", 0, Lists.immutable.empty()),
+                InstanceData.newInstanceData(null, "a::D", new SourceInformation("/b.pure", 2, 3, 2, 4), null, 0, Lists.immutable.empty()));
+        assertUnserializable("unknown compile state in the compile states of instance 0 (a::C): 0x41",
+                InstanceData.newInstanceData("A", "a::C", sourceInfo, "a::A", 0x41, Lists.immutable.empty()));
+        assertUnserializable("unpaired surrogate in the name of instance 0 (a::C): 'A\\uD802'",
+                InstanceData.newInstanceData("A\uD802", "a::C", sourceInfo, "a::A", 0, Lists.immutable.empty()));
+
+        assertUnserializable("invalid internal id in a value of property 'p' of instance 0 (a::C): 1", Reference.newInternalReference(1));
+        assertUnserializable("invalid internal id in a value of property 'p' of instance 0 (a::C): -1", Reference.newInternalReference(-1));
+        assertUnserializable("unpaired surrogate in a value of property 'p' of instance 0 (a::C): '\\uDC00'", Value.newStringValue("\uDC00"));
+        assertUnserializable("unpaired surrogate in a value of property 'p' of instance 0 (a::C): 'a::\\uDC00'", Reference.newExternalReference("a::\uDC00"));
+    }
+
+    @Test
+    public void testSerializeNonCanonicalNumbers()
+    {
+        for (String string : new String[]{"1", "1.00", "0.50", "1E+1", "0"})
+        {
+            BigDecimal value = new BigDecimal(string);
+            assertUnserializable("non-canonical Float in a value of property 'p' of instance 0 (a::C): " + value, Value.newFloatValue(value));
+        }
+        assertUnserializable("non-canonical Integer in a value of property 'p' of instance 0 (a::C): 5 in a Long", Value.newIntegerValue(5L));
+        assertUnserializable("non-canonical Integer in a value of property 'p' of instance 0 (a::C): -2147483648 in a Long", Value.newIntegerValue((long) Integer.MIN_VALUE));
+        assertUnserializable("non-canonical Integer in a value of property 'p' of instance 0 (a::C): 5 in a BigInteger", Value.newIntegerValue(BigInteger.valueOf(5)));
+        assertUnserializable("non-canonical Integer in a value of property 'p' of instance 0 (a::C): 9223372036854775807 in a BigInteger", Value.newIntegerValue(BigInteger.valueOf(Long.MAX_VALUE)));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void testSerializeElementWithExtension()
+    {
+        CoreInstance element = runtime.getCoreInstance(M3Paths.Class);
+        StringIndexer stringIndexer = StringIndexer.defaultStringIndexer();
+
+        ByteArrayOutputStream expected = new ByteArrayOutputStream();
+        this.extension.serialize(expected, SerializableConcreteElementGenerator.generate(element, this.referenceIdProviders.provider(), processorSupport), stringIndexer);
+
+        ByteArrayOutputStream actual = new ByteArrayOutputStream();
+        this.extension.serialize(actual, element, stringIndexer, this.referenceIdProviders.provider(), processorSupport);
+        Assert.assertArrayEquals(expected.toByteArray(), actual.toByteArray());
+    }
+
+    private void assertUnserializable(String expectedProblem, ValueOrReference value)
+    {
+        assertUnserializable(expectedProblem, InstanceData.newInstanceData("A", "a::C", new SourceInformation("/a.pure", 1, 1, 1, 1, 9, 1), "a::A", 0, Lists.immutable.with(PropertyValues.newPropertyValues("p", "a::C", value))));
+    }
+
+    private void assertUnserializable(String expectedProblem, InstanceData... instances)
+    {
+        SerializableConcreteElement element = newSerializable(instances);
+        IllegalArgumentException e = Assert.assertThrows(expectedProblem, IllegalArgumentException.class, () -> this.serializer.serialize(new ByteArrayOutputStream(), element));
+        Assert.assertEquals("Cannot serialize a::A: " + expectedProblem, e.getMessage());
+    }
+
+    private SerializableConcreteElement newSerializable(InstanceData... instances)
+    {
+        return SerializableConcreteElement.newSerializableConcreteElement("a::A", this.referenceIdProviders.getDefaultVersion(), Lists.immutable.with(instances));
+    }
+
     private void testSerializeDeserialize(CoreInstance element)
     {
         String path = PackageableElement.getUserPathForPackageableElement(element);
-        SerializableConcreteElement deserialized = serializeAndDeserialize(path, element, this.serializer, this.deserializer);
+        byte[] bytes = serialize(path, element, this.serializer);
+        SerializableConcreteElement deserialized = deserialize(path, bytes, this.deserializer);
+        Assert.assertEquals(path, SerializableConcreteElementGenerator.generate(element, this.referenceIdProviders.provider(), processorSupport), deserialized);
+        Assert.assertArrayEquals(path, bytes, serialize(path, deserialized));
         Assert.assertEquals(path, deserialized.getPath());
         Assert.assertEquals(path, this.referenceIdProviders.getDefaultVersion(), deserialized.getReferenceIdVersion());
         IntObjectMap<CoreInstance> intRefs = buildInternalIdMap(deserialized, element);
@@ -339,6 +453,20 @@ public abstract class AbstractTestConcreteElementSerializerExtension extends Abs
         {
             ByteArrayOutputStream stream = new ByteArrayOutputStream();
             serializer.serialize(stream, element);
+            return stream.toByteArray();
+        }
+        catch (Exception e)
+        {
+            throw new RuntimeException("Error serializing " + path, e);
+        }
+    }
+
+    private byte[] serialize(String path, SerializableConcreteElement element)
+    {
+        try
+        {
+            ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            this.serializer.serialize(stream, element);
             return stream.toByteArray();
         }
         catch (Exception e)
