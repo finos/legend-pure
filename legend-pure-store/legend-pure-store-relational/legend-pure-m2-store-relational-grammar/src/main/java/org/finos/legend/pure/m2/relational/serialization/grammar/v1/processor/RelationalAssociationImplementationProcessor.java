@@ -15,7 +15,8 @@
 package org.finos.legend.pure.m2.relational.serialization.grammar.v1.processor;
 
 import org.eclipse.collections.api.RichIterable;
-import org.eclipse.collections.api.block.function.Function;
+import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.map.MapIterable;
 import org.finos.legend.pure.m2.dsl.mapping.serialization.grammar.v1.validator.MappingValidator;
 import org.finos.legend.pure.m2.relational.M2RelationalPaths;
@@ -23,8 +24,6 @@ import org.finos.legend.pure.m3.compiler.Context;
 import org.finos.legend.pure.m3.compiler.postprocessing.PostProcessor;
 import org.finos.legend.pure.m3.compiler.postprocessing.ProcessorState;
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.Processor;
-import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
-import org.finos.legend.pure.m3.navigation.importstub.ImportStub;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.Mapping;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.PropertyMapping;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.SetImplementation;
@@ -35,22 +34,17 @@ import org.finos.legend.pure.m3.coreinstance.meta.relational.mapping.RootRelatio
 import org.finos.legend.pure.m3.coreinstance.meta.relational.metamodel.RelationalOperationElement;
 import org.finos.legend.pure.m3.coreinstance.meta.relational.metamodel.TableAlias;
 import org.finos.legend.pure.m3.coreinstance.meta.relational.metamodel.join.JoinTreeNode;
+import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
+import org.finos.legend.pure.m3.navigation.importstub.ImportStub;
 import org.finos.legend.pure.m3.tools.matcher.Matcher;
-import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.ModelRepository;
+import org.finos.legend.pure.m4.coreinstance.CoreInstance;
+
+import java.util.Objects;
 
 public class RelationalAssociationImplementationProcessor extends Processor<RelationalAssociationImplementation>
 {
-    private static final Function<PropertyMapping, Store> STORE = new Function<PropertyMapping, Store>()
-    {
-        @Override
-        public Store valueOf(PropertyMapping propertyMapping)
-        {
-            return propertyMapping._store();
-        }
-    };
-
     @Override
     public String getClassName()
     {
@@ -82,7 +76,10 @@ public class RelationalAssociationImplementationProcessor extends Processor<Rela
             }
         }
 
-        associationMapping._stores(associationMapping._propertyMappings().collect(STORE).toSet().without(null));
+        // stores of the property mappings, in their order
+        MutableList<Store> stores = associationMapping._propertyMappings().collect(PropertyMapping::_store, Lists.mutable.empty());
+        stores.removeIf(Objects::isNull);
+        associationMapping._stores(stores.distinct());
     }
 
     @Override

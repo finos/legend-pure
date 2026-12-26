@@ -32,6 +32,7 @@ import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.PropertyMappingAc
 import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.SetImplementation;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.ModelElement;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.generics.GenericType;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.store.Store;
 import org.finos.legend.pure.m3.coreinstance.meta.relational.mapping.EmbeddedRelationalInstanceSetImplementation;
 import org.finos.legend.pure.m3.coreinstance.meta.relational.mapping.GroupByMapping;
 import org.finos.legend.pure.m3.coreinstance.meta.relational.mapping.RelationalInstanceSetImplementation;
@@ -58,6 +59,7 @@ import org.finos.legend.pure.m4.ModelRepository;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 
 public class RelationalInstanceSetImplementationProcessor extends Processor<RootRelationalInstanceSetImplementation>
@@ -157,10 +159,10 @@ public class RelationalInstanceSetImplementationProcessor extends Processor<Root
         }
         else if (distinct)
         {
-            RichIterable<RelationalOperationElement> pks = propertyMappingsToRelationalOperationElements(propertyMappings);
-            RichIterable<RelationalOperationElement> pksWithDistinctColumns = pks.groupBy(roe -> (roe instanceof TableAliasColumn) ? ((TableAliasColumn) roe)._column() : roe).keyMultiValuePairsView().collect(pair -> pair.getTwo().getFirst());
-
-            implementation._primaryKey(pksWithDistinctColumns.select(pk -> !(pk instanceof RelationalOperationElementWithJoin) || ((RelationalOperationElementWithJoin) pk)._relationalOperationElement() != null));
+            // keep the first use of each column, in the order of the property mappings
+            MutableList<RelationalOperationElement> pks = propertyMappingsToRelationalOperationElements(propertyMappings);
+            pks.removeIf(pk -> (pk instanceof RelationalOperationElementWithJoin) && (((RelationalOperationElementWithJoin) pk)._relationalOperationElement() == null));
+            implementation._primaryKey(pks.distinctBy(pk -> (pk instanceof TableAliasColumn) ? ((TableAliasColumn) pk)._column() : pk));
         }
         else if (implementation._primaryKey().isEmpty())
         {
@@ -198,7 +200,10 @@ public class RelationalInstanceSetImplementationProcessor extends Processor<Root
             processUserDefinedPrimaryKey(implementation, implementation, matcher, state, repository, processorSupport);
         }
 
-        implementation._stores(implementation._propertyMappings().collect(PropertyMappingAccessor::_store, Sets.mutable.empty()).with(implementation._mainTableAlias()._database()).without(null));
+        // stores of the property mappings, in their order, and then the store of the main table
+        MutableList<Store> stores = implementation._propertyMappings().collect(PropertyMappingAccessor::_store, Lists.mutable.empty()).with(implementation._mainTableAlias()._database());
+        stores.removeIf(Objects::isNull);
+        implementation._stores(stores.distinct());
         MilestoningPropertyMappingProcessor.processMilestoningPropertyMapping(implementation, implementation, processorSupport);
     }
 
@@ -272,7 +277,7 @@ public class RelationalInstanceSetImplementationProcessor extends Processor<Root
         databases.add(superImplementationDatabaseAfterSubstitutions);
     }
 
-    private static RichIterable<RelationalOperationElement> propertyMappingsToRelationalOperationElements(Iterable<? extends PropertyMapping> propertyMappings)
+    private static MutableList<RelationalOperationElement> propertyMappingsToRelationalOperationElements(Iterable<? extends PropertyMapping> propertyMappings)
     {
         MutableList<RelationalOperationElement> result = Lists.mutable.empty();
         propertyMappings.forEach(pm -> forEachRelationalOperationElement(pm, result::add));
