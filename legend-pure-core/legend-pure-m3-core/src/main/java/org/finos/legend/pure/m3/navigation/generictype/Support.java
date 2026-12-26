@@ -564,6 +564,17 @@ public class Support
                 }
                 return hashCode;
             }
+            if (_RelationType.isRelationType(rawType, this.processorSupport))
+            {
+                // Relation types are equal if their columns are, so the hash code must not depend on their identities.
+                // The names of the columns are enough to tell most relation types apart.
+                int hashCode = 23;
+                for (CoreInstance column : rawType.getValueForMetaPropertyToMany(M3Properties.columns))
+                {
+                    hashCode = (31 * hashCode) + Objects.hashCode(PrimitiveUtilities.getStringValue(column.getValueForMetaPropertyToOne(M3Properties.name), null));
+                }
+                return hashCode;
+            }
             return 19 + rawType.hashCode();
         }
 

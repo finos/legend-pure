@@ -16,14 +16,19 @@ package org.finos.legend.pure.m3.tests.elements.relation;
 
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.factory.Maps;
+import org.eclipse.collections.api.factory.Sets;
+import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.map.ImmutableMap;
 import org.eclipse.collections.impl.tuple.Tuples;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.ConcreteFunctionDefinition;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.LambdaFunction;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.FunctionType;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.InstanceValue;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.SimpleFunctionExpression;
+import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.navigation.generictype.GenericType;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiledPlatform;
+import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.exception.PureCompilationException;
 import org.finos.legend.pure.m3.tests.RuntimeTestScriptBuilder;
 import org.finos.legend.pure.m3.tests.RuntimeVerifier;
@@ -1216,6 +1221,73 @@ public class TestRelationTypeInference extends AbstractPureTestWithCoreCompiledP
                         "    true;\n" +
                         "}"));
         Assert.assertTrue(e.getMessage(), e.getMessage().contains("zzNeedsString(_:(a:Integer, b:Integer)[1])"));
+    }
+
+    @Test
+    public void testColumnFunctionCollectionInferredTypeInGraph()
+    {
+        compileInferenceTest(
+                "import meta::pure::metamodel::relation::*;\n" +
+                        "native function zzExtend<T,Z>(r:Relation<T>[1], f:FuncColSpecArray<{T[1]->Any[*]},Z>[1]):Relation<T+Z>[1];\n" +
+                        "function zzExtendFn(r:Relation<(a:Integer, b:Integer)>[1]):Relation<(a:Integer, b:Integer, c:Integer, d:Integer, e:Integer, f:Integer)>[1]\n" +
+                        "{\n" +
+                        "    $r->zzExtend(~[c : x | $x.a, d : x | $x.b, e : x | $x.a, f : x | $x.b]);\n" +
+                        "}"
+        );
+
+        ConcreteFunctionDefinition<?> function = (ConcreteFunctionDefinition<?>) runtime.getFunction("zzExtendFn_Relation_1__Relation_1_");
+        Assert.assertNotNull(function);
+
+        // the functions all take the type of the relation's rows, so that is what the collection of them should take
+        SimpleFunctionExpression extendCall = (SimpleFunctionExpression) function._expressionSequence().getOnly();
+        SimpleFunctionExpression colSpecArrayCall = (SimpleFunctionExpression) extendCall._parametersValues().toList().get(1);
+        InstanceValue colSpecs = (InstanceValue) colSpecArrayCall._parametersValues().toList().get(0);
+        Assert.assertEquals(4, colSpecs._values().size());
+        Assert.assertEquals(
+                "FuncColSpec<{(a:Integer, b:Integer)[1]->Any[1]}, Any>",
+                GenericType.print(colSpecs._genericType(), processorSupport));
+    }
+
+    @Test
+    public void testBestCommonGenericTypeOfEqualRelationTypes()
+    {
+        compileInferenceTest(
+                "import meta::pure::metamodel::relation::*;\n" +
+                        "native function zzRelations(r1:Relation<(a:Integer, b:String[1])>[1], r2:Relation<(a:Integer, b:String[1])>[1], r3:Relation<(a:Integer, b:String[1])>[1], r4:Relation<(a:Integer, b:String[1])>[1]):Any[*];"
+        );
+        ListIterable<CoreInstance> relationTypes = getRelationTypes("zzRelations_Relation_1__Relation_1__Relation_1__Relation_1__Any_MANY_");
+        Assert.assertEquals(4, relationTypes.collect(rt -> rt.getValueForMetaPropertyToOne(M3Properties.rawType), Sets.mutable.empty()).size());
+        Assert.assertEquals("(a:Integer, b:String[1])", GenericType.print(GenericType.findBestCommonGenericType(relationTypes, true, false, processorSupport), processorSupport));
+        Assert.assertEquals("(a:Integer, b:String[1])", GenericType.print(GenericType.findBestCommonGenericType(relationTypes, false, false, processorSupport), processorSupport));
+    }
+
+    @Test
+    public void testBestCommonGenericTypeOfUnequalRelationTypes()
+    {
+        // these have the same names in the same order, or the same names in another order
+        compileInferenceTest(
+                "import meta::pure::metamodel::relation::*;\n" +
+                        "native function zzRelations(r1:Relation<(a:Integer, b:String)>[1], r2:Relation<(a:Integer, b:Integer)>[1], r3:Relation<(a:Integer, b:String[1])>[1], r4:Relation<(b:String, a:Integer)>[1]):Any[*];"
+        );
+        ListIterable<CoreInstance> relationTypes = getRelationTypes("zzRelations_Relation_1__Relation_1__Relation_1__Relation_1__Any_MANY_");
+        relationTypes.forEachWithIndex((type, i) -> relationTypes.forEachWithIndex((otherType, j) ->
+        {
+            if (i != j)
+            {
+                ListIterable<CoreInstance> types = Lists.fixedSize.with(type, otherType);
+                String message = GenericType.print(type, processorSupport) + " / " + GenericType.print(otherType, processorSupport);
+                Assert.assertEquals(message, "Any", GenericType.print(GenericType.findBestCommonGenericType(types, true, false, processorSupport), processorSupport));
+                Assert.assertEquals(message, "Nil", GenericType.print(GenericType.findBestCommonGenericType(types, false, false, processorSupport), processorSupport));
+            }
+        }));
+    }
+
+    private ListIterable<CoreInstance> getRelationTypes(String functionId)
+    {
+        CoreInstance function = runtime.getFunction(functionId);
+        Assert.assertNotNull(functionId, function);
+        FunctionType functionType = (FunctionType) processorSupport.function_getFunctionType(function);
+        return functionType._parameters().collect(p -> p._genericType()._typeArguments().getOnly(), Lists.mutable.empty());
     }
 
     @Test
