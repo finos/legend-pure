@@ -15,9 +15,14 @@
 package org.finos.legend.pure.m3.serialization.compiler.element;
 
 import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.factory.Maps;
 import org.eclipse.collections.api.list.ListIterable;
+import org.eclipse.collections.api.map.MutableMap;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.M3Properties;
+import org.finos.legend.pure.m3.navigation.M3PropertyPaths;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReference;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.ElementBackReferenceMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.reference.AbstractReferenceTest;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProvider;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProviders;
@@ -91,7 +96,62 @@ public class TestSerializableConcreteElementGenerator extends AbstractReferenceT
         CoreInstance element = runtime.getCoreInstance("test::GeneratorA");
         Assert.assertTrue(element.getValueForMetaPropertyToMany(M3Properties.specializations).notEmpty());
         Assert.assertTrue(element.getValueForMetaPropertyToMany(M3Properties.referenceUsages).notEmpty());
-        Assert.assertEquals(alone, SerializableConcreteElementGenerator.generate(element, newReferenceIdProvider(), processorSupport));
+
+        // the form does not hold them
+        ReferenceIdProvider referenceIdProvider = newReferenceIdProvider();
+        Assert.assertEquals(alone, SerializableConcreteElementGenerator.generate(element, referenceIdProvider, processorSupport));
+
+        // they are generated apart from it, in the order in which files hold them
+        ElementBackReferenceMetadata expected = ElementBackReferenceMetadata.builder("test::GeneratorA")
+                .withReferenceIdVersion(referenceIdProvider.version())
+                .withInstanceBackReferenceMetadata(
+                        "test::GeneratorA",
+                        BackReference.newReferenceUsage("test::GeneratorB.generalizations[0].general", "rawType", 0),
+                        BackReference.newReferenceUsage("test::GeneratorB.properties['a'].classifierGenericType.typeArguments[1]", "rawType", 0),
+                        BackReference.newSpecialization("test::GeneratorB.generalizations[0]"))
+                .build();
+        Assert.assertEquals(expected, generateBackReferences(element, referenceIdProvider));
+    }
+
+    @Test
+    public void testBackReferencesFromSameElement()
+    {
+        // all of the reference usages of the class are its own, so they are in its form
+        compileTestSource(SOURCE_ID, "Class test::GeneratorA\n{\n  next: test::GeneratorA[0..1];\n}\n");
+        CoreInstance element = runtime.getCoreInstance("test::GeneratorA");
+        Assert.assertTrue(element.getValueForMetaPropertyToMany(M3Properties.referenceUsages).notEmpty());
+        ReferenceIdProvider referenceIdProvider = newReferenceIdProvider();
+        ElementBackReferenceMetadata expected = ElementBackReferenceMetadata.builder("test::GeneratorA").withReferenceIdVersion(referenceIdProvider.version()).build();
+        Assert.assertEquals(expected, generateBackReferences(element, referenceIdProvider));
+    }
+
+    @Test
+    public void testBackReferencesFromRemovedElement()
+    {
+        String source = "Class test::GeneratorA\n{\n}\n";
+        compileTestSource(SOURCE_ID, source + "\nClass test::GeneratorB extends test::GeneratorA\n{\n}\n");
+        CoreInstance generalization = runtime.getCoreInstance("test::GeneratorB").getValueForMetaPropertyToMany(M3Properties.generalizations).getOnly();
+        CoreInstance referenceUsage = runtime.getCoreInstance("test::GeneratorA").getValueForMetaPropertyToMany(M3Properties.referenceUsages).getOnly();
+        runtime.modify(SOURCE_ID, source);
+        runtime.compile();
+        Assert.assertNull(runtime.getCoreInstance("test::GeneratorB"));
+
+        // the compiler removes the back references with the element, so put them back
+        CoreInstance element = runtime.getCoreInstance("test::GeneratorA");
+        Assert.assertEquals(Lists.fixedSize.empty(), element.getValueForMetaPropertyToMany(M3Properties.specializations));
+        Assert.assertEquals(Lists.fixedSize.empty(), element.getValueForMetaPropertyToMany(M3Properties.referenceUsages));
+        element.addKeyValue(M3PropertyPaths.specializations, generalization);
+        element.addKeyValue(M3PropertyPaths.referenceUsages, referenceUsage);
+
+        ReferenceIdProvider referenceIdProvider = newReferenceIdProvider();
+        MutableMap<String, CoreInstance> unidentified = Maps.mutable.empty();
+        ElementBackReferenceMetadata generated = SerializableConcreteElementGenerator.generateBackReferences(element, referenceIdProvider, processorSupport, (instance, propertyName, value) ->
+        {
+            Assert.assertSame(element, instance);
+            Assert.assertNull(propertyName, unidentified.put(propertyName, value));
+        });
+        Assert.assertEquals(Maps.fixedSize.with(M3Properties.specializations, generalization, M3Properties.referenceUsages, referenceUsage), unidentified);
+        Assert.assertEquals(ElementBackReferenceMetadata.builder("test::GeneratorA").withReferenceIdVersion(referenceIdProvider.version()).build(), generated);
     }
 
     @Test
@@ -119,6 +179,14 @@ public class TestSerializableConcreteElementGenerator extends AbstractReferenceT
         Assert.assertNull(pkg.getSourceInformation());
         IllegalArgumentException e = Assert.assertThrows(IllegalArgumentException.class, () -> SerializableConcreteElementGenerator.generate(pkg, newReferenceIdProvider(), processorSupport));
         Assert.assertEquals("Missing source information for test", e.getMessage());
+        IllegalArgumentException e2 = Assert.assertThrows(IllegalArgumentException.class, () -> generateBackReferences(pkg, newReferenceIdProvider()));
+        Assert.assertEquals("Missing source information for test", e2.getMessage());
+    }
+
+    private ElementBackReferenceMetadata generateBackReferences(CoreInstance element, ReferenceIdProvider referenceIdProvider)
+    {
+        return SerializableConcreteElementGenerator.generateBackReferences(element, referenceIdProvider, processorSupport,
+                (instance, propertyName, value) -> Assert.fail("Unidentified back reference: " + instance + "." + propertyName + "=" + value));
     }
 
     private ReferenceIdProvider newReferenceIdProvider()

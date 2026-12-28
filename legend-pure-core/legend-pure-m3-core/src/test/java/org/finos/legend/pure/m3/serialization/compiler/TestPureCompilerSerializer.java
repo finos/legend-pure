@@ -25,6 +25,7 @@ import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcr
 import org.finos.legend.pure.m3.serialization.compiler.file.FileDeserializer;
 import org.finos.legend.pure.m3.serialization.compiler.file.FilePathProvider;
 import org.finos.legend.pure.m3.serialization.compiler.file.FileSerializer;
+import org.finos.legend.pure.m3.serialization.compiler.file.PeltFileChecker;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleBackReferenceIndex;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadataGenerator;
@@ -178,6 +179,12 @@ public class TestPureCompilerSerializer extends BaseReferenceTest
     {
         testModuleReferenceIdVersionToJar("ref_test", 1, PrefixedReferenceIdExtension.VERSION);
         testModuleReferenceIdVersionToJar("ref_test", PrefixedReferenceIdExtension.VERSION, 1);
+    }
+
+    @Test
+    public void testFileRoundTrips()
+    {
+        PeltFileChecker.checkRoundTrips(runtime, "platform", "ref_test", "test_generic_repository", "other_test_generic_repository", "empty", "other_empty");
     }
 
     private void testSerializeModuleToDirectory(String moduleName) throws IOException

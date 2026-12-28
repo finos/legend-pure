@@ -32,6 +32,8 @@ import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation._package._Package;
 import org.finos.legend.pure.m3.navigation.graph.ResolvedGraphPath;
 import org.finos.legend.pure.m3.navigation.property.Property;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.BackReference;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.ElementBackReferenceMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProvider;
 import org.finos.legend.pure.m3.tools.GraphTools;
 import org.finos.legend.pure.m4.ModelRepository;
@@ -54,8 +56,9 @@ import java.util.function.Function;
  * which instances have reference ids. A {@link ConcreteElementSerializerExtension} only encodes the form, so every
  * version encodes the same one.
  * <p>
- * An element's form does not hold its back references from other elements. It does hold the reference usages among its
- * own instances, sorted by owner, property name, and offset. Those that tie keep their order in the graph.
+ * An element's form does not hold its back references from other elements, which
+ * {@link #generateBackReferences generateBackReferences} gives. It does hold the reference usages among its own
+ * instances, sorted by owner, property name, and offset. Those that tie keep their order in the graph.
  */
 public class SerializableConcreteElementGenerator
 {
@@ -110,6 +113,32 @@ public class SerializableConcreteElementGenerator
      */
     public static SerializableConcreteElement generate(CoreInstance element, ReferenceIdProvider referenceIdProvider, ProcessorSupport processorSupport)
     {
+        return newGenerator(element, referenceIdProvider, processorSupport).generate();
+    }
+
+    /**
+     * Generate the back references that a concrete element has from other elements. They are not part of its serializable
+     * form. This gives what the element back reference files of all modules hold for the element, taken together, if the
+     * graph has the elements of the same modules.
+     * <p>
+     * The children of a package are not included, as they are not back references in those files.
+     *
+     * @param element              concrete element
+     * @param referenceIdProvider  provider of the reference ids in the back references
+     * @param processorSupport     processor support for the element's graph
+     * @param unidentifiedConsumer consumer of the back references that cannot be included because an instance has no
+     *                             reference id, such as those from an element that is no longer in the graph
+     * @return back references from other elements
+     * @throws IllegalArgumentException if the element has no source information, and so is not a concrete element
+     */
+    public static ElementBackReferenceMetadata generateBackReferences(CoreInstance element, ReferenceIdProvider referenceIdProvider, ProcessorSupport processorSupport, UnidentifiedBackReferenceConsumer unidentifiedConsumer)
+    {
+        Objects.requireNonNull(unidentifiedConsumer, "unidentified back reference consumer is required");
+        return newGenerator(element, referenceIdProvider, processorSupport).generateBackReferences(unidentifiedConsumer);
+    }
+
+    private static SerializableConcreteElementGenerator newGenerator(CoreInstance element, ReferenceIdProvider referenceIdProvider, ProcessorSupport processorSupport)
+    {
         Objects.requireNonNull(element, "element is required");
         Objects.requireNonNull(referenceIdProvider, "reference id provider is required");
         Objects.requireNonNull(processorSupport, "processor support is required");
@@ -117,7 +146,7 @@ public class SerializableConcreteElementGenerator
         {
             throw new IllegalArgumentException(PackageableElement.writeUserPathForPackageableElement(new StringBuilder("Missing source information for "), element).toString());
         }
-        return new SerializableConcreteElementGenerator(element, referenceIdProvider, processorSupport).generate();
+        return new SerializableConcreteElementGenerator(element, referenceIdProvider, processorSupport);
     }
 
     private SerializableConcreteElement generate()
@@ -129,6 +158,96 @@ public class SerializableConcreteElementGenerator
                 PackageableElement.getUserPathForPackageableElement(this.element),
                 this.referenceIdProvider.version(),
                 this.nodes.collect(this::generateInstanceData, Lists.mutable.ofInitialCapacity(this.nodes.size())).toImmutable());
+    }
+
+    private ElementBackReferenceMetadata generateBackReferences(UnidentifiedBackReferenceConsumer unidentifiedConsumer)
+    {
+        // back references from the element's own instances are left out, so those instances must be known first
+        collectNodes();
+        collectInternalReferenceUsages();
+        ElementBackReferenceMetadata.Builder builder = ElementBackReferenceMetadata.builder(PackageableElement.getUserPathForPackageableElement(this.element))
+                .withReferenceIdVersion(this.referenceIdProvider.version());
+        this.nodes.forEach(node ->
+        {
+            MutableList<BackReference> backReferences = Lists.mutable.empty();
+            boolean hasReferenceId = this.referenceIdProvider.hasReferenceId(node.instance);
+            getPropertyInfos(node.classifier).forEach(propertyInfo ->
+            {
+                if (propertyInfo.isBackRef && !M3Properties.children.equals(propertyInfo.name))
+                {
+                    node.instance.getValueForMetaPropertyToMany(propertyInfo.name).forEach(value ->
+                    {
+                        if (!this.internalIds.containsKey(value))
+                        {
+                            BackReference backReference = hasReferenceId ? generateBackReference(propertyInfo.name, value) : null;
+                            if (backReference == null)
+                            {
+                                unidentifiedConsumer.accept(node.instance, propertyInfo.name, value);
+                            }
+                            else
+                            {
+                                backReferences.add(backReference);
+                            }
+                        }
+                    });
+                }
+            });
+            if (backReferences.notEmpty())
+            {
+                // the builder sorts these, and removes duplicates
+                builder.addInstanceBackReferenceMetadata(this.referenceIdProvider.getReferenceId(node.instance), backReferences);
+            }
+        });
+        return builder.build();
+    }
+
+    // returns null if the back reference is from an instance with no reference id
+    private BackReference generateBackReference(String propertyName, CoreInstance value)
+    {
+        // a reference usage is not referred to by its own reference id, but by that of its owner
+        boolean isReferenceUsage = M3Properties.referenceUsages.equals(propertyName);
+        CoreInstance from = isReferenceUsage ? value.getValueForMetaPropertyToOne(M3Properties.owner) : value;
+        if ((from == null) || !this.referenceIdProvider.hasReferenceId(from))
+        {
+            return null;
+        }
+
+        String fromId = this.referenceIdProvider.getReferenceId(from);
+        switch (propertyName)
+        {
+            case M3Properties.applications:
+            {
+                return BackReference.newApplication(fromId);
+            }
+            case M3Properties.modelElements:
+            {
+                return BackReference.newModelElement(fromId);
+            }
+            case M3Properties.propertiesFromAssociations:
+            {
+                return BackReference.newPropertyFromAssociation(fromId);
+            }
+            case M3Properties.qualifiedPropertiesFromAssociations:
+            {
+                return BackReference.newQualifiedPropertyFromAssociation(fromId);
+            }
+            case M3Properties.referenceUsages:
+            {
+                return BackReference.newReferenceUsage(
+                        fromId,
+                        PrimitiveUtilities.getStringValue(value.getValueForMetaPropertyToOne(M3Properties.propertyName)),
+                        PrimitiveUtilities.getIntegerValue(value.getValueForMetaPropertyToOne(M3Properties.offset)).intValue(),
+                        value.getSourceInformation());
+            }
+            case M3Properties.specializations:
+            {
+                return BackReference.newSpecialization(fromId);
+            }
+            default:
+            {
+                throw new IllegalStateException("Unhandled back reference property: " + propertyName);
+            }
+        }
     }
 
     private void collectNodes()
@@ -518,6 +637,23 @@ public class SerializableConcreteElementGenerator
             }
         }
         return cmp;
+    }
+
+    /**
+     * Consumer of the back references that cannot be given as {@link BackReference}s, because an instance at one end has
+     * no reference id.
+     */
+    @FunctionalInterface
+    public interface UnidentifiedBackReferenceConsumer
+    {
+        /**
+         * Accept a back reference.
+         *
+         * @param instance     instance that has the back reference, which belongs to the element
+         * @param propertyName name of the back reference property
+         * @param value        value of the property, which does not belong to the element
+         */
+        void accept(CoreInstance instance, String propertyName, CoreInstance value);
     }
 
     private static class Node
