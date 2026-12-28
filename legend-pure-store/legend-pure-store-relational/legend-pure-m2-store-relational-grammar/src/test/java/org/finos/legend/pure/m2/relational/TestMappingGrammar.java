@@ -14,9 +14,16 @@
 
 package org.finos.legend.pure.m2.relational;
 
+import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.list.ListIterable;
+import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.impl.test.Verify;
 import org.finos.legend.pure.m2.dsl.mapping.M2MappingProperties;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.AssociationImplementation;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.InstanceSetImplementation;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.Mapping;
+import org.finos.legend.pure.m3.coreinstance.meta.relational.mapping.RootRelationalInstanceSetImplementation;
+import org.finos.legend.pure.m3.coreinstance.meta.relational.metamodel.TableAliasColumn;
 import org.finos.legend.pure.m3.navigation.Instance;
 import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
@@ -118,6 +125,103 @@ public class TestMappingGrammar extends AbstractPureRelationalTestWithCoreCompil
         ListIterable<? extends CoreInstance> primaryKeys = firmSetImpl.getValueForMetaPropertyToMany(M2RelationalProperties.primaryKey);
         Assert.assertEquals(3, primaryKeys.size());
         Assert.assertFalse(primaryKeys.contains(null));
+    }
+
+    @Test
+    public void testOrderOfPrimaryKeyWithDistinct()
+    {
+        // the primary key follows the order of the property mappings, not that of the properties or the columns
+        compileTestSource("model.pure",
+                "Class test::A\n" +
+                        "{\n" +
+                        "  a : String[1];\n" +
+                        "  b : String[1];\n" +
+                        "  c : String[1];\n" +
+                        "  d : String[1];\n" +
+                        "  e : test::E[1];\n" +
+                        "  f : String[1];\n" +
+                        "}\n" +
+                        "\n" +
+                        "Class test::E\n" +
+                        "{\n" +
+                        "  g : String[1];\n" +
+                        "  h : String[1];\n" +
+                        "  i : String[1];\n" +
+                        "}\n");
+        compileTestSource("store.pure",
+                "###Relational\n" +
+                        "Database test::db\n" +
+                        "(\n" +
+                        "  Table T (c1 VARCHAR(10) PRIMARY KEY, c2 VARCHAR(10), c3 VARCHAR(10), c4 VARCHAR(10), c5 VARCHAR(10), c6 VARCHAR(10), c7 VARCHAR(10))\n" +
+                        ")\n");
+        compileTestSource("mapping.pure",
+                "###Mapping\n" +
+                        "Mapping test::M\n" +
+                        "(\n" +
+                        "  test::A : Relational\n" +
+                        "  {\n" +
+                        "    ~distinct\n" +
+                        "    scope([test::db]T)\n" +
+                        "    (\n" +
+                        "      d : c6,\n" +
+                        "      a : c3,\n" +
+                        "      e (i : c7, g : c3, h : c1),\n" +
+                        "      f : c5,\n" +
+                        "      c : c6,\n" +
+                        "      b : c2\n" +
+                        "    )\n" +
+                        "  }\n" +
+                        ")\n");
+        RootRelationalInstanceSetImplementation classMapping = (RootRelationalInstanceSetImplementation) ((Mapping) runtime.getCoreInstance("test::M"))._classMappings().detect(cm -> "test_A".equals(cm._id()));
+        Assert.assertEquals(
+                Lists.fixedSize.with("c6", "c3", "c7", "c1", "c5", "c2"),
+                classMapping._primaryKey().collect(pk -> ((TableAliasColumn) pk)._column()._name(), Lists.mutable.empty()));
+    }
+
+    @Test
+    public void testOrderOfStores()
+    {
+        // stores are in the order of the property mappings, with that of the main table last
+        int[] order = {4, 2, 7, 1, 6, 3, 5};
+        StringBuilder model = new StringBuilder("Class test::A\n{\n");
+        StringBuilder stores = new StringBuilder("###Relational\nDatabase test::db0\n(\n  Table T0 (id INT PRIMARY KEY)\n)\n");
+        StringBuilder classMapping = new StringBuilder("  test::A[a] : Relational\n  {\n    ~mainTable [test::db0]T0\n    id : [test::db0]T0.id");
+        StringBuilder otherClassMappings = new StringBuilder();
+        StringBuilder associationMapping = new StringBuilder();
+        for (int i : order)
+        {
+            model.append("  p").append(i).append(" : String[1];\n");
+            stores.append("###Relational\nDatabase test::db").append(i).append("\n(\n  include test::db0\n")
+                    .append("  Table T").append(i).append(" (id INT PRIMARY KEY, name VARCHAR(10))\n")
+                    .append("  Join J").append(i).append("(T0.id = T").append(i).append(".id)\n)\n");
+            classMapping.append(",\n    p").append(i).append(" : [test::db").append(i).append("]@J").append(i).append(" | T").append(i).append(".name");
+            otherClassMappings.append((i == order[0]) ? "  *" : "  ").append("test::B[b").append(i).append("] : Relational\n  {\n    name : [test::db").append(i).append("]T").append(i).append(".name\n  }\n");
+            associationMapping.append((associationMapping.length() == 0) ? "" : ",\n")
+                    .append("      b[a, b").append(i).append("] : [test::db").append(i).append("]@J").append(i);
+        }
+        model.append("  id : Integer[1];\n}\n\nClass test::B\n{\n  name : String[1];\n}\n\nAssociation test::A_B\n{\n  a : test::A[*];\n  b : test::B[*];\n}\n");
+        compileTestSource("model.pure", model.toString());
+        compileTestSource("store.pure", stores.toString());
+        compileTestSource("mapping.pure",
+                "###Mapping\n" +
+                        "Mapping test::M\n" +
+                        "(\n" +
+                        classMapping + "\n  }\n" +
+                        otherClassMappings +
+                        "  test::A_B : Relational\n" +
+                        "  {\n" +
+                        "    AssociationMapping\n" +
+                        "    (\n" +
+                        associationMapping + "\n" +
+                        "    )\n" +
+                        "  }\n" +
+                        ")\n");
+        Mapping mapping = (Mapping) runtime.getCoreInstance("test::M");
+        MutableList<String> expected = Lists.mutable.with("db4", "db2", "db7", "db1", "db6", "db3", "db5");
+        AssociationImplementation associationImplementation = mapping._associationMappings().getOnly();
+        Assert.assertEquals(expected, associationImplementation._stores().collect(CoreInstance::getName, Lists.mutable.empty()));
+        InstanceSetImplementation classImplementation = (InstanceSetImplementation) mapping._classMappings().detect(cm -> "a".equals(cm._id()));
+        Assert.assertEquals(expected.with("db0"), classImplementation._stores().collect(CoreInstance::getName, Lists.mutable.empty()));
     }
 
     @Test
