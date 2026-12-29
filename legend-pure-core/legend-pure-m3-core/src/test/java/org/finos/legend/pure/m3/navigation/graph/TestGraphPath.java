@@ -965,6 +965,34 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
         Assert.assertEquals("a::B.p['x\\'k\\'][3]=']", GraphPath.parse("a::B.p['x\\'k\\'][3]=']").getDescription());
     }
 
+    @Test
+    public void testDoesNotParseInvalidIndex()
+    {
+        assertDoesNotParse("a::B.p[]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[ ]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[x]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[1 2]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[3][4]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[2147483648]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[-1]", "index must be non-negative: -1");
+
+        // signs and leading zeros
+        assertDoesNotParse("a::B.p[+3]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[+0]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[-0]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[03]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[00]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[ 03 ]", "index at 7 invalid");
+
+        // digits outside ASCII: Arabic-Indic and fullwidth
+        assertDoesNotParse("a::B.p[\u0663]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[1\uFF10]", "index at 7 invalid");
+
+        Assert.assertEquals("a::B.p[0]", GraphPath.parse("a::B.p[0]").getDescription());
+        Assert.assertEquals("a::B.p[10]", GraphPath.parse("a::B.p[ 10\t]").getDescription());
+        Assert.assertEquals("a::B.p[2147483647]", GraphPath.parse("a::B.p[2147483647]").getDescription());
+    }
+
     private static void assertDoesNotParse(String description, String expectedReason)
     {
         IllegalArgumentException e = Assert.assertThrows(StringEscape.escape(description), IllegalArgumentException.class, () -> GraphPath.parse(description));

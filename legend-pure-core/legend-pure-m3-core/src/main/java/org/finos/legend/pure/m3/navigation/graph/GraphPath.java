@@ -1171,14 +1171,19 @@ public class GraphPath
         if (openQuote == -1)
         {
             int index;
+            String indexString = trim(description, openBracket + 1, closeBracket);
             try
             {
-                String indexString = trim(description, openBracket + 1, closeBracket);
                 index = Integer.parseInt((indexString == null) ? description.substring(openBracket + 1, closeBracket) : indexString);
             }
             catch (NumberFormatException e)
             {
                 throw new IllegalArgumentException(newValidationMessageBuilder(description).append("index at ").append(openBracket + 1).append(" invalid").toString(), e);
+            }
+            // parseInt also accepts a plus sign, leading zeros, and digits outside ASCII
+            if (!Integer.toString(index).equals(indexString))
+            {
+                throw new IllegalArgumentException(newValidationMessageBuilder(description).append("index at ").append(openBracket + 1).append(" invalid").toString());
             }
             return new ToManyPropertyAtIndexEdge(property, validateIndex(index, description, validate));
         }
