@@ -1,0 +1,708 @@
+{
+"Root.pelt": {
+  "kind": "element",
+  "path": "Root",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "Root",
+      "classifier": "Package",
+      "sourceInformation": ["top.pure", 1, 1, 1, 10, 1, 13],
+      "referenceId": "Root",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "children",
+          "sourceType": "Package",
+          "values": [
+            {"external": "corpus"},
+            {"external": "meta"}
+          ]
+        }
+      ]
+    }
+  ]
+},
+"corpus/forms/Instances.pelt": {
+  "kind": "element",
+  "path": "corpus::forms::Instances",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "Instances",
+      "classifier": "corpus::forms::Thing",
+      "sourceInformation": ["/corpus_forms/forms.pure", 5, 1, 5, 7, 8, 1],
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "parts",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"internal": 1},
+            {"internal": 2},
+            {"internal": 3},
+            {"internal": 4},
+            {"internal": 5},
+            {"internal": 6},
+            {"internal": 7},
+            {"internal": 8},
+            {"internal": 9},
+            {"internal": 10},
+            {"internal": 11},
+            {"internal": 12},
+            {"internal": 13},
+            {"internal": 14},
+            {"internal": 15},
+            {"internal": 16},
+            {"internal": 17}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part 0",
+      "classifier": "corpus::forms::Part",
+      "sourceInformation": ["/corpus_forms/forms.pure", 0, 0, 0, 0, 0, 0],
+      "referenceId": "corpus::forms::Instances.parts[0]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "sourceInformation": ["/corpus_forms/forms.pure", 1, 2, 3, 4, 5, 127],
+      "referenceId": "corpus::forms::Instances.parts[1]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "name": "part 2",
+      "classifier": "corpus::forms::Part",
+      "sourceInformation": ["/corpus_forms/forms.pure", 1, 1, 1, 1, 1, 128],
+      "referenceId": "corpus::forms::Instances.parts[2]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "sourceInformation": ["/corpus_forms/forms.pure", -1, -1, -1, -1, -1, -128],
+      "referenceId": "corpus::forms::Instances.parts[3]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "name": "part 4",
+      "classifier": "corpus::forms::Part",
+      "sourceInformation": ["/corpus_forms/forms.pure", -129, 1, 1, 1, 1, 1],
+      "referenceId": "corpus::forms::Instances.parts[4]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "sourceInformation": ["/corpus_forms/forms.pure", 32767, 1, 1, 1, 1, 1],
+      "referenceId": "corpus::forms::Instances.parts[5]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "name": "part 6",
+      "classifier": "corpus::forms::Part",
+      "sourceInformation": ["/corpus_forms/forms.pure", 32768, 1, 1, 1, 1, 1],
+      "referenceId": "corpus::forms::Instances.parts[6]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "sourceInformation": ["/corpus_forms/forms.pure", -2147483648, 0, 0, 0, 0, 2147483647],
+      "referenceId": "corpus::forms::Instances.parts[7]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": [],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": ["PROCESSED"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": ["VALIDATED"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": ["COMPILE_EVENT_EXTRA_STATE_1"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": ["COMPILE_EVENT_EXTRA_STATE_2"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": ["COMPILE_EVENT_EXTRA_STATE_3"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": ["COMPILE_EVENT_EXTRA_STATE_4"],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": ["PROCESSED", "VALIDATED", "COMPILE_EVENT_EXTRA_STATE_1", "COMPILE_EVENT_EXTRA_STATE_2", "COMPILE_EVENT_EXTRA_STATE_3", "COMPILE_EVENT_EXTRA_STATE_4"],
+      "properties": []
+    }
+  ]
+},
+"corpus/forms/Least.pelt": {
+  "kind": "element",
+  "path": "corpus::forms::Least",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "classifier": "corpus::forms::Thing",
+      "sourceInformation": ["/corpus_forms/forms.pure", 40000, 1, 40000, 7, 40001, 1],
+      "compileStates": [],
+      "properties": []
+    }
+  ]
+},
+"corpus/forms/Values.pelt": {
+  "kind": "element",
+  "path": "corpus::forms::Values",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "Values",
+      "classifier": "corpus::forms::Thing",
+      "sourceInformation": ["/corpus_forms/forms.pure", 1, 1, 1, 7, 4, 1],
+      "referenceId": "corpus::forms::Values",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "booleans",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"Boolean": true},
+            {"Boolean": false}
+          ]
+        },
+        {
+          "name": "bytes",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"Byte": -128},
+            {"Byte": -1},
+            {"Byte": 0},
+            {"Byte": 1},
+            {"Byte": 127}
+          ]
+        },
+        {
+          "name": "dates",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"Date": "0"},
+            {"Date": "-1"},
+            {"Date": "2026"},
+            {"Date": "-999999999"},
+            {"Date": "999999999"},
+            {"Date": "2026-01"},
+            {"Date": "2026-11"}
+          ]
+        },
+        {
+          "name": "strictDates",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"StrictDate": "2026-11-20"},
+            {"StrictDate": "-44-03-15"},
+            {"StrictDate": "0-01-01"},
+            {"StrictDate": "999999999-12-31"}
+          ]
+        },
+        {
+          "name": "dateTimes",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"DateTime": "2026-11-20T00"},
+            {"DateTime": "2026-11-20T13"},
+            {"DateTime": "2026-11-20T13:05"},
+            {"DateTime": "2026-11-20T13:05:09"},
+            {"DateTime": "2026-11-20T13:05:09.0"},
+            {"DateTime": "2026-11-20T13:05:09.10"},
+            {"DateTime": "2026-11-20T13:05:09.000"},
+            {"DateTime": "2026-11-20T13:05:09.0123456789"},
+            {"DateTime": "2026-11-20T13:05:09.77777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777777"},
+            {"DateTime": "-999999999-01-01T00:00:00.1"}
+          ]
+        },
+        {
+          "name": "strictTimes",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"StrictTime": "00:00"},
+            {"StrictTime": "08:30"},
+            {"StrictTime": "08:30:15"},
+            {"StrictTime": "23:59:59.9"},
+            {"StrictTime": "23:59:59.000"},
+            {"StrictTime": "23:59:59.120"}
+          ]
+        },
+        {
+          "name": "latestDates",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"LatestDate": null},
+            {"LatestDate": null}
+          ]
+        },
+        {
+          "name": "integers",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"Integer": "127"},
+            {"Integer": "128"},
+            {"Integer": "-128"},
+            {"Integer": "-129"},
+            {"Integer": "32767"},
+            {"Integer": "32768"},
+            {"Integer": "-32768"},
+            {"Integer": "-32769"},
+            {"Integer": "2147483647"},
+            {"Integer": "2147483648"},
+            {"Integer": "-2147483648"},
+            {"Integer": "-2147483649"},
+            {"Integer": "9223372036854775807"},
+            {"Integer": "9223372036854775808"},
+            {"Integer": "-9223372036854775808"},
+            {"Integer": "-9223372036854775809"},
+            {"Integer": "0"},
+            {"Integer": "-1"},
+            {"Integer": "111111111111111111111"},
+            {"Integer": "1111111111111111111111"},
+            {"Integer": "-99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"},
+            {"Integer": "10000000000000000000000000000000000000000"}
+          ]
+        },
+        {
+          "name": "floats",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"Float": "0.0"},
+            {"Float": "1.0"},
+            {"Float": "-1.0"},
+            {"Float": "0.1"},
+            {"Float": "-0.25"},
+            {"Float": "123.0"},
+            {"Float": "111.11"},
+            {"Float": "0.000000001"},
+            {"Float": "9223372036854775808.5"},
+            {"Float": "1000000000000000000000000000000.0"}
+          ]
+        },
+        {
+          "name": "decimals",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"Decimal": "0"},
+            {"Decimal": "0.0"},
+            {"Decimal": "0.00"},
+            {"Decimal": "0E1"},
+            {"Decimal": "7"},
+            {"Decimal": "7.0"},
+            {"Decimal": "7.50"},
+            {"Decimal": "-7.50"},
+            {"Decimal": "15E2"},
+            {"Decimal": "-15E2"},
+            {"Decimal": "1E3"},
+            {"Decimal": "1E2147483648"},
+            {"Decimal": "0.777"},
+            {"Decimal": "1000"},
+            {"Decimal": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999.9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999"}
+          ]
+        },
+        {
+          "name": "strings",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"String": ""},
+            {"String": " "},
+            {"String": "a"},
+            {"String": "\u00e9"},
+            {"String": "\u20ac"},
+            {"String": "\ud802\udf00"},
+            {"String": "::"},
+            {"String": "a::b"},
+            {"String": "x.y"},
+            {"String": "a['v']"},
+            {"String": "a[k='v']"},
+            {"String": "meta::pure::metamodel::type::Class"},
+            {"String": "\u0000"},
+            {"String": "\n"},
+            {"String": "\"\\/"}
+          ]
+        },
+        {
+          "name": "externals",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"external": "Root"},
+            {"external": "corpus"},
+            {"external": "corpus::forms::Thing"},
+            {"external": "corpus::forms::Other.values[0]"},
+            {"external": "corpus::forms::Other.values[12].children['it\\'s']"},
+            {"external": "corpus::forms::Other.children[id='\\uD802\\uDF00'].x"},
+            {"external": "meta::pure::metamodel::type::Class.properties['name']"}
+          ]
+        },
+        {
+          "name": "internals",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"internal": 0},
+            {"internal": 1},
+            {"internal": 2},
+            {"internal": 1}
+          ]
+        },
+        {
+          "name": "mixed",
+          "sourceType": "corpus::forms::Thing",
+          "values": [
+            {"Integer": "1"},
+            {"String": "1"},
+            {"internal": 1},
+            {"external": "corpus"},
+            {"Float": "1.0"},
+            {"Decimal": "1"},
+            {"Boolean": true}
+          ]
+        },
+        {
+          "name": "none",
+          "sourceType": "corpus::forms::Thing",
+          "values": []
+        }
+      ]
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "compileStates": [],
+      "properties": []
+    },
+    {
+      "classifier": "corpus::forms::Part",
+      "referenceId": "corpus::forms::Values.internals[2]",
+      "compileStates": ["PROCESSED"],
+      "properties": [
+        {
+          "name": "owner",
+          "sourceType": "corpus::forms::Part",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_forms.pbr": {
+  "kind": "backReferenceIndex",
+  "module": "corpus_forms",
+  "elements": [
+    "Root",
+    "corpus::forms::Thing"
+  ]
+},
+"org/finos/legend/pure/module/corpus_forms.pfn": {
+  "kind": "functionNames",
+  "module": "corpus_forms",
+  "functionNames": [
+    {
+      "name": "f",
+      "functions": [
+        "corpus::forms::a::f_Any_1__Any_1_",
+        "corpus::forms::f_Any_1__Any_1_"
+      ]
+    },
+    {
+      "name": "g",
+      "functions": [
+        "corpus::forms::g__Any_1_"
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_forms.pmf": {
+  "kind": "manifest",
+  "module": "corpus_forms",
+  "dependencies": [],
+  "elements": [
+    {
+      "path": "corpus::forms::Instances",
+      "classifier": "corpus::forms::Thing",
+      "sourceInformation": ["/corpus_forms/forms.pure", 5, 1, 5, 7, 8, 1]
+    },
+    {
+      "path": "corpus::forms::Least",
+      "classifier": "corpus::forms::Thing",
+      "sourceInformation": ["/corpus_forms/forms.pure", 40000, 1, 40000, 7, 40001, 1]
+    },
+    {
+      "path": "corpus::forms::Values",
+      "classifier": "corpus::forms::Thing",
+      "sourceInformation": ["/corpus_forms/forms.pure", 1, 1, 1, 7, 4, 1]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_forms.psr": {
+  "kind": "sourceMetadata",
+  "module": "corpus_forms",
+  "sources": [
+    {
+      "sourceId": "/corpus_forms/forms.pure",
+      "sections": [
+        {
+          "parser": "Pure",
+          "elements": [
+            "corpus::forms::Values",
+            "corpus::forms::Instances"
+          ]
+        },
+        {
+          "parser": "Other",
+          "elements": []
+        },
+        {
+          "parser": "Pure",
+          "elements": [
+            "corpus::forms::Least"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "/corpus_forms/nothing.pure",
+      "sections": []
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_forms.pxr": {
+  "kind": "externalReferences",
+  "module": "corpus_forms",
+  "referenceIdVersion": 1,
+  "elements": [
+    {
+      "path": "corpus::forms::Instances",
+      "references": [
+        "corpus::forms::Part",
+        "corpus::forms::Thing"
+      ]
+    },
+    {
+      "path": "corpus::forms::Least",
+      "references": []
+    },
+    {
+      "path": "corpus::forms::Values",
+      "references": [
+        "Root",
+        "corpus",
+        "corpus::forms::Other.children[id='\\uD802\\uDF00'].x",
+        "corpus::forms::Other.values[0]"
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_forms/Root.pbr": {
+  "kind": "elementBackReferences",
+  "path": "Root",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "referenceId": "Root",
+      "backReferences": [
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Values",
+            "property": "externals",
+            "offset": 0
+          }
+        }
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_forms/corpus/forms/Thing.pbr": {
+  "kind": "elementBackReferences",
+  "path": "corpus::forms::Thing",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "referenceId": "corpus::forms::Thing",
+      "backReferences": [
+        {
+          "application": "corpus::forms::f_.expressionSequence[0]"
+        },
+        {
+          "application": "corpus::forms::g_.expressionSequence[0]"
+        },
+        {
+          "modelElement": "corpus::forms::Least"
+        },
+        {
+          "propertyFromAssociation": "corpus::forms::Link.properties['a']"
+        },
+        {
+          "qualifiedPropertyFromAssociation": "corpus::forms::Link.qualifiedProperties[id='a()']"
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "a",
+            "offset": 0
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "a",
+            "offset": 0,
+            "sourceInformation": ["/corpus_forms/forms.pure", 1, 1, 1, 1, 1, 1]
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "a",
+            "offset": 0,
+            "sourceInformation": ["/corpus_forms/forms.pure", 1, 1, 1, 1, 1, 200]
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "a",
+            "offset": 1
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "a",
+            "offset": 2
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "a",
+            "offset": 10
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "a",
+            "offset": 128
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "a",
+            "offset": 32768
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Least",
+            "property": "b",
+            "offset": 0
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::forms::Values",
+            "property": "a",
+            "offset": 0
+          }
+        },
+        {
+          "specialization": "corpus::forms::Least.generalizations[0]"
+        }
+      ]
+    },
+    {
+      "referenceId": "corpus::forms::Thing.properties['booleans']",
+      "backReferences": [
+        {
+          "application": "corpus::forms::f_.expressionSequence[0]"
+        }
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/root.pbr": {
+  "kind": "backReferenceIndex",
+  "module": "root",
+  "elements": []
+},
+"org/finos/legend/pure/module/root.pfn": {
+  "kind": "functionNames",
+  "module": "root",
+  "functionNames": []
+},
+"org/finos/legend/pure/module/root.pmf": {
+  "kind": "manifest",
+  "module": "root",
+  "dependencies": [],
+  "elements": [
+    {
+      "path": "Root",
+      "classifier": "Package",
+      "sourceInformation": ["top.pure", 1, 1, 1, 10, 1, 13]
+    }
+  ]
+},
+"org/finos/legend/pure/module/root.psr": {
+  "kind": "sourceMetadata",
+  "module": "root",
+  "sources": [
+    {
+      "sourceId": "/other.pure",
+      "sections": []
+    },
+    {
+      "sourceId": "top.pure",
+      "sections": [
+        {
+          "parser": "Pure",
+          "elements": [
+            "Root"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/root.pxr": {
+  "kind": "externalReferences",
+  "module": "root",
+  "referenceIdVersion": 1,
+  "elements": []
+}
+}

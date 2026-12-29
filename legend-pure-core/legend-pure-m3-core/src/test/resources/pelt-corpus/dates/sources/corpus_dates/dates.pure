@@ -1,0 +1,97 @@
+// Copyright 2026 Goldman Sachs
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import corpus::dates::*;
+
+// Every precision of a date. The first two are Dates, the third a StrictDate, and the rest DateTimes
+function corpus::dates::precisions():Date[*]
+{
+  [
+    %2026,
+    %2026-11,
+    %2026-11-20,
+    %2026-11-20T13,
+    %2026-11-20T13:05,
+    %2026-11-20T13:05:09,
+    %2026-11-20T13:05:09.1,
+    %2026-11-20T13:05:09.120,
+    %2026-11-20T13:05:09.000,
+    %2026-11-20T13:05:09.123456789,
+    %2026-11-20T13:05:09.12345678901234567890
+  ]
+}
+
+// A time zone changes the date to UTC
+function corpus::dates::timeZones():DateTime[*]
+{
+  [
+    %2026-11-20T13:05+0000,
+    %2026-11-20T13:05:09-0500,
+    %2026-11-20T03:05:09.120+0530,
+    %2026-12-31T23:30-0100
+  ]
+}
+
+function corpus::dates::years():Date[*]
+{
+  [
+    %0,
+    %1,
+    %99,
+    %0099,
+    %1582-10-15,
+    %2024-02-29,
+    %9999-12-31,
+    %10000-01-01,
+    %123456,
+    %-1,
+    %-44-03-15
+  ]
+}
+
+function corpus::dates::times():StrictTime[*]
+{
+  [
+    %00:00,
+    %08:30,
+    %08:30:15,
+    %8:3:5,
+    %23:59:59.999,
+    %23:59:59.0,
+    %23:59:59.12345678901234567890
+  ]
+}
+
+Class <<temporal.businesstemporal>> corpus::dates::Business
+{
+  processing : Processing[*];
+}
+
+Class <<temporal.processingtemporal>> corpus::dates::Processing
+{
+  bitemporal : Bitemporal[*];
+}
+
+Class <<temporal.bitemporal>> corpus::dates::Bitemporal
+{
+  business : Business[0..1];
+}
+
+function corpus::dates::latest(b:Business[1]):Any[*]
+{
+  Business.all(%latest);
+  Business.all(%2026-11-20);
+  Bitemporal.all(%latest, %2026-11-20T13:05);
+  $b.processing(%latest).bitemporal(%latest, %latest);
+}

@@ -25,16 +25,10 @@ import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.serialization.compiler.PeltFileType;
 import org.finos.legend.pure.m3.serialization.compiler.PureCompilerSerializer;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializer;
-import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElement;
 import org.finos.legend.pure.m3.serialization.compiler.element.SerializableConcreteElementGenerator;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ElementBackReferenceMetadata;
-import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleBackReferenceIndex;
-import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleExternalReferenceMetadata;
-import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleFunctionNameMetadata;
-import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleManifest;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadataGenerator;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadataSerializer;
-import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleSourceMetadata;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProvider;
 import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdProviders;
 import org.finos.legend.pure.m3.serialization.runtime.PureRuntime;
@@ -64,6 +58,7 @@ public class PeltFileChecker
     private final ConcreteElementSerializer elementSerializer;
     private final ModuleMetadataSerializer moduleSerializer;
     private final PeltFileReader reader;
+    private final PeltFileEncoder encoder;
 
     private PeltFileChecker(PureRuntime runtime)
     {
@@ -75,6 +70,7 @@ public class PeltFileChecker
         this.elementSerializer = ConcreteElementSerializer.builder(this.processorSupport).withLoadedExtensions().withReferenceIdProviders(referenceIdProviders).build();
         this.moduleSerializer = ModuleMetadataSerializer.builder().withLoadedExtensions().build();
         this.reader = PeltFileReader.builder().withSerializers(this.elementSerializer.getDeserializer(), this.moduleSerializer).build();
+        this.encoder = new PeltFileEncoder(this.elementSerializer, this.moduleSerializer);
     }
 
     /**
@@ -118,7 +114,7 @@ public class PeltFileChecker
         serializeAll().forEachKeyValue((name, bytes) ->
         {
             PeltFile file = this.reader.read(bytes);
-            Assert.assertArrayEquals(name, bytes, encode(file));
+            Assert.assertArrayEquals(name, bytes, this.encoder.encode(file.getContent(), file.getVersion()));
             files.put(name, file);
         });
         for (String module : expectedModules)
@@ -220,55 +216,6 @@ public class PeltFileChecker
             throw new UncheckedIOException(e);
         }
         return files;
-    }
-
-    private byte[] encode(PeltFile file)
-    {
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        int version = file.getVersion();
-        switch (file.getType())
-        {
-            case ELEMENT:
-            {
-                this.elementSerializer.serialize(stream, (SerializableConcreteElement) file.getContent(), version);
-                break;
-            }
-            case MODULE_MANIFEST:
-            {
-                this.moduleSerializer.serializeManifest(stream, (ModuleManifest) file.getContent(), version);
-                break;
-            }
-            case MODULE_SOURCE_METADATA:
-            {
-                this.moduleSerializer.serializeSourceMetadata(stream, (ModuleSourceMetadata) file.getContent(), version);
-                break;
-            }
-            case MODULE_EXTERNAL_REFERENCE_METADATA:
-            {
-                this.moduleSerializer.serializeExternalReferenceMetadata(stream, (ModuleExternalReferenceMetadata) file.getContent(), version);
-                break;
-            }
-            case ELEMENT_BACK_REFERENCE_METADATA:
-            {
-                this.moduleSerializer.serializeBackReferenceMetadata(stream, (ElementBackReferenceMetadata) file.getContent(), version);
-                break;
-            }
-            case MODULE_BACK_REFERENCE_INDEX:
-            {
-                this.moduleSerializer.serializeBackReferenceIndex(stream, (ModuleBackReferenceIndex) file.getContent(), version);
-                break;
-            }
-            case MODULE_FUNCTION_NAME_METADATA:
-            {
-                this.moduleSerializer.serializeFunctionNameMetadata(stream, (ModuleFunctionNameMetadata) file.getContent(), version);
-                break;
-            }
-            default:
-            {
-                throw new IllegalStateException("Unhandled PELT file type: " + file.getType());
-            }
-        }
-        return stream.toByteArray();
     }
 
     private static byte[] readBytes(InputStream stream) throws IOException

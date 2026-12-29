@@ -1,0 +1,2167 @@
+{
+"corpus/lines/crlf.pelt": {
+  "kind": "element",
+  "path": "corpus::lines::crlf",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "crlf",
+      "classifier": "meta::pure::metamodel::type::Class",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 17, 1, 17, 22, 21, 1],
+      "referenceId": "corpus::lines::crlf",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "classifierGenericType",
+          "sourceType": "meta::pure::metamodel::type::Any",
+          "values": [
+            {"internal": 1}
+          ]
+        },
+        {
+          "name": "generalizations",
+          "sourceType": "meta::pure::metamodel::type::Type",
+          "values": [
+            {"internal": 2}
+          ]
+        },
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::type::Type",
+          "values": [
+            {"String": "crlf"}
+          ]
+        },
+        {
+          "name": "package",
+          "sourceType": "meta::pure::metamodel::PackageableElement",
+          "values": [
+            {"external": "corpus::lines"}
+          ]
+        },
+        {
+          "name": "properties",
+          "sourceType": "meta::pure::metamodel::type::Class",
+          "values": [
+            {"internal": 3},
+            {"internal": 4}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 16},
+            {"internal": 17}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 17, 1, 17, 22, 21, 1],
+      "referenceId": "corpus::lines::crlf.classifierGenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::type::Class"}
+          ]
+        },
+        {
+          "name": "typeArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 5}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::relationship::Generalization",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 17, 1, 17, 22, 21, 1],
+      "referenceId": "corpus::lines::crlf.generalizations[0]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "general",
+          "sourceType": "meta::pure::metamodel::relationship::Generalization",
+          "values": [
+            {"internal": 6}
+          ]
+        },
+        {
+          "name": "specific",
+          "sourceType": "meta::pure::metamodel::relationship::Generalization",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "name",
+      "classifier": "meta::pure::metamodel::function::property::Property",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 19, 3, 19, 3, 19, 19],
+      "referenceId": "corpus::lines::crlf.properties['name']",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "aggregation",
+          "sourceType": "meta::pure::metamodel::function::property::Property",
+          "values": [
+            {"external": "meta::pure::metamodel::function::property::AggregationKind.values['None']"}
+          ]
+        },
+        {
+          "name": "classifierGenericType",
+          "sourceType": "meta::pure::metamodel::type::Any",
+          "values": [
+            {"internal": 7}
+          ]
+        },
+        {
+          "name": "genericType",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"internal": 8}
+          ]
+        },
+        {
+          "name": "multiplicity",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::PureOne"}
+          ]
+        },
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::function::Function",
+          "values": [
+            {"String": "name"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "classifier": "meta::pure::metamodel::function::property::Property",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 20, 3, 20, 3, 20, 21],
+      "referenceId": "corpus::lines::crlf.properties['value']",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "aggregation",
+          "sourceType": "meta::pure::metamodel::function::property::Property",
+          "values": [
+            {"external": "meta::pure::metamodel::function::property::AggregationKind.values['None']"}
+          ]
+        },
+        {
+          "name": "classifierGenericType",
+          "sourceType": "meta::pure::metamodel::type::Any",
+          "values": [
+            {"internal": 9}
+          ]
+        },
+        {
+          "name": "genericType",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"internal": 10}
+          ]
+        },
+        {
+          "name": "multiplicity",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::PureOne"}
+          ]
+        },
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::function::Function",
+          "values": [
+            {"String": "value"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 17, 1, 17, 22, 21, 1],
+      "referenceId": "corpus::lines::crlf.generalizations[0].general",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::type::Any"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 19, 3, 19, 3, 19, 19],
+      "referenceId": "corpus::lines::crlf.properties['name'].classifierGenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "multiplicityArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::PureOne"}
+          ]
+        },
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::function::property::Property"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 18}
+          ]
+        },
+        {
+          "name": "typeArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 11},
+            {"internal": 12}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 19, 10, 19, 10, 19, 15],
+      "referenceId": "corpus::lines::crlf.properties['name'].genericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "String"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 20, 3, 20, 3, 20, 21],
+      "referenceId": "corpus::lines::crlf.properties['value'].classifierGenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "multiplicityArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::PureOne"}
+          ]
+        },
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::function::property::Property"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 19}
+          ]
+        },
+        {
+          "name": "typeArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 13},
+            {"internal": 14}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 20, 11, 20, 11, 20, 17],
+      "referenceId": "corpus::lines::crlf.properties['value'].genericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "Integer"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 19, 3, 19, 3, 19, 19],
+      "referenceId": "corpus::lines::crlf.properties['name'].classifierGenericType.typeArguments[0]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 15}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 20}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 19, 10, 19, 10, 19, 15],
+      "referenceId": "corpus::lines::crlf.properties['name'].classifierGenericType.typeArguments[1]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "String"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 21}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 20, 3, 20, 3, 20, 21],
+      "referenceId": "corpus::lines::crlf.properties['value'].classifierGenericType.typeArguments[0]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 15}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 22}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 20, 11, 20, 11, 20, 17],
+      "referenceId": "corpus::lines::crlf.properties['value'].classifierGenericType.typeArguments[1]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "Integer"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 23}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::import::ImportStub",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 17, 22, 17, 22, 17, 25],
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "idOrPath",
+          "sourceType": "meta::pure::metamodel::import::ImportStub",
+          "values": [
+            {"String": "corpus::lines::crlf"}
+          ]
+        },
+        {
+          "name": "importGroup",
+          "sourceType": "meta::pure::metamodel::import::ImportStub",
+          "values": [
+            {"external": "system::imports::import__corpus_line_endings_crlf_pure_1"}
+          ]
+        },
+        {
+          "name": "resolvedNode",
+          "sourceType": "meta::pure::metamodel::import::ImportStub",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 11}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "rawType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 13}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "rawType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 3}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "classifierGenericType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 4}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "classifierGenericType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 7}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "1"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 7}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 9}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "1"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 9}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    }
+  ]
+},
+"corpus/lines/crlfText__String_MANY_.pelt": {
+  "kind": "element",
+  "path": "corpus::lines::crlfText__String_MANY_",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "crlfText__String_MANY_",
+      "classifier": "meta::pure::metamodel::function::ConcreteFunctionDefinition",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 23, 1, 23, 25, 32, 1],
+      "referenceId": "corpus::lines::crlfText__String_MANY_",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "classifierGenericType",
+          "sourceType": "meta::pure::metamodel::type::Any",
+          "values": [
+            {"internal": 1}
+          ]
+        },
+        {
+          "name": "expressionSequence",
+          "sourceType": "meta::pure::metamodel::function::FunctionDefinition",
+          "values": [
+            {"internal": 2}
+          ]
+        },
+        {
+          "name": "functionName",
+          "sourceType": "meta::pure::metamodel::function::Function",
+          "values": [
+            {"String": "crlfText"}
+          ]
+        },
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::ModelElement",
+          "values": [
+            {"String": "crlfText__String_MANY_"}
+          ]
+        },
+        {
+          "name": "package",
+          "sourceType": "meta::pure::metamodel::PackageableElement",
+          "values": [
+            {"external": "corpus::lines"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 23, 33, 23, 33, 23, 46],
+      "referenceId": "corpus::lines::crlfText__String_MANY_.classifierGenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::function::ConcreteFunctionDefinition"}
+          ]
+        },
+        {
+          "name": "typeArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::valuespecification::InstanceValue",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 25, 3, 25, 3, 31, 3],
+      "referenceId": "corpus::lines::crlfText__String_MANY_.expressionSequence[0]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "genericType",
+          "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
+          "values": [
+            {"internal": 4}
+          ]
+        },
+        {
+          "name": "multiplicity",
+          "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
+          "values": [
+            {"internal": 5}
+          ]
+        },
+        {
+          "name": "usageContext",
+          "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
+          "values": [
+            {"internal": 6}
+          ]
+        },
+        {
+          "name": "values",
+          "sourceType": "meta::pure::metamodel::valuespecification::InstanceValue",
+          "values": [
+            {"String": "a string"},
+            {"String": "a string\n  of two lines\n"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 23, 33, 23, 33, 23, 46],
+      "referenceId": "corpus::lines::crlfText__String_MANY_.classifierGenericType.typeArguments[0]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 7}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 25, 3, 25, 3, 31, 3],
+      "referenceId": "corpus::lines::crlfText__String_MANY_.expressionSequence[0].genericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "String"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::multiplicity::Multiplicity",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "lowerBound",
+          "sourceType": "meta::pure::metamodel::multiplicity::Multiplicity",
+          "values": [
+            {"internal": 8}
+          ]
+        },
+        {
+          "name": "upperBound",
+          "sourceType": "meta::pure::metamodel::multiplicity::Multiplicity",
+          "values": [
+            {"internal": 9}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::valuespecification::ExpressionSequenceValueSpecificationContext",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "functionDefinition",
+          "sourceType": "meta::pure::metamodel::valuespecification::ExpressionSequenceValueSpecificationContext",
+          "values": [
+            {"internal": 0}
+          ]
+        },
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecificationContext",
+          "values": [
+            {"Integer": "0"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::FunctionType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 23, 33, 23, 33, 23, 46],
+      "referenceId": "corpus::lines::crlfText__String_MANY_.classifierGenericType.typeArguments[0].rawType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "function",
+          "sourceType": "meta::pure::metamodel::type::FunctionType",
+          "values": [
+            {"internal": 0}
+          ]
+        },
+        {
+          "name": "returnMultiplicity",
+          "sourceType": "meta::pure::metamodel::type::FunctionType",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::ZeroMany"}
+          ]
+        },
+        {
+          "name": "returnType",
+          "sourceType": "meta::pure::metamodel::type::FunctionType",
+          "values": [
+            {"internal": 10}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::multiplicity::MultiplicityValue",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "value",
+          "sourceType": "meta::pure::metamodel::multiplicity::MultiplicityValue",
+          "values": [
+            {"Integer": "2"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::multiplicity::MultiplicityValue",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "value",
+          "sourceType": "meta::pure::metamodel::multiplicity::MultiplicityValue",
+          "values": [
+            {"Integer": "2"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 23, 38, 23, 38, 23, 43],
+      "referenceId": "corpus::lines::crlfText__String_MANY_.classifierGenericType.typeArguments[0].rawType.returnType",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "String"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 11}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 7}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "returnType"}
+          ]
+        }
+      ]
+    }
+  ]
+},
+"corpus/lines/lf.pelt": {
+  "kind": "element",
+  "path": "corpus::lines::lf",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "lf",
+      "classifier": "meta::pure::metamodel::type::Class",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 17, 1, 17, 22, 21, 1],
+      "referenceId": "corpus::lines::lf",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "classifierGenericType",
+          "sourceType": "meta::pure::metamodel::type::Any",
+          "values": [
+            {"internal": 1}
+          ]
+        },
+        {
+          "name": "generalizations",
+          "sourceType": "meta::pure::metamodel::type::Type",
+          "values": [
+            {"internal": 2}
+          ]
+        },
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::type::Type",
+          "values": [
+            {"String": "lf"}
+          ]
+        },
+        {
+          "name": "package",
+          "sourceType": "meta::pure::metamodel::PackageableElement",
+          "values": [
+            {"external": "corpus::lines"}
+          ]
+        },
+        {
+          "name": "properties",
+          "sourceType": "meta::pure::metamodel::type::Class",
+          "values": [
+            {"internal": 3},
+            {"internal": 4}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 16},
+            {"internal": 17}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 17, 1, 17, 22, 21, 1],
+      "referenceId": "corpus::lines::lf.classifierGenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::type::Class"}
+          ]
+        },
+        {
+          "name": "typeArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 5}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::relationship::Generalization",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 17, 1, 17, 22, 21, 1],
+      "referenceId": "corpus::lines::lf.generalizations[0]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "general",
+          "sourceType": "meta::pure::metamodel::relationship::Generalization",
+          "values": [
+            {"internal": 6}
+          ]
+        },
+        {
+          "name": "specific",
+          "sourceType": "meta::pure::metamodel::relationship::Generalization",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "name",
+      "classifier": "meta::pure::metamodel::function::property::Property",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 19, 3, 19, 3, 19, 19],
+      "referenceId": "corpus::lines::lf.properties['name']",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "aggregation",
+          "sourceType": "meta::pure::metamodel::function::property::Property",
+          "values": [
+            {"external": "meta::pure::metamodel::function::property::AggregationKind.values['None']"}
+          ]
+        },
+        {
+          "name": "classifierGenericType",
+          "sourceType": "meta::pure::metamodel::type::Any",
+          "values": [
+            {"internal": 7}
+          ]
+        },
+        {
+          "name": "genericType",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"internal": 8}
+          ]
+        },
+        {
+          "name": "multiplicity",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::PureOne"}
+          ]
+        },
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::function::Function",
+          "values": [
+            {"String": "name"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "value",
+      "classifier": "meta::pure::metamodel::function::property::Property",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 20, 3, 20, 3, 20, 21],
+      "referenceId": "corpus::lines::lf.properties['value']",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "aggregation",
+          "sourceType": "meta::pure::metamodel::function::property::Property",
+          "values": [
+            {"external": "meta::pure::metamodel::function::property::AggregationKind.values['None']"}
+          ]
+        },
+        {
+          "name": "classifierGenericType",
+          "sourceType": "meta::pure::metamodel::type::Any",
+          "values": [
+            {"internal": 9}
+          ]
+        },
+        {
+          "name": "genericType",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"internal": 10}
+          ]
+        },
+        {
+          "name": "multiplicity",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::PureOne"}
+          ]
+        },
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::function::Function",
+          "values": [
+            {"String": "value"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::function::property::AbstractProperty",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 17, 1, 17, 22, 21, 1],
+      "referenceId": "corpus::lines::lf.generalizations[0].general",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::type::Any"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 19, 3, 19, 3, 19, 19],
+      "referenceId": "corpus::lines::lf.properties['name'].classifierGenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "multiplicityArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::PureOne"}
+          ]
+        },
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::function::property::Property"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 18}
+          ]
+        },
+        {
+          "name": "typeArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 11},
+            {"internal": 12}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 19, 10, 19, 10, 19, 15],
+      "referenceId": "corpus::lines::lf.properties['name'].genericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "String"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 20, 3, 20, 3, 20, 21],
+      "referenceId": "corpus::lines::lf.properties['value'].classifierGenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "multiplicityArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::PureOne"}
+          ]
+        },
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::function::property::Property"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 19}
+          ]
+        },
+        {
+          "name": "typeArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 13},
+            {"internal": 14}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 20, 11, 20, 11, 20, 17],
+      "referenceId": "corpus::lines::lf.properties['value'].genericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "Integer"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 19, 3, 19, 3, 19, 19],
+      "referenceId": "corpus::lines::lf.properties['name'].classifierGenericType.typeArguments[0]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 15}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 20}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 19, 10, 19, 10, 19, 15],
+      "referenceId": "corpus::lines::lf.properties['name'].classifierGenericType.typeArguments[1]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "String"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 21}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 20, 3, 20, 3, 20, 21],
+      "referenceId": "corpus::lines::lf.properties['value'].classifierGenericType.typeArguments[0]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 15}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 22}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 20, 11, 20, 11, 20, 17],
+      "referenceId": "corpus::lines::lf.properties['value'].classifierGenericType.typeArguments[1]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "Integer"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 23}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::import::ImportStub",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 17, 22, 17, 22, 17, 23],
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "idOrPath",
+          "sourceType": "meta::pure::metamodel::import::ImportStub",
+          "values": [
+            {"String": "corpus::lines::lf"}
+          ]
+        },
+        {
+          "name": "importGroup",
+          "sourceType": "meta::pure::metamodel::import::ImportStub",
+          "values": [
+            {"external": "system::imports::import__corpus_line_endings_lf_pure_1"}
+          ]
+        },
+        {
+          "name": "resolvedNode",
+          "sourceType": "meta::pure::metamodel::import::ImportStub",
+          "values": [
+            {"internal": 0}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 11}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "rawType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 13}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "rawType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 3}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "classifierGenericType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 4}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "classifierGenericType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 7}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "1"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 7}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 9}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "1"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 9}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    }
+  ]
+},
+"corpus/lines/lfText__String_MANY_.pelt": {
+  "kind": "element",
+  "path": "corpus::lines::lfText__String_MANY_",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "lfText__String_MANY_",
+      "classifier": "meta::pure::metamodel::function::ConcreteFunctionDefinition",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 23, 1, 23, 25, 32, 1],
+      "referenceId": "corpus::lines::lfText__String_MANY_",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "classifierGenericType",
+          "sourceType": "meta::pure::metamodel::type::Any",
+          "values": [
+            {"internal": 1}
+          ]
+        },
+        {
+          "name": "expressionSequence",
+          "sourceType": "meta::pure::metamodel::function::FunctionDefinition",
+          "values": [
+            {"internal": 2}
+          ]
+        },
+        {
+          "name": "functionName",
+          "sourceType": "meta::pure::metamodel::function::Function",
+          "values": [
+            {"String": "lfText"}
+          ]
+        },
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::ModelElement",
+          "values": [
+            {"String": "lfText__String_MANY_"}
+          ]
+        },
+        {
+          "name": "package",
+          "sourceType": "meta::pure::metamodel::PackageableElement",
+          "values": [
+            {"external": "corpus::lines"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 23, 31, 23, 31, 23, 44],
+      "referenceId": "corpus::lines::lfText__String_MANY_.classifierGenericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "meta::pure::metamodel::function::ConcreteFunctionDefinition"}
+          ]
+        },
+        {
+          "name": "typeArguments",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 3}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::valuespecification::InstanceValue",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 25, 3, 25, 3, 31, 3],
+      "referenceId": "corpus::lines::lfText__String_MANY_.expressionSequence[0]",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "genericType",
+          "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
+          "values": [
+            {"internal": 4}
+          ]
+        },
+        {
+          "name": "multiplicity",
+          "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
+          "values": [
+            {"internal": 5}
+          ]
+        },
+        {
+          "name": "usageContext",
+          "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
+          "values": [
+            {"internal": 6}
+          ]
+        },
+        {
+          "name": "values",
+          "sourceType": "meta::pure::metamodel::valuespecification::InstanceValue",
+          "values": [
+            {"String": "a string"},
+            {"String": "a string\n  of two lines\n"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 23, 31, 23, 31, 23, 44],
+      "referenceId": "corpus::lines::lfText__String_MANY_.classifierGenericType.typeArguments[0]",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"internal": 7}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 25, 3, 25, 3, 31, 3],
+      "referenceId": "corpus::lines::lfText__String_MANY_.expressionSequence[0].genericType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "String"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::multiplicity::Multiplicity",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "lowerBound",
+          "sourceType": "meta::pure::metamodel::multiplicity::Multiplicity",
+          "values": [
+            {"internal": 8}
+          ]
+        },
+        {
+          "name": "upperBound",
+          "sourceType": "meta::pure::metamodel::multiplicity::Multiplicity",
+          "values": [
+            {"internal": 9}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::valuespecification::ExpressionSequenceValueSpecificationContext",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "functionDefinition",
+          "sourceType": "meta::pure::metamodel::valuespecification::ExpressionSequenceValueSpecificationContext",
+          "values": [
+            {"internal": 0}
+          ]
+        },
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecificationContext",
+          "values": [
+            {"Integer": "0"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::FunctionType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 23, 31, 23, 31, 23, 44],
+      "referenceId": "corpus::lines::lfText__String_MANY_.classifierGenericType.typeArguments[0].rawType",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "function",
+          "sourceType": "meta::pure::metamodel::type::FunctionType",
+          "values": [
+            {"internal": 0}
+          ]
+        },
+        {
+          "name": "returnMultiplicity",
+          "sourceType": "meta::pure::metamodel::type::FunctionType",
+          "values": [
+            {"external": "meta::pure::metamodel::multiplicity::ZeroMany"}
+          ]
+        },
+        {
+          "name": "returnType",
+          "sourceType": "meta::pure::metamodel::type::FunctionType",
+          "values": [
+            {"internal": 10}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::multiplicity::MultiplicityValue",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "value",
+          "sourceType": "meta::pure::metamodel::multiplicity::MultiplicityValue",
+          "values": [
+            {"Integer": "2"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::multiplicity::MultiplicityValue",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "value",
+          "sourceType": "meta::pure::metamodel::multiplicity::MultiplicityValue",
+          "values": [
+            {"Integer": "2"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::type::generics::GenericType",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 23, 36, 23, 36, 23, 41],
+      "referenceId": "corpus::lines::lfText__String_MANY_.classifierGenericType.typeArguments[0].rawType.returnType",
+      "compileStates": ["PROCESSED", "VALIDATED"],
+      "properties": [
+        {
+          "name": "rawType",
+          "sourceType": "meta::pure::metamodel::type::generics::GenericType",
+          "values": [
+            {"external": "String"}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 11}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 7}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "returnType"}
+          ]
+        }
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_line_endings.pbr": {
+  "kind": "backReferenceIndex",
+  "module": "corpus_line_endings",
+  "elements": [
+    "meta::pure::metamodel::function::property::Property"
+  ]
+},
+"org/finos/legend/pure/module/corpus_line_endings.pfn": {
+  "kind": "functionNames",
+  "module": "corpus_line_endings",
+  "functionNames": [
+    {
+      "name": "crlfText",
+      "functions": [
+        "corpus::lines::crlfText__String_MANY_"
+      ]
+    },
+    {
+      "name": "lfText",
+      "functions": [
+        "corpus::lines::lfText__String_MANY_"
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_line_endings.pmf": {
+  "kind": "manifest",
+  "module": "corpus_line_endings",
+  "dependencies": [
+    "platform"
+  ],
+  "elements": [
+    {
+      "path": "corpus::lines::crlf",
+      "classifier": "meta::pure::metamodel::type::Class",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 17, 1, 17, 22, 21, 1]
+    },
+    {
+      "path": "corpus::lines::crlfText__String_MANY_",
+      "classifier": "meta::pure::metamodel::function::ConcreteFunctionDefinition",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 23, 1, 23, 25, 32, 1]
+    },
+    {
+      "path": "corpus::lines::lf",
+      "classifier": "meta::pure::metamodel::type::Class",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 17, 1, 17, 22, 21, 1]
+    },
+    {
+      "path": "corpus::lines::lfText__String_MANY_",
+      "classifier": "meta::pure::metamodel::function::ConcreteFunctionDefinition",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 23, 1, 23, 25, 32, 1]
+    },
+    {
+      "path": "system::imports::import__corpus_line_endings_crlf_pure_1",
+      "classifier": "meta::pure::metamodel::import::ImportGroup",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "path": "system::imports::import__corpus_line_endings_lf_pure_1",
+      "classifier": "meta::pure::metamodel::import::ImportGroup",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 0, 0, 0, 0, 0, 0]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_line_endings.psr": {
+  "kind": "sourceMetadata",
+  "module": "corpus_line_endings",
+  "sources": [
+    {
+      "sourceId": "/corpus_line_endings/crlf.pure",
+      "sections": [
+        {
+          "parser": "Pure",
+          "elements": [
+            "corpus::lines::crlf",
+            "corpus::lines::crlfText__String_MANY_"
+          ]
+        }
+      ]
+    },
+    {
+      "sourceId": "/corpus_line_endings/lf.pure",
+      "sections": [
+        {
+          "parser": "Pure",
+          "elements": [
+            "corpus::lines::lf",
+            "corpus::lines::lfText__String_MANY_"
+          ]
+        }
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_line_endings.pxr": {
+  "kind": "externalReferences",
+  "module": "corpus_line_endings",
+  "referenceIdVersion": 1,
+  "elements": [
+    {
+      "path": "corpus::lines::crlf",
+      "references": [
+        "Integer",
+        "String",
+        "corpus::lines",
+        "meta::pure::metamodel::function::property::AggregationKind.values['None']",
+        "meta::pure::metamodel::function::property::Property",
+        "meta::pure::metamodel::multiplicity::PureOne",
+        "meta::pure::metamodel::type::Any",
+        "meta::pure::metamodel::type::Class"
+      ]
+    },
+    {
+      "path": "corpus::lines::crlfText__String_MANY_",
+      "references": [
+        "String",
+        "corpus::lines",
+        "meta::pure::metamodel::function::ConcreteFunctionDefinition",
+        "meta::pure::metamodel::multiplicity::ZeroMany"
+      ]
+    },
+    {
+      "path": "corpus::lines::lf",
+      "references": [
+        "Integer",
+        "String",
+        "corpus::lines",
+        "meta::pure::metamodel::function::property::AggregationKind.values['None']",
+        "meta::pure::metamodel::function::property::Property",
+        "meta::pure::metamodel::multiplicity::PureOne",
+        "meta::pure::metamodel::type::Any",
+        "meta::pure::metamodel::type::Class"
+      ]
+    },
+    {
+      "path": "corpus::lines::lfText__String_MANY_",
+      "references": [
+        "String",
+        "corpus::lines",
+        "meta::pure::metamodel::function::ConcreteFunctionDefinition",
+        "meta::pure::metamodel::multiplicity::ZeroMany"
+      ]
+    },
+    {
+      "path": "system::imports::import__corpus_line_endings_crlf_pure_1",
+      "references": [
+        "system::imports"
+      ]
+    },
+    {
+      "path": "system::imports::import__corpus_line_endings_lf_pure_1",
+      "references": [
+        "system::imports"
+      ]
+    }
+  ]
+},
+"org/finos/legend/pure/module/corpus_line_endings/meta/pure/metamodel/function/property/Property.pbr": {
+  "kind": "elementBackReferences",
+  "path": "meta::pure::metamodel::function::property::Property",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "referenceId": "meta::pure::metamodel::function::property::Property",
+      "backReferences": [
+        {
+          "referenceUsage": {
+            "owner": "corpus::lines::crlf.properties['name'].classifierGenericType",
+            "property": "rawType",
+            "offset": 0
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::lines::crlf.properties['value'].classifierGenericType",
+            "property": "rawType",
+            "offset": 0
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::lines::lf.properties['name'].classifierGenericType",
+            "property": "rawType",
+            "offset": 0
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::lines::lf.properties['value'].classifierGenericType",
+            "property": "rawType",
+            "offset": 0
+          }
+        }
+      ]
+    }
+  ]
+},
+"system/imports/import__corpus_line_endings_crlf_pure_1.pelt": {
+  "kind": "element",
+  "path": "system::imports::import__corpus_line_endings_crlf_pure_1",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "import__corpus_line_endings_crlf_pure_1",
+      "classifier": "meta::pure::metamodel::import::ImportGroup",
+      "sourceInformation": ["/corpus_line_endings/crlf.pure", 0, 0, 0, 0, 0, 0],
+      "referenceId": "system::imports::import__corpus_line_endings_crlf_pure_1",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::ModelElement",
+          "values": [
+            {"String": "import__corpus_line_endings_crlf_pure_1"}
+          ]
+        },
+        {
+          "name": "package",
+          "sourceType": "meta::pure::metamodel::PackageableElement",
+          "values": [
+            {"external": "system::imports"}
+          ]
+        }
+      ]
+    }
+  ]
+},
+"system/imports/import__corpus_line_endings_lf_pure_1.pelt": {
+  "kind": "element",
+  "path": "system::imports::import__corpus_line_endings_lf_pure_1",
+  "referenceIdVersion": 1,
+  "instances": [
+    {
+      "name": "import__corpus_line_endings_lf_pure_1",
+      "classifier": "meta::pure::metamodel::import::ImportGroup",
+      "sourceInformation": ["/corpus_line_endings/lf.pure", 0, 0, 0, 0, 0, 0],
+      "referenceId": "system::imports::import__corpus_line_endings_lf_pure_1",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "name",
+          "sourceType": "meta::pure::metamodel::ModelElement",
+          "values": [
+            {"String": "import__corpus_line_endings_lf_pure_1"}
+          ]
+        },
+        {
+          "name": "package",
+          "sourceType": "meta::pure::metamodel::PackageableElement",
+          "values": [
+            {"external": "system::imports"}
+          ]
+        }
+      ]
+    }
+  ]
+}
+}

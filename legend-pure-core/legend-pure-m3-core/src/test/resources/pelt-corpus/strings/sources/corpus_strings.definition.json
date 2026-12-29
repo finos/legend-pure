@@ -1,0 +1,5 @@
+{
+  "name": "corpus_strings",
+  "pattern": "corpus::strings(::.*)?",
+  "dependencies": ["platform"]
+}

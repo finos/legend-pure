@@ -1,0 +1,5 @@
+{
+  "name": "corpus_numbers",
+  "pattern": "corpus::numbers(::.*)?",
+  "dependencies": ["platform"]
+}
