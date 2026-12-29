@@ -328,7 +328,7 @@ Each value has one of these kinds:
 | StrictTime | a time |
 | String | a string |
 
-- **A date** has a year, from -2,147,483,648 to 2,147,483,647, and then, each only when the one before it is present,
+- **A date** has a year, from -999,999,999 to 999,999,999, and then, each only when the one before it is present,
   a month, a day, an hour, a minute, a second, and a subsecond. The month, day, hour, minute, and second are each
   from 0 to 127. The subsecond is a digit string of one or more digits.
 - **A time** has an hour and a minute, and then optionally a second, and then optionally a subsecond, with the same
