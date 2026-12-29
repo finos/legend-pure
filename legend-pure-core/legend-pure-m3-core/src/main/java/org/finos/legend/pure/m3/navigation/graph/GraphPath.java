@@ -1194,12 +1194,32 @@ public class GraphPath
             throw new IllegalArgumentException("Invalid GraphPath description '" + StringEscape.escape(description) + "': missing closing quote at for quote at index " + openQuote);
         }
         checkOnlyWhiteSpace(description, closeQuote + 1, closeBracket);
-        String key = StringEscape.unescape(description.substring(openQuote + 1, closeQuote));
+        String key = parseKey(description, openQuote + 1, closeQuote);
 
         int equals = nextIndexOf(description, '=', openBracket + 1, openQuote);
         checkOnlyWhiteSpace(description, ((equals == -1) ? openBracket : equals) + 1, openQuote);
         String keyProperty = (equals == -1) ? M3Properties.name : validateKeyProperty(trim(description, openBracket + 1, equals), description, validate);
         return new ToManyPropertyWithStringKeyEdge(property, keyProperty, key);
+    }
+
+    private static String parseKey(String description, int start, int end)
+    {
+        String escapedKey = description.substring(start, end);
+        String key;
+        try
+        {
+            key = StringEscape.unescape(escapedKey);
+        }
+        catch (IllegalArgumentException e)
+        {
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("invalid key at index ").append(start).toString(), e);
+        }
+        // unescape also accepts text that escape never writes, such as octal escapes and unescaped control characters
+        if (!StringEscape.escape(key).equals(escapedKey))
+        {
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("invalid key at index ").append(start).toString());
+        }
+        return key;
     }
 
     // Parsing helpers

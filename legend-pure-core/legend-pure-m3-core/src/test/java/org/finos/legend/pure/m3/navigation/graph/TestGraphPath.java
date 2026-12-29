@@ -993,6 +993,43 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
         Assert.assertEquals("a::B.p[2147483647]", GraphPath.parse("a::B.p[2147483647]").getDescription());
     }
 
+    @Test
+    public void testDoesNotParseInvalidKey()
+    {
+        // escapes of characters that need none
+        assertDoesNotParse("a::B.p['\\q']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\/']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\\"']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u0041']", "invalid key at index 8");
+
+        // octal escapes
+        assertDoesNotParse("a::B.p['\\0']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\101']", "invalid key at index 8");
+
+        // malformed Unicode escapes, and others than the one that is written
+        assertDoesNotParse("a::B.p['\\u']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u00E']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u00EG']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u-123']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u+00E9']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\uu00E9']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u00e9']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u000A']", "invalid key at index 8");
+
+        // characters that need an escape
+        assertDoesNotParse("a::B.p['\u00E9']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\uD802\uDF00']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['x\ny']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p[q='\t']", "invalid key at index 10");
+
+        // every character reads back from the text that is written for it
+        for (int i = 0; i <= Character.MAX_VALUE; i++)
+        {
+            GraphPath path = GraphPath.builder("a::B").addToManyPropertyValueWithName("p", "x" + (char) i + "y").build();
+            Assert.assertEquals(path, GraphPath.parse(path.getDescription()));
+        }
+    }
+
     private static void assertDoesNotParse(String description, String expectedReason)
     {
         IllegalArgumentException e = Assert.assertThrows(StringEscape.escape(description), IllegalArgumentException.class, () -> GraphPath.parse(description));
