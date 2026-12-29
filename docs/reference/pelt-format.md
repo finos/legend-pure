@@ -329,8 +329,10 @@ Each value has one of these kinds:
 | String | a string |
 
 - **A date** has a year, from -999,999,999 to 999,999,999, and then, each only when the one before it is present,
-  a month, a day, an hour, a minute, a second, and a subsecond. The month, day, hour, minute, and second are each
-  from 0 to 127. The subsecond is a digit string of one or more digits.
+  a month, a day, an hour, a minute, a second, and a subsecond. The month is from 1 to 12, and the day from 1 to the
+  last day of that month. The hour is from 0 to 23, and the minute and the second are each from 0 to 59. The subsecond
+  is a digit string of one or more digits. Months have their lengths in the Gregorian calendar, for the years before
+  its adoption too. There is a year 0, and a year is a leap year if 4 divides it, unless 100 does and 400 does not.
 - **A time** has an hour and a minute, and then optionally a second, and then optionally a subsecond, with the same
   ranges as in a date.
 - **A canonical numeral** writes a number in decimal, with no limit on its length, in this syntax:
