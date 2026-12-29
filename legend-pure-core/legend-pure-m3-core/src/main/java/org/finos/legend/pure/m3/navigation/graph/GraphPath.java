@@ -1188,14 +1188,25 @@ public class GraphPath
         {
             throw new IllegalArgumentException("Invalid GraphPath description '" + StringEscape.escape(description) + "': missing closing quote at for quote at index " + openQuote);
         }
+        checkOnlyWhiteSpace(description, closeQuote + 1, closeBracket);
         String key = StringEscape.unescape(description.substring(openQuote + 1, closeQuote));
 
         int equals = nextIndexOf(description, '=', openBracket + 1, openQuote);
+        checkOnlyWhiteSpace(description, ((equals == -1) ? openBracket : equals) + 1, openQuote);
         String keyProperty = (equals == -1) ? M3Properties.name : validateKeyProperty(trim(description, openBracket + 1, equals), description, validate);
         return new ToManyPropertyWithStringKeyEdge(property, keyProperty, key);
     }
 
     // Parsing helpers
+
+    private static void checkOnlyWhiteSpace(String description, int start, int end)
+    {
+        int index = nextNonWhiteSpace(description, start, end);
+        if (index != -1)
+        {
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("unexpected text at index ").append(index).toString());
+        }
+    }
 
     private static String trim(String string, int start, int end)
     {

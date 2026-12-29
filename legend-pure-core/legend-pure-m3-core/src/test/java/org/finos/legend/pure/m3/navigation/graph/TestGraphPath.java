@@ -936,6 +936,42 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
     }
 
     @Test
+    public void testDoesNotParseUnexpectedTextInBrackets()
+    {
+        assertDoesNotParse("a::B.p[x'k']", "unexpected text at index 7");
+        assertDoesNotParse("a::B.p[ x 'k']", "unexpected text at index 8");
+        assertDoesNotParse("a::B.p[3'k']", "unexpected text at index 7");
+        assertDoesNotParse("a::B.p['k'x]", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p['k' x ]", "unexpected text at index 11");
+        assertDoesNotParse("a::B.p['k''j']", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p['k'='j']", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p[q=x'k']", "unexpected text at index 9");
+        assertDoesNotParse("a::B.p[q= x 'k']", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p[q=r='k']", "unexpected text at index 9");
+        assertDoesNotParse("a::B.p[q=='k']", "unexpected text at index 9");
+        assertDoesNotParse("a::B.p[q='k'x]", "unexpected text at index 12");
+
+        // more than one pair of brackets
+        assertDoesNotParse("a::B.p[3]['k']", "unexpected text at index 7");
+        assertDoesNotParse("a::B.p['k'][3]", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p['k']['j']", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p[q='k']['j']", "unexpected text at index 12");
+
+        // whitespace is allowed
+        Assert.assertEquals("a::B.p['k']", GraphPath.parse("a::B.p[ 'k'\t]").getDescription());
+        Assert.assertEquals("a::B.p[q='k']", GraphPath.parse("a::B.p[ q\t=\n'k' ]").getDescription());
+
+        // brackets, quotes, and equals signs are allowed in keys
+        Assert.assertEquals("a::B.p['x\\'k\\'][3]=']", GraphPath.parse("a::B.p['x\\'k\\'][3]=']").getDescription());
+    }
+
+    private static void assertDoesNotParse(String description, String expectedReason)
+    {
+        IllegalArgumentException e = Assert.assertThrows(StringEscape.escape(description), IllegalArgumentException.class, () -> GraphPath.parse(description));
+        Assert.assertEquals("Invalid GraphPath description '" + StringEscape.escape(description) + "': " + expectedReason, e.getMessage());
+    }
+
+    @Test
     public void testStartNodePath()
     {
         Assert.assertEquals("start node path may not be null", Assert.assertThrows(NullPointerException.class, () -> GraphPath.builder().withStartNodePath(null)).getMessage());
