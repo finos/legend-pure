@@ -14,6 +14,8 @@
 
 package org.finos.legend.pure.m3.serialization.compiler.reference.v1;
 
+import org.finos.legend.pure.m3.navigation.M3Paths;
+import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
 import org.finos.legend.pure.m3.navigation.graph.GraphPath;
 import org.finos.legend.pure.m3.serialization.compiler.reference.AbstractReferenceIdResolver;
 import org.finos.legend.pure.m3.serialization.compiler.reference.InvalidReferenceIdException;
@@ -44,21 +46,7 @@ class ReferenceIdResolverV1 extends AbstractReferenceIdResolver
     {
         boolean debug = LOGGER.isDebugEnabled();
         long start = debug ? System.nanoTime() : 0L;
-        if (referenceId == null)
-        {
-            throw new InvalidReferenceIdException(null);
-        }
-
-        GraphPath graphPath;
-        try
-        {
-            graphPath = GraphPath.parse(referenceId);
-        }
-        catch (Exception e)
-        {
-            throw new InvalidReferenceIdException(referenceId, e);
-        }
-
+        GraphPath graphPath = parse(referenceId);
         try
         {
             CoreInstance result = graphPath.resolve(this.packagePathResolver);
@@ -72,6 +60,30 @@ class ReferenceIdResolverV1 extends AbstractReferenceIdResolver
         catch (Exception e)
         {
             throw new UnresolvableReferenceIdException(referenceId, e);
+        }
+    }
+
+    @Override
+    public String getElementPath(String referenceId)
+    {
+        String path = parse(referenceId).getStartNodePath();
+        // A graph path can also start from the root package as ::, though no id is written that way
+        return PackageableElement.DEFAULT_PATH_SEPARATOR.equals(path) ? M3Paths.Root : path;
+    }
+
+    private static GraphPath parse(String referenceId)
+    {
+        if (referenceId == null)
+        {
+            throw new InvalidReferenceIdException(null);
+        }
+        try
+        {
+            return GraphPath.parse(referenceId);
+        }
+        catch (Exception e)
+        {
+            throw new InvalidReferenceIdException(referenceId, e);
         }
     }
 }

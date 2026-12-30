@@ -37,5 +37,18 @@ public interface ReferenceIdResolver
      */
     CoreInstance resolveReference(String referenceId) throws InvalidReferenceIdException, UnresolvableReferenceIdException;
 
+    /**
+     * Get the path of the packageable element that the given id points into. This is the element that the id names, or
+     * else the element that the instance named by the id belongs to. For the root package, it is the package's name.
+     * <p>
+     * The path comes from the id alone. The id is not resolved, so there may be no such element or instance. If the id is
+     * invalid, the implementing class should throw an {@link InvalidReferenceIdException}.
+     *
+     * @param referenceId reference id
+     * @return path of the element that the id points into
+     * @throws InvalidReferenceIdException if the id is invalid
+     */
+    String getElementPath(String referenceId) throws InvalidReferenceIdException;
+
     CoreInstance resolvePackagePath(String packagePath);
 }

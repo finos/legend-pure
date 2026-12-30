@@ -25,6 +25,7 @@ import org.finos.legend.pure.m3.navigation.M3PropertyPaths;
 import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
 import org.finos.legend.pure.m3.navigation._package._Package;
 import org.finos.legend.pure.m3.navigation.graph.ResolvedGraphPath;
+import org.finos.legend.pure.m3.tools.ContainingElementIndex;
 import org.finos.legend.pure.m3.tools.GraphTools;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.SourceInformation;
@@ -106,6 +107,59 @@ public abstract class AbstractReferenceIdExtensionTest extends AbstractReference
                         Assert.assertThrows(ReferenceIdProvisionException.class, () -> this.provider.getReferenceId(instance));
                     }
                 });
+    }
+
+    @Test
+    public void testElementPaths()
+    {
+        ContainingElementIndex elementIndex = ContainingElementIndex.builder(processorSupport).withAllElements().build();
+        // The path must come from the id alone, so this resolver fails if it looks for anything in the graph
+        ReferenceIdResolver resolverWithoutGraph = extension.newResolver(path ->
+        {
+            throw new AssertionError("Tried to resolve '" + path + "'");
+        });
+        int[] counts = {0, 0};
+        GraphNodeIterable.builder()
+                .withStartingNodes(repository.getTopLevels())
+                .withKeyFilter((node, key) -> !M3PropertyPaths.BACK_REFERENCE_PROPERTY_PATHS.contains(node.getRealKeyByName(key)))
+                .build()
+                .forEach(instance ->
+                {
+                    if (this.provider.hasReferenceId(instance))
+                    {
+                        String id = this.provider.getReferenceId(instance);
+                        CoreInstance element = elementIndex.findContainingElement(instance);
+                        String elementPath = PackageableElement.getUserPathForPackageableElement(element);
+                        Assert.assertEquals(id, elementPath, resolverWithoutGraph.getElementPath(id));
+                        if (instance == element)
+                        {
+                            Assert.assertEquals(elementPath, id);
+                            counts[0]++;
+                        }
+                        else
+                        {
+                            Assert.assertNotEquals(elementPath, id);
+                            counts[1]++;
+                        }
+                    }
+                });
+        Assert.assertNotEquals(0, counts[0]);
+        Assert.assertNotEquals(0, counts[1]);
+    }
+
+    @Test
+    public void testElementPathsOfElementIds()
+    {
+        ReferenceIdResolver resolverWithoutGraph = extension.newResolver(path -> null);
+        Lists.fixedSize.with("Root", "Integer", "meta", "meta::pure::metamodel::type::Class", "no::such::Element")
+                .forEach(path -> Assert.assertEquals(path, resolverWithoutGraph.getElementPath(path)));
+    }
+
+    @Test
+    public void testElementPathOfInvalidId()
+    {
+        Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.getElementPath(null));
+        Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.getElementPath(""));
     }
 
     private boolean shouldHaveReferenceId(CoreInstance instance)
