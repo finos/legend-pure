@@ -215,6 +215,11 @@ legend-pure  (root aggregator, groupId: org.finos.legend.pure, version: 5.79.1-S
         └── legend-pure-runtime-java-extension-interpreted-store-relational
 ```
 
+Beside them, `legend-pure-pelt-conformance` publishes a zip file for testing implementations of the
+[PELT format](../reference/pelt-format.md). It has the
+[PELT corpus](../../legend-pure-core/legend-pure-m3-core/src/test/resources/pelt-corpus/README.md), and the
+sources and compiled files of legend-pure's own Pure modules. It has no code of its own.
+
 ### Module Naming Conventions
 
 | Prefix | Meaning |
