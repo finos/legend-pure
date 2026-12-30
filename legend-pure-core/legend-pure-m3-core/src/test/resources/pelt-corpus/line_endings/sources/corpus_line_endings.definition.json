@@ -1,0 +1,5 @@
+{
+  "name": "corpus_line_endings",
+  "pattern": "corpus::lines(::.*)?",
+  "dependencies": ["platform"]
+}

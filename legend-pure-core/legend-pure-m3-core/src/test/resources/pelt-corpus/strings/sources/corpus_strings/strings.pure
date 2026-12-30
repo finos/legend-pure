@@ -1,0 +1,163 @@
+// Copyright 2026 Goldman Sachs
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// Escapes, and the characters that JSON and reference IDs escape
+function corpus::strings::escapes():String[*]
+{
+  [
+    '',
+    ' ',
+    '\'',
+    '"',
+    '\\',
+    '\\u0041',
+    '\b\t\n\f\r',
+    '\u0000\u0001\u001F',
+    '\u007F\u0080\u009F',
+    'line one\nline two\r\nline three',
+    '{}[]():,;=%$#@!?&|<>*+-^`'
+  ]
+}
+
+// Characters of two, three, and four bytes in UTF-8. The last three are supplementary: U+10000, U+10B00, and U+10FFFF
+function corpus::strings::characters():String[*]
+{
+  [
+    '\u00E9',
+    '\u07FF',
+    '\u0800',
+    '\u20AC',
+    '\uE000',
+    '\uFEFF',
+    '\uFFFD',
+    '\uFFFF',
+    '\uD800\uDC00',
+    '\uD802\uDF00',
+    '\uDBFF\uDFFF',
+    'a\uD802\uDF00b\u00E9'
+  ]
+}
+
+// Strings whose order in the string index, where shorter strings come first, differs from other orders
+function corpus::strings::order():String[*]
+{
+  [
+    'zz',
+    '\uE000a',
+    'ab',
+    '\uD802\uDF00',
+    '\uFFFD',
+    'b',
+    '\uE000',
+    '\u00E9',
+    'a',
+    'B',
+    '\uD800\uDC00'
+  ]
+}
+
+// Strings that the string index writes by their parts, and ones that only look like them
+function corpus::strings::parts():String[*]
+{
+  [
+    '::',
+    'a::',
+    '::a',
+    'a::b',
+    'a::b::c',
+    ':::',
+    '::::',
+    'a:b',
+    'a::b/c',
+    '/',
+    '/a',
+    'a/',
+    'a/b',
+    '/a//b',
+    '//',
+    '/corpus_strings/strings.pure',
+    '.',
+    'x.y',
+    'x.',
+    '.y',
+    'a.b.c',
+    '..',
+    'x.y/z',
+    'import_',
+    'import_a',
+    'import_a_1',
+    'import_a_b_12',
+    'import',
+    'a_b',
+    'a[3]',
+    'a[03]',
+    'a[-1]',
+    'a[]',
+    '[3]',
+    'a[\'v\']',
+    'a[\'\']',
+    'a[k=\'v\']',
+    'a[k=\'\']',
+    'a[=\'v\']',
+    'x[\']',
+    '[\']',
+    'a[k=\']',
+    'a[v]',
+    'a[\'v\'',
+    'a[\'v\'].b[3]',
+    'a::b.c[\'d::e\']',
+    'a::b.c[k=\'d.e/f\'].g',
+    'a[b[3]]'
+  ]
+}
+
+// Strings that have fixed IDs in the string index
+function corpus::strings::special():String[*]
+{
+  [
+    'Boolean',
+    'Integer',
+    'String',
+    'Package',
+    'functions',
+    'meta',
+    'pure',
+    'children',
+    'values',
+    'meta::pure::metamodel::type::Any',
+    'meta::pure::metamodel::type::Class',
+    'meta::pure',
+    'Class',
+    'Root',
+    'root'
+  ]
+}
+
+// Numbers of UTF-8 bytes on both sides of the limits of one signed byte and one unsigned byte
+function corpus::strings::lengths():String[*]
+{
+  [
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    '\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9a',
+    '\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9\u00E9',
+    '\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC',
+    '\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20AC\u20ACa'
+  ]
+}
+
+// Keys of reference IDs with characters that must be escaped in them
+Class corpus::strings::Keys
+{
+}

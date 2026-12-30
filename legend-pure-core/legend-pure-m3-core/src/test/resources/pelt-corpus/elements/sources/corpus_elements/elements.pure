@@ -1,0 +1,123 @@
+// Copyright 2026 Goldman Sachs
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import corpus::elements::*;
+import corpus::elements::other::*;
+
+Profile corpus::elements::Labels
+{
+  stereotypes : [first, second];
+  tags : [note, link];
+}
+
+'''
+A class with documentation
+'''
+Class <<Labels.first, Labels.second>> {Labels.note = 'one', Labels.note = 'two' + ' and three'} corpus::elements::Person extends Named
+[
+  $this.age->isEmpty() || ($this.age->toOne() >= 0),
+  hasName : $this.name->length() > 0,
+  complete
+  (
+    ~owner : Global
+    ~externalId : 'person/1'
+    ~function : $this.name != 'x'
+    ~enforcementLevel : Warn
+    ~message : 'bad name: ' + $this.name
+  )
+]
+{
+  <<Labels.first>> {Labels.link = 'here'} age : Integer[0..1];
+  nicknames : String[1..*] = ['a', 'b'];
+  color : Color[1] = Color.RED;
+  (shared) address : Address[*];
+  isOlderThan(other : Person[1])
+  {
+    let mine = $this.age->toOne();
+    $mine > $other.age->toOne();
+  } : Boolean[1];
+  greeting()
+  {
+    'Hello, ' + $this.name
+  } : String[1];
+}
+
+Class corpus::elements::Named
+{
+  name : String[1];
+}
+
+Class corpus::elements::Address
+{
+  street : String[1];
+}
+
+Association corpus::elements::Residence
+{
+  residents : Person[*];
+  homes : Address[0..1];
+  residentNamed(name : String[1])
+  {
+    $this.residents->filter(p | $p.name == $name)
+  } : Person[*];
+}
+
+Enum <<Labels.second>> corpus::elements::Color
+{
+  RED,
+  {Labels.note = 'the second'} GREEN,
+  BLUE
+}
+
+Measure corpus::elements::Length
+{
+  *Meter : x -> $x;
+  Kilometer : x -> $x * 1000;
+}
+
+Measure corpus::elements::Shoe
+{
+  EU;
+  US;
+}
+
+Primitive corpus::elements::Bounded(low : Integer[1], high : Integer[1]) extends Integer
+[
+  $this >= $low,
+  $this <= $high
+]
+
+Class corpus::elements::Rated
+{
+  rating : Bounded(1, 5)[1];
+  length : Length~Kilometer[1];
+}
+
+Class corpus::elements::Holder<T, U | m, n>
+{
+  first : T[m];
+  second : U[n];
+  function : Function<{T[1], U[*] -> Boolean[1]}>[0..1];
+}
+
+Class corpus::elements::StringHolder extends Holder<String, Pair<Integer, Color> | 1, 0..1>
+{
+}
+
+Class corpus::elements::Summary projects Person
+{
+  +[name, age]
+}
+
+native function corpus::elements::unimplemented<T | m>(values : T[m], function : Function<{T[1] -> Boolean[1]}>[1]) : T[m];

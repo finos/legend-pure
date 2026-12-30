@@ -1,0 +1,5 @@
+{
+  "name": "corpus_base",
+  "pattern": "corpus::(base|shared)(::.*)?",
+  "dependencies": ["platform"]
+}
