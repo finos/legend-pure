@@ -46,11 +46,15 @@ import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecificat
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.SimpleFunctionExpression;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.ValueSpecification;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.VariableExpression;
+import org.finos.legend.pure.m3.navigation.M3Properties;
+import org.finos.legend.pure.m3.navigation.M3PropertyPaths;
 import org.finos.legend.pure.m3.navigation.PackageableElement.PackageableElement;
 import org.finos.legend.pure.m3.navigation._package._Package;
 import org.finos.legend.pure.m3.serialization.compiler.reference.AbstractReferenceTest;
+import org.finos.legend.pure.m3.serialization.compiler.reference.ReferenceIdResolver;
 import org.finos.legend.pure.m3.tools.PackageableElementIterable;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
+import org.finos.legend.pure.m4.coreinstance.SourceInformation;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -83,6 +87,80 @@ public class TestReferenceIdGenerator extends AbstractReferenceTest
         Package testModelPackage = getCoreInstance(testModelPath);
         Assert.assertNull(testModelPackage.getSourceInformation());
         assertIds(testModelPath, Maps.immutable.with(testModelPath, testModelPackage));
+    }
+
+    @Test
+    public void testPropertyNamesThatNeedQuotes()
+    {
+        String sourceId = "/ref_test/propertyNames.pure";
+        compileTestSource(sourceId,
+                "Class test::names::Named\n" +
+                        "{\n" +
+                        "  name : String[1];\n" +
+                        "}\n" +
+                        "\n" +
+                        "Class test::names::Unnamed\n" +
+                        "{\n" +
+                        "  value : test::names::Named[1];\n" +
+                        "}\n" +
+                        "\n" +
+                        "Class test::names::Element extends meta::pure::metamodel::PackageableElement\n" +
+                        "{\n" +
+                        "  toOne : test::names::Named[1];\n" +
+                        "  toManyWithKey : test::names::Named[*];\n" +
+                        "  toManyAtIndex : test::names::Unnamed[*];\n" +
+                        "}\n");
+        try
+        {
+            // The parser does not allow these names in a class, so set them in the graph
+            CoreInstance elementClass = runtime.getCoreInstance("test::names::Element");
+            renameProperty(elementClass, "toOne", "first name");
+            renameProperty(elementClass, "toManyWithKey", "it's.x[0]");
+            renameProperty(elementClass, "toManyAtIndex", "caf\u00E9");
+
+            CoreInstance a = newNamed("a", 2);
+            CoreInstance b = newNamed("b", 3);
+            CoreInstance c = newNamed("c", 4);
+            CoreInstance d = newNamed("d", 5);
+            CoreInstance unnamed = repository.newAnonymousCoreInstance(new SourceInformation("element.pure", 5, 1, 5, 20), runtime.getCoreInstance("test::names::Unnamed"));
+            unnamed.setKeyValues(Lists.immutable.with("value"), Lists.immutable.with(d));
+            CoreInstance element = repository.newCoreInstance("element", elementClass, new SourceInformation("element.pure", 1, 1, 6, 1));
+            element.setKeyValues(M3PropertyPaths.name, Lists.immutable.with(repository.newStringCoreInstance("element")));
+            element.setKeyValues(Lists.immutable.with("first name"), Lists.immutable.with(a));
+            element.setKeyValues(Lists.immutable.with("it's.x[0]"), Lists.immutable.with(b, c));
+            element.setKeyValues(Lists.immutable.with("caf\u00E9"), Lists.immutable.with(unnamed));
+
+            MutableMap<String, CoreInstance> expected = Maps.mutable.<String, CoreInstance>with("element", element)
+                    .withKeyValue("element.'first name'", a)
+                    .withKeyValue("element.'it\\'s.x[0]'['b']", b)
+                    .withKeyValue("element.'it\\'s.x[0]'['c']", c)
+                    .withKeyValue("element.'caf\\u00E9'[0]", unnamed)
+                    .withKeyValue("element.'caf\\u00E9'[0].value", d);
+            Assert.assertEquals(expected, reverseIdMap(idGenerator.generateIdsForElement(element), "element"));
+
+            ReferenceIdResolver resolver = new ReferenceIdExtensionV1().newResolver(path -> "element".equals(path) ? element : null);
+            expected.forEachKeyValue((id, instance) -> Assert.assertSame(id, instance, resolver.resolveReference(id)));
+        }
+        finally
+        {
+            runtime.delete(sourceId);
+            runtime.compile();
+        }
+    }
+
+    private static void renameProperty(CoreInstance cls, String oldName, String newName)
+    {
+        CoreInstance property = cls.getValueInValueForMetaPropertyToMany(M3Properties.properties, oldName);
+        property.setName(newName);
+        property.setKeyValues(property.getRealKeyByName(M3Properties.name), Lists.immutable.with(repository.newStringCoreInstance(newName)));
+        context.update(cls);
+    }
+
+    private static CoreInstance newNamed(String name, int line)
+    {
+        CoreInstance instance = repository.newAnonymousCoreInstance(new SourceInformation("element.pure", line, 1, line, 10), runtime.getCoreInstance("test::names::Named"));
+        instance.setKeyValues(Lists.immutable.with("name"), Lists.immutable.with(repository.newStringCoreInstance(name)));
+        return instance;
     }
 
     @Test

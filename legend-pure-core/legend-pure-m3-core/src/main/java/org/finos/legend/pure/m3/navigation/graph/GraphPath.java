@@ -35,6 +35,14 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+/**
+ * A path through the graph: a start node, given by its package path, and edges, each of which follows a property.
+ *
+ * <p>In the text of a path, a property name that has only ASCII letters, ASCII digits, {@code _}, and {@code $} is
+ * written as it is, as in {@code a::B.properties['p'].genericType}. Any other name is quoted, and escaped as keys are,
+ * as in {@code a::B.'first name'} or {@code a::B.things['unique id'='k']}. The quotes are only in the text: edges hold
+ * the name itself, and so do the arguments of the methods that add them.</p>
+ */
 public class GraphPath
 {
     private final String startNodePath;
@@ -480,6 +488,29 @@ public class GraphPath
         return appendable;
     }
 
+    private static SafeAppendable writePropertyName(SafeAppendable appendable, String name)
+    {
+        return needsQuotes(name) ? StringEscape.escape(appendable.append('\''), name).append('\'') : appendable.append(name);
+    }
+
+    private static boolean needsQuotes(String name)
+    {
+        if (name == null)
+        {
+            // possible only without validation
+            return false;
+        }
+        for (int i = 0, length = name.length(); i < length; i++)
+        {
+            char c = name.charAt(i);
+            if (!((('a' <= c) && (c <= 'z')) || (('A' <= c) && (c <= 'Z')) || (('0' <= c) && (c <= '9')) || (c == '_') || (c == '$')))
+            {
+                return true;
+            }
+        }
+        return name.isEmpty();
+    }
+
     private static ToOnePropertyEdge newToOnePropertyEdge(String property, boolean validate)
     {
         if (validate)
@@ -679,12 +710,12 @@ public class GraphPath
 
         SafeAppendable writeMessage(SafeAppendable appendable)
         {
-            return appendable.append('.').append(this.property);
+            return writePropertyName(appendable.append('.'), this.property);
         }
 
         SafeAppendable writePureExpression(SafeAppendable appendable)
         {
-            return appendable.append('.').append(this.property);
+            return writePropertyName(appendable.append('.'), this.property);
         }
     }
 
@@ -866,7 +897,7 @@ public class GraphPath
         {
             if (!M3Properties.name.equals(this.keyProperty))
             {
-                appendable.append(this.keyProperty).append('=');
+                writePropertyName(appendable, this.keyProperty).append('=');
             }
             return StringEscape.escape(appendable.append('\''), this.key).append('\'');
         }
@@ -874,7 +905,7 @@ public class GraphPath
         @Override
         SafeAppendable writePureSelectExpression(SafeAppendable appendable)
         {
-            return StringEscape.escape(appendable.append("->find(x | $x.").append(this.keyProperty).append(" == '"), this.key).append("')->toOne()");
+            return StringEscape.escape(writePropertyName(appendable.append("->find(x | $x."), this.keyProperty).append(" == '"), this.key).append("')->toOne()");
         }
     }
 
@@ -999,16 +1030,6 @@ public class GraphPath
         }
     }
 
-    private static String validateProperty(String property, String description, boolean validate)
-    {
-        if (!validate || isValidPropertyName(property))
-        {
-            return property;
-        }
-
-        throw new IllegalArgumentException(StringEscape.escape(newValidationMessageBuilder(description).append("invalid property name '"), property).append("'").toString());
-    }
-
     private static void validateKeyProperty(String keyProperty)
     {
         Objects.requireNonNull(keyProperty, "key property may not be null");
@@ -1016,16 +1037,6 @@ public class GraphPath
         {
             throw new IllegalArgumentException(StringEscape.escape(new StringBuilder("Invalid key property name '"), keyProperty).append("'").toString());
         }
-    }
-
-    private static String validateKeyProperty(String keyProperty, String description, boolean validate)
-    {
-        if (!validate || isValidPropertyName(keyProperty))
-        {
-            return keyProperty;
-        }
-
-        throw new IllegalArgumentException(StringEscape.escape(newValidationMessageBuilder(description).append("invalid key property name '"), keyProperty).append("'").toString());
     }
 
     private static void validateKey(String key)
@@ -1092,14 +1103,13 @@ public class GraphPath
 
     private static boolean isValidPropertyName(String name)
     {
-        if (name == null)
-        {
-            return false;
-        }
-        int length = name.length();
-        return ((length >= 2) && (name.charAt(0) == '\'')) ?
-               (nextIndexOf(name, '\'', 1) == (length - 1)) :
-               isValidName(name, 0, length);
+        // a name can have any characters, since the text of a path can quote it
+        return (name != null) && !name.isEmpty();
+    }
+
+    private static boolean isValidUnquotedName(String name)
+    {
+        return isValidName(name, 0, name.length());
     }
 
     private static boolean isValidName(String path, int start, int end)
@@ -1159,43 +1169,101 @@ public class GraphPath
         int openBracket = nextIndexOf(description, '[', start, end);
         if (openBracket == -1)
         {
-            return new ToOnePropertyEdge(validateProperty(trim(description, start, end), description, validate));
+            return new ToOnePropertyEdge(parsePropertyName(description, start, end, "property name", validate));
         }
-        String property = validateProperty(trim(description, start, openBracket), description, validate);
+        String property = parsePropertyName(description, start, openBracket, "property name", validate);
         int closeBracket = lastNonWhiteSpace(description, start, end);
         if (description.codePointAt(closeBracket) != ']')
         {
             throw new IllegalArgumentException("Invalid GraphPath description '" + StringEscape.escape(description) + "': missing ']' at index " + closeBracket);
         }
-        int openQuote = nextIndexOf(description, '\'', openBracket + 1, closeBracket);
-        if (openQuote == -1)
+        if (nextIndexOf(description, '\'', openBracket + 1, closeBracket) == -1)
         {
             int index;
+            String indexString = trim(description, openBracket + 1, closeBracket);
             try
             {
-                String indexString = trim(description, openBracket + 1, closeBracket);
                 index = Integer.parseInt((indexString == null) ? description.substring(openBracket + 1, closeBracket) : indexString);
             }
             catch (NumberFormatException e)
             {
                 throw new IllegalArgumentException(newValidationMessageBuilder(description).append("index at ").append(openBracket + 1).append(" invalid").toString(), e);
             }
+            // parseInt also accepts a plus sign, leading zeros, and digits outside ASCII
+            if (!Integer.toString(index).equals(indexString))
+            {
+                throw new IllegalArgumentException(newValidationMessageBuilder(description).append("index at ").append(openBracket + 1).append(" invalid").toString());
+            }
             return new ToManyPropertyAtIndexEdge(property, validateIndex(index, description, validate));
         }
 
-        int closeQuote = nextIndexOf(description, '\'', openQuote + 1, closeBracket);
+        int equals = nextIndexOf(description, '=', openBracket + 1, closeBracket);
+        if (equals == -1)
+        {
+            return new ToManyPropertyWithStringKeyEdge(property, M3Properties.name, parseQuoted(description, openBracket + 1, closeBracket, "key"));
+        }
+        String keyProperty = parsePropertyName(description, openBracket + 1, equals, "key property name", validate);
+        return new ToManyPropertyWithStringKeyEdge(property, keyProperty, parseQuoted(description, equals + 1, closeBracket, "key"));
+    }
+
+    private static String parsePropertyName(String description, int start, int end, String kind, boolean validate)
+    {
+        int first = nextNonWhiteSpace(description, start, end);
+        boolean quoted = (first != -1) && (description.charAt(first) == '\'');
+        String name = quoted ? parseQuoted(description, first, end, kind) : trim(description, start, end);
+        if (validate && !(isValidPropertyName(name) && (quoted || isValidUnquotedName(name))))
+        {
+            throw new IllegalArgumentException(StringEscape.escape(newValidationMessageBuilder(description).append("invalid ").append(kind).append(" '"), name).append("'").toString());
+        }
+        return name;
+    }
+
+    private static String parseQuoted(String description, int start, int end, String kind)
+    {
+        int openQuote = nextNonWhiteSpace(description, start, end);
+        if (openQuote == -1)
+        {
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("missing ").append(kind).append(" at index ").append(start).toString());
+        }
+        if (description.charAt(openQuote) != '\'')
+        {
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("unexpected text at index ").append(openQuote).toString());
+        }
+        int closeQuote = nextIndexOf(description, '\'', openQuote + 1, end);
         if (closeQuote == -1)
         {
-            throw new IllegalArgumentException("Invalid GraphPath description '" + StringEscape.escape(description) + "': missing closing quote at for quote at index " + openQuote);
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("missing closing quote for quote at index ").append(openQuote).toString());
         }
-        String key = StringEscape.unescape(description.substring(openQuote + 1, closeQuote));
+        checkOnlyWhiteSpace(description, closeQuote + 1, end);
 
-        int equals = nextIndexOf(description, '=', openBracket + 1, openQuote);
-        String keyProperty = (equals == -1) ? M3Properties.name : validateKeyProperty(trim(description, openBracket + 1, equals), description, validate);
-        return new ToManyPropertyWithStringKeyEdge(property, keyProperty, key);
+        String escaped = description.substring(openQuote + 1, closeQuote);
+        String unescaped;
+        try
+        {
+            unescaped = StringEscape.unescape(escaped);
+        }
+        catch (IllegalArgumentException e)
+        {
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("invalid ").append(kind).append(" at index ").append(openQuote + 1).toString(), e);
+        }
+        // unescape also accepts text that escape never writes, such as octal escapes and unescaped control characters
+        if (!StringEscape.escape(unescaped).equals(escaped))
+        {
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("invalid ").append(kind).append(" at index ").append(openQuote + 1).toString());
+        }
+        return unescaped;
     }
 
     // Parsing helpers
+
+    private static void checkOnlyWhiteSpace(String description, int start, int end)
+    {
+        int index = nextNonWhiteSpace(description, start, end);
+        if (index != -1)
+        {
+            throw new IllegalArgumentException(newValidationMessageBuilder(description).append("unexpected text at index ").append(index).toString());
+        }
+    }
 
     private static String trim(String string, int start, int end)
     {
@@ -1243,11 +1311,6 @@ public class GraphPath
             }
         }
         return -1;
-    }
-
-    private static int nextIndexOf(String string, int target, int start)
-    {
-        return nextIndexOf(string, target, start, string.length());
     }
 
     private static int nextIndexOf(String string, int target, int start, int end)

@@ -94,6 +94,20 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
                 "test::domain::ClassA.properties[functionName='prop2'].genericType.rawType",
                 GraphPath.builder("test::domain::ClassA").addToManyPropertyValueWithKey("properties", "functionName", "prop2").addToOneProperties("genericType", "rawType").build().getDescription());
 
+        // property names that need quotes
+        Assert.assertEquals(
+                "test::domain::ClassA.'first name'.'it\\'s'[2].'a.b[0]'['k'].p['unique id'='k'].plain_Name$1",
+                GraphPath.builder("test::domain::ClassA")
+                        .addToOneProperty("first name")
+                        .addToManyPropertyValueAtIndex("it's", 2)
+                        .addToManyPropertyValueWithName("a.b[0]", "k")
+                        .addToManyPropertyValueWithKey("p", "unique id", "k")
+                        .addToOneProperty("plain_Name$1")
+                        .build().getDescription());
+        Assert.assertEquals(
+                "test::domain::ClassA.'caf\\u00E9'.'\\uD802\\uDF00'.'x\\ny'.'\\'quoted\\''",
+                GraphPath.buildPath("test::domain::ClassA", "caf\u00E9", "\uD802\uDF00", "x\ny", "'quoted'").getDescription());
+
         Assert.assertEquals(
                 "::",
                 GraphPath.buildPath("::").getDescription());
@@ -174,6 +188,9 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
         Assert.assertEquals(
                 "test::domain::ClassA.properties->find(x | $x.name == 'prop2')->toOne().genericType.rawType",
                 GraphPath.builder("test::domain::ClassA").addToManyPropertyValueWithKey("properties", "name", "prop2").addToOneProperties("genericType", "rawType").build().getPureExpression());
+        Assert.assertEquals(
+                "test::domain::ClassA.'first name'.'a.b'->at(1).'x y'->find(x | $x.'unique id' == 'k')->toOne()",
+                GraphPath.builder("test::domain::ClassA").addToOneProperty("first name").addToManyPropertyValueAtIndex("a.b", 1).addToManyPropertyValueWithKey("x y", "unique id", "k").build().getPureExpression());
 
         Assert.assertEquals(
                 "::",
@@ -339,6 +356,9 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
         Assert.assertSame(
                 runtime.getCoreInstance("test::domain::ClassA").getValueInValueForMetaPropertyToMany("properties", "prop2").getValueForMetaPropertyToOne("genericType").getValueForMetaPropertyToOne("rawType"),
                 GraphPath.builder("test::domain::ClassA").addToManyPropertyValueWithName("properties", "prop2").addToOneProperties("genericType", "rawType").build().resolve(packagePathResolver));
+        Assert.assertSame(
+                runtime.getCoreInstance("test::domain::ClassA").getValueInValueForMetaPropertyToMany("properties", "prop2").getValueForMetaPropertyToOne("genericType"),
+                GraphPath.parse("test::domain::ClassA.'properties'['name'='prop2'].'genericType'").resolve(packagePathResolver));
         Assert.assertSame(
                 runtime.getCoreInstance("test::domain::ClassB"),
                 ImportStub.withImportStubByPass(GraphPath.builder("test::domain::ClassA").addToManyPropertyValueWithKey("properties", "name", "prop2").addToOneProperties("genericType", "rawType").build().resolve(packagePathResolver), processorSupport));
@@ -936,6 +956,180 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
     }
 
     @Test
+    public void testDoesNotParseUnexpectedTextInBrackets()
+    {
+        assertDoesNotParse("a::B.p[x'k']", "unexpected text at index 7");
+        assertDoesNotParse("a::B.p[ x 'k']", "unexpected text at index 8");
+        assertDoesNotParse("a::B.p[3'k']", "unexpected text at index 7");
+        assertDoesNotParse("a::B.p['k'x]", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p['k' x ]", "unexpected text at index 11");
+        assertDoesNotParse("a::B.p['k''j']", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p[q=x'k']", "unexpected text at index 9");
+        assertDoesNotParse("a::B.p[q= x 'k']", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p[q=r='k']", "unexpected text at index 9");
+        assertDoesNotParse("a::B.p[q=='k']", "unexpected text at index 9");
+        assertDoesNotParse("a::B.p[q='k'x]", "unexpected text at index 12");
+        assertDoesNotParse("a::B.p[q='k'='j']", "unexpected text at index 12");
+        assertDoesNotParse("a::B.p['q'x='k']", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p[x'q'='k']", "invalid key property name 'x\\'q\\''");
+        assertDoesNotParse("a::B.p['q'=3]", "unexpected text at index 11");
+        assertDoesNotParse("a::B.p['q'=]", "missing key at index 11");
+        assertDoesNotParse("a::B.p['q'= ]", "missing key at index 11");
+        assertDoesNotParse("a::B.p[='k']", "invalid key property name ''");
+        assertDoesNotParse("a::B.p['q='k']", "unexpected text at index 11");
+        assertDoesNotParse("a::B.p['q'='k]", "missing closing quote for quote at index 11");
+
+        // more than one pair of brackets
+        assertDoesNotParse("a::B.p[3]['k']", "unexpected text at index 7");
+        assertDoesNotParse("a::B.p['k'][3]", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p['k']['j']", "unexpected text at index 10");
+        assertDoesNotParse("a::B.p[q='k']['j']", "unexpected text at index 12");
+
+        // whitespace is allowed
+        Assert.assertEquals("a::B.p['k']", GraphPath.parse("a::B.p[ 'k'\t]").getDescription());
+        Assert.assertEquals("a::B.p[q='k']", GraphPath.parse("a::B.p[ q\t=\n'k' ]").getDescription());
+
+        // brackets, quotes, and equals signs are allowed in keys
+        Assert.assertEquals("a::B.p['x\\'k\\'][3]=']", GraphPath.parse("a::B.p['x\\'k\\'][3]=']").getDescription());
+    }
+
+    @Test
+    public void testDoesNotParseInvalidIndex()
+    {
+        assertDoesNotParse("a::B.p[]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[ ]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[x]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[1 2]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[3][4]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[2147483648]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[-1]", "index must be non-negative: -1");
+
+        // signs and leading zeros
+        assertDoesNotParse("a::B.p[+3]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[+0]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[-0]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[03]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[00]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[ 03 ]", "index at 7 invalid");
+
+        // digits outside ASCII: Arabic-Indic and fullwidth
+        assertDoesNotParse("a::B.p[\u0663]", "index at 7 invalid");
+        assertDoesNotParse("a::B.p[1\uFF10]", "index at 7 invalid");
+
+        Assert.assertEquals("a::B.p[0]", GraphPath.parse("a::B.p[0]").getDescription());
+        Assert.assertEquals("a::B.p[10]", GraphPath.parse("a::B.p[ 10\t]").getDescription());
+        Assert.assertEquals("a::B.p[2147483647]", GraphPath.parse("a::B.p[2147483647]").getDescription());
+    }
+
+    @Test
+    public void testDoesNotParseInvalidKey()
+    {
+        // escapes of characters that need none
+        assertDoesNotParse("a::B.p['\\q']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\/']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\\"']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u0041']", "invalid key at index 8");
+
+        // octal escapes
+        assertDoesNotParse("a::B.p['\\0']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\101']", "invalid key at index 8");
+
+        // malformed Unicode escapes, and others than the one that is written
+        assertDoesNotParse("a::B.p['\\u']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u00E']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u00EG']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u-123']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u+00E9']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\uu00E9']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u00e9']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\\u000A']", "invalid key at index 8");
+
+        // characters that need an escape
+        assertDoesNotParse("a::B.p['\u00E9']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['\uD802\uDF00']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p['x\ny']", "invalid key at index 8");
+        assertDoesNotParse("a::B.p[q='\t']", "invalid key at index 10");
+
+        // every character reads back from the text that is written for it
+        for (int i = 0; i <= Character.MAX_VALUE; i++)
+        {
+            GraphPath path = GraphPath.builder("a::B").addToManyPropertyValueWithName("p", "x" + (char) i + "y").build();
+            Assert.assertEquals(path, GraphPath.parse(path.getDescription()));
+        }
+    }
+
+    @Test
+    public void testParseQuotedPropertyNames()
+    {
+        Assert.assertEquals("first name", GraphPath.parse("a::B.'first name'").getEdge(0).getProperty());
+        Assert.assertEquals(
+                GraphPath.builder("a::B")
+                        .addToOneProperty("first name")
+                        .addToManyPropertyValueAtIndex("it's", 2)
+                        .addToManyPropertyValueWithName("a.b[0]", "k")
+                        .addToManyPropertyValueWithKey("p", "x='y'", "k")
+                        .build(),
+                GraphPath.parse("a::B.'first name'.'it\\'s'[2].'a.b[0]'['k'].p['x=\\'y\\''='k']"));
+
+        // whitespace is allowed around the quotes, and is part of the name inside them
+        Assert.assertEquals(
+                GraphPath.builder("a::B").addToOneProperty(" x ").addToManyPropertyValueWithKey("p q", " ", "k").build(),
+                GraphPath.parse("a::B\n\t. ' x ' \n\t. 'p q' [ ' ' = 'k' ]"));
+
+        // quotes that are not needed are read, but not written
+        Assert.assertEquals(GraphPath.buildPath("a::B", "name"), GraphPath.parse("a::B.'name'"));
+        Assert.assertEquals("a::B.p[q='k']", GraphPath.parse("a::B.'p'['q'='k']").getDescription());
+        Assert.assertEquals("a::B.p['k']", GraphPath.parse("a::B.p['name'='k']").getDescription());
+
+        // letters outside ASCII are read without quotes, but written with them
+        Assert.assertEquals("a::B.'caf\\u00E9'", GraphPath.parse("a::B.caf\u00E9").getDescription());
+
+        // without validation, names are read the same way
+        Assert.assertEquals("a::B.'x y'['p q'='k']", GraphPath.builder(false).fromDescription("a::B.'x y'['p q'='k']").getDescription());
+
+        // every character reads back from the text that is written for it, whatever the kind of edge
+        for (int i = 0; i <= Character.MAX_VALUE; i++)
+        {
+            String name = String.valueOf((char) i);
+            GraphPath path = GraphPath.builder("a::B")
+                    .addToOneProperty(name)
+                    .addToManyPropertyValueAtIndex(name, 1)
+                    .addToManyPropertyValueWithKey(name, name, name)
+                    .build();
+            Assert.assertEquals(path, GraphPath.parse(path.getDescription()));
+        }
+    }
+
+    @Test
+    public void testDoesNotParseInvalidQuotedPropertyName()
+    {
+        assertDoesNotParse("a::B.''", "invalid property name ''");
+        assertDoesNotParse("a::B.p[''='k']", "invalid key property name ''");
+        assertDoesNotParse("a::B.'x", "missing closing quote for quote at index 5");
+        assertDoesNotParse("a::B.'x.y", "missing closing quote for quote at index 5");
+        assertDoesNotParse("a::B.'x'y", "unexpected text at index 8");
+        assertDoesNotParse("a::B.'x' 'y'", "unexpected text at index 9");
+        assertDoesNotParse("a::B.x'y'", "invalid property name 'x\\'y\\''");
+
+        // names have the same escapes as keys
+        assertDoesNotParse("a::B.'\\q'", "invalid property name at index 6");
+        assertDoesNotParse("a::B.'\\101'[0]", "invalid property name at index 6");
+        assertDoesNotParse("a::B.'\\u00e9'", "invalid property name at index 6");
+        assertDoesNotParse("a::B.'\\u00E'", "invalid property name at index 6");
+        assertDoesNotParse("a::B.'\u00E9'", "invalid property name at index 6");
+        assertDoesNotParse("a::B.p['x\ny'='k']", "invalid key property name at index 8");
+
+        // names in the start node path cannot be quoted
+        assertDoesNotParse("a::'B'.p", "invalid start node path 'a::\\'B\\''");
+    }
+
+    private static void assertDoesNotParse(String description, String expectedReason)
+    {
+        IllegalArgumentException e = Assert.assertThrows(StringEscape.escape(description), IllegalArgumentException.class, () -> GraphPath.parse(description));
+        Assert.assertEquals("Invalid GraphPath description '" + StringEscape.escape(description) + "': " + expectedReason, e.getMessage());
+    }
+
+    @Test
     public void testStartNodePath()
     {
         Assert.assertEquals("start node path may not be null", Assert.assertThrows(NullPointerException.class, () -> GraphPath.builder().withStartNodePath(null)).getMessage());
@@ -976,23 +1170,21 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
     {
         GraphPath.Builder builder = GraphPath.builder().withStartNodePath("test::domain::ClassA");
         Assert.assertEquals("property may not be null", Assert.assertThrows(NullPointerException.class, () -> builder.addToOneProperty(null)).getMessage());
+        Assert.assertEquals("Invalid property name ''", Assert.assertThrows(IllegalArgumentException.class, () -> builder.addToOneProperty("")).getMessage());
         ArrayAdapter.adapt(
-                        "",
+                        "property",
                         "        ",
                         "\t\n",
                         "the quick brown fox jumped over the lazy dog",
                         "@#$%!@#$%",
                         ",",
-                        "pro%perty")
+                        "pro%perty",
+                        "'property'")
                 .forEach(s ->
                 {
-                    IllegalArgumentException e = Assert.assertThrows("'" + StringEscape.escape(s) + "'", IllegalArgumentException.class, () -> builder.addToOneProperty(s));
-                    String expectedPrefix = "Invalid property name '" + StringEscape.escape(s) + "'";
-                    String message = e.getMessage();
-                    if (!message.startsWith(expectedPrefix))
-                    {
-                        Assert.assertEquals(expectedPrefix, e.getMessage());
-                    }
+                    GraphPath path = GraphPath.buildPath("test::domain::ClassA", s);
+                    Assert.assertEquals(s, path.getEdge(0).getProperty());
+                    Assert.assertEquals(path, GraphPath.parse(path.getDescription()));
                 });
     }
 
@@ -1001,23 +1193,21 @@ public class TestGraphPath extends AbstractPureTestWithCoreCompiled
     {
         GraphPath.Builder builder = GraphPath.builder().withStartNodePath("test::domain::ClassA");
         Assert.assertEquals("key property may not be null", Assert.assertThrows(NullPointerException.class, () -> builder.addToManyPropertyValueWithKey("properties", null, "key")).getMessage());
+        Assert.assertEquals("Invalid key property name ''", Assert.assertThrows(IllegalArgumentException.class, () -> builder.addToManyPropertyValueWithKey("properties", "", "key")).getMessage());
         ArrayAdapter.adapt(
-                        "",
+                        "property",
                         "        ",
                         "\t\n",
                         "the quick brown fox jumped over the lazy dog",
                         "@#$%!@#$%",
                         ",",
-                        "pro%perty")
+                        "pro%perty",
+                        "'property'")
                 .forEach(s ->
                 {
-                    IllegalArgumentException e = Assert.assertThrows("'" + StringEscape.escape(s) + "'", IllegalArgumentException.class, () -> builder.addToManyPropertyValueWithKey("properties", s, "key"));
-                    String expectedPrefix = "Invalid key property name '" + StringEscape.escape(s) + "'";
-                    String message = e.getMessage();
-                    if (!message.startsWith(expectedPrefix))
-                    {
-                        Assert.assertEquals(expectedPrefix, e.getMessage());
-                    }
+                    GraphPath path = GraphPath.builder("test::domain::ClassA").addToManyPropertyValueWithKey("properties", s, "key").build();
+                    Assert.assertEquals(s, ((GraphPath.ToManyPropertyWithStringKeyEdge) path.getEdge(0)).getKeyProperty());
+                    Assert.assertEquals(path, GraphPath.parse(path.getDescription()));
                 });
     }
 
