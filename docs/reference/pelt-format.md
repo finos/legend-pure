@@ -692,26 +692,30 @@ replaces the other, without an error.
 A reference ID names an instance by a path through the graph from a packageable element:
 
 ```
-referenceId = elementPath edge*
-elementPath = name ("::" name)*
-edge        = "." name selector?
-selector    = "[" index "]" | "['" key "']" | "[" name "='" key "']"
+referenceId  = elementPath edge*
+elementPath  = name ("::" name)*
+edge         = "." propertyName selector?
+selector     = "[" index "]" | "['" key "']" | "[" propertyName "='" key "']"
+propertyName = name | "'" quotedName "'"
 ```
 
-- **Names,** of elements, properties, and key properties, are one or more ASCII letters, ASCII digits, `_`, or
-  `$`.
+- **A name** is one or more ASCII letters, ASCII digits, `_`, or `$`.
+- **A property name,** of a property or a key property, is written as it is if it is a name in that sense. Any other is
+  written in quotes, as a quoted name: one or more characters, escaped as in section 9.2. So the property `first name`
+  is `.'first name'`, `it's` is `.'it\'s'`, and `a.b[0]` is `.'a.b[0]'`.
 - **The element path** is the path of a packageable element (section 5.1), `Root` for the root package.
 - **Each edge** follows one property: `.p` its only value, `.p[3]` the value at index 3, from 0, `.p['k']` the value
   whose `name` is `k`, and `.p[q='k']` the value whose property `q` is `k`.
 - **An index** is written in decimal, with no sign and no leading zeros.
 - **A key** is a string, escaped as in section 9.2.
-- **Writers** write `.p['k']` for the value whose `name` is `k`, and never `.p[name='k']`.
+- **Writers** write `.p['k']` for the value whose `name` is `k`, and never `.p[name='k']`. Nor do they write a property
+  name in quotes that it does not need, as in `.'p'`.
 
-Since names are ASCII and keys are escaped, reference IDs of version 1 are ASCII.
+Since names are ASCII, and keys and quoted names are escaped, reference IDs of version 1 are ASCII.
 
-### 9.2 Escapes in keys
+### 9.2 Escapes in keys and quoted names
 
-A writer writes each UTF-16 code unit of a key as follows:
+A writer writes each UTF-16 code unit of a key or a quoted name as follows:
 
 | Code unit | Written as |
 |---|---|
@@ -728,7 +732,10 @@ is written as itself.
 
 Readers must accept every reference ID that follows sections 9.1 and 9.2. They may accept others, and legend-pure's
 parser does: for example, it allows whitespace around names and indexes, takes `::` as the root package's path, as Pure
-does in source code, and reads `.p[name='k']` as `.p['k']`. Such IDs do not conform, and writers must not write them.
+does in source code, and reads `.p[name='k']` as `.p['k']` and `.'p'` as `.p`. Such IDs do not conform, and writers must
+not write them.
+
+legend-pure 5.116.0 and earlier misread quoted names, so they do not resolve an ID that has one to its instance.
 
 ## 10. Digests
 
@@ -896,8 +903,9 @@ file says which release wrote it. legend-pure still reads them, and so should an
   compiler added them, rather than being ordered by their source information, and two equal ones with another between
   them could both remain (section 5.2).
 - **Other property names in reference IDs.** Pure let a class or an association declare a property with a quoted name,
-  such as `'my prop'`, or with the name `::`. An instance reached through such a property got a reference ID outside the
-  syntax of section 9.1, which legend-pure's parser rejects, so a reference to it cannot be resolved.
+  such as `'my prop'`, or with the name `::`. The reference ID of an instance reached through such a property had the
+  name without quotes, as in `.my prop`, where section 9.1 needs them. So the ID does not follow the syntax or, for a
+  name such as `a.b`, reads as a different path, and a reference to the instance cannot be resolved.
 
 Scans of legend-pure's and legend-engine's files found none that differs in any of the last three ways.
 
