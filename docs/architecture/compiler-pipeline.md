@@ -140,6 +140,10 @@ A newer binary format that writes one file per `CoreInstance` element, plus modu
 manifests and metadata indexes. Consumed by `PureCompilerLoader` for the next
 generation of binary loading. Coexists with PAR files during the migration period.
 
+The modules to serialize are always compiled from their sources. The modules they depend on are loaded from their
+binary files if they have them, and compiled otherwise. So a build without `clean` does not reuse a module's own
+earlier output.
+
 ---
 
 ### ⑤c Java Code Generation (Compiled Mode)
