@@ -23,6 +23,7 @@ import org.eclipse.collections.api.map.primitive.MutableIntObjectMap;
 import org.eclipse.collections.api.set.MutableSet;
 import org.eclipse.collections.impl.factory.primitive.IntLists;
 import org.eclipse.collections.impl.factory.primitive.IntObjectMaps;
+import org.eclipse.collections.impl.list.primitive.IntInterval;
 import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m4.serialization.Reader;
 import org.finos.legend.pure.m4.serialization.Writer;
@@ -30,13 +31,17 @@ import org.finos.legend.pure.m4.serialization.binary.BinaryReaders;
 import org.finos.legend.pure.m4.serialization.binary.BinaryWriters;
 import org.finos.legend.pure.m4.serialization.grammar.StringEscape;
 import org.junit.Assert;
+import org.junit.Assume;
 import org.junit.Test;
 
 import java.io.ByteArrayOutputStream;
+import java.util.Arrays;
 import java.util.ServiceLoader;
 
 public abstract class AbstractTestStringIndexer
 {
+    private static final String HEX_DIGITS = "0123456789ABCDEF";
+
     private final StringIndexerExtension extension = getExtension();
     private final StringIndexer stringIndexer = StringIndexer.builder().withExtension(this.extension).build();
 
@@ -164,6 +169,53 @@ public abstract class AbstractTestStringIndexer
         byte[] bytes = toBytes(allObjects);
         MutableList<?> results = fromBytes(bytes, allObjects);
         Assert.assertEquals(allObjects, results);
+    }
+
+    /**
+     * Test a payload whose table holds the decimal numerals from 0 up, and which then has the first and last of them and
+     * a special string.
+     *
+     * @param count       number of strings in the table
+     * @param expectedIds expected bytes of the three string ids after the table
+     * @return payload
+     */
+    protected byte[] testStringIds(int count, String expectedIds)
+    {
+        String last = Integer.toString(count - 1);
+
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        Writer writer = this.stringIndexer.writeStringIndex(BinaryWriters.newBinaryWriter(stream), IntInterval.zeroTo(count - 1).asLazy().collect(Integer::toString));
+        writer.writeString("0");
+        writer.writeString(last);
+        writer.writeString("::");
+        byte[] bytes = stream.toByteArray();
+        int idsLength = (expectedIds.length() + 1) / 3;
+        Assert.assertEquals(expectedIds, toHex(Arrays.copyOfRange(bytes, bytes.length - idsLength, bytes.length)));
+
+        Reader reader = this.stringIndexer.readStringIndex(BinaryReaders.newBinaryReader(bytes));
+        Assert.assertEquals("0", reader.readString());
+        Assert.assertEquals(last, reader.readString());
+        Assert.assertEquals("::", reader.readString());
+        return bytes;
+    }
+
+    protected static void assumeHeapForFourByteStringIds()
+    {
+        Assume.assumeTrue("Needs a heap of 3 GB", Runtime.getRuntime().maxMemory() >= 3L * 1024 * 1024 * 1024);
+    }
+
+    protected static String toHex(byte[] bytes)
+    {
+        StringBuilder builder = new StringBuilder(bytes.length * 3);
+        for (byte b : bytes)
+        {
+            if (builder.length() > 0)
+            {
+                builder.append(' ');
+            }
+            builder.append(HEX_DIGITS.charAt((b >>> 4) & 0xF)).append(HEX_DIGITS.charAt(b & 0xF));
+        }
+        return builder.toString();
     }
 
     protected byte[] toBytes(ListIterable<?> objects)
