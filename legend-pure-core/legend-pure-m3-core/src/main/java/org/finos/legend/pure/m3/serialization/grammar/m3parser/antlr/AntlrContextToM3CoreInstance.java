@@ -25,12 +25,11 @@ import org.eclipse.collections.api.block.function.Function0;
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.factory.Maps;
 import org.eclipse.collections.api.factory.Sets;
-import org.eclipse.collections.api.factory.Stacks;
 import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.list.MutableList;
+import org.eclipse.collections.api.map.MapIterable;
 import org.eclipse.collections.api.map.MutableMap;
 import org.eclipse.collections.api.set.MutableSet;
-import org.eclipse.collections.api.stack.MutableStack;
 import org.eclipse.collections.api.tuple.Pair;
 import org.eclipse.collections.impl.tuple.Tuples;
 import org.eclipse.collections.impl.utility.ArrayIterate;
@@ -397,7 +396,9 @@ public class AntlrContextToM3CoreInstance
                     SourceInformation newSourceInfo = sourceInformation.getPureSourceInformation(pCtx.getStart(), getQualifiedName.apply(pCtx).getStop(), pCtx.getStop());
                     if (thisInstance.getSourceInformation().getStartColumn() == newSourceInfo.getStartColumn())
                     {
-                        offsetSourceInformationForInstanceAndChildren(thisInstance, newSourceInfo.getStartLine() - thisInstance.getSourceInformation().getStartLine(), newSourceInfoMap);
+                        MapIterable<CoreInstance, SourceInformation> oldSourceInfoMap = oldState.instanceSourceInformationInSource(thisInstance);
+                        int offset = newSourceInfo.getStartLine() - oldSourceInfoMap.get(thisInstance).getStartLine();
+                        oldSourceInfoMap.forEachKeyValue((instance, oldSourceInfo) -> newSourceInfoMap.put(instance, offsetSourceInformation(oldSourceInfo, offset)));
                         buildAndSetPackage((PackageableElement) thisInstance, getQualifiedName.apply(pCtx).packagePath(), repository, sourceInformation);
                         result = thisInstance;
                     }
@@ -421,39 +422,9 @@ public class AntlrContextToM3CoreInstance
         return ArrayIterate.makeString(content.split("\\R"), "", System.lineSeparator(), System.lineSeparator());
     }
 
-    private static void offsetSourceInformationForInstanceAndChildren(CoreInstance instance, int offset, MutableMap<CoreInstance, SourceInformation> newSourceInfoMap)
+    private static SourceInformation offsetSourceInformation(SourceInformation sourceInfo, int offset)
     {
-        SourceInformation oldSourceInfo = instance.getSourceInformation();
-        MutableSet<CoreInstance> visited = Sets.mutable.empty();
-        MutableStack<CoreInstance> searchStack = Stacks.mutable.with(instance);
-        while (!searchStack.isEmpty())
-        {
-            CoreInstance next = searchStack.pop();
-            if (visited.add(next))
-            {
-                boolean searchPropertyValues = false;
-                SourceInformation sourceInfo = next.getSourceInformation();
-                if (sourceInfo == null)
-                {
-                    searchPropertyValues = !(next instanceof Package);
-                }
-                else if (oldSourceInfo.subsumes(sourceInfo))
-                {
-                    newSourceInfoMap.add(Tuples.pair(next, new SourceInformation(sourceInfo.getSourceId(), sourceInfo.getStartLine() + offset, sourceInfo.getStartColumn(), sourceInfo.getLine() + offset, sourceInfo.getColumn(), sourceInfo.getEndLine() + offset, sourceInfo.getEndColumn())));
-                    searchPropertyValues = true;
-                }
-                if (searchPropertyValues)
-                {
-                    for (String key : next.getKeys())
-                    {
-                        for (CoreInstance value : next.getValueForMetaPropertyToMany(key))
-                        {
-                            searchStack.push(value);
-                        }
-                    }
-                }
-            }
-        }
+        return new SourceInformation(sourceInfo.getSourceId(), sourceInfo.getStartLine() + offset, sourceInfo.getStartColumn(), sourceInfo.getLine() + offset, sourceInfo.getColumn(), sourceInfo.getEndLine() + offset, sourceInfo.getEndColumn());
     }
 
     private ImportGroup imports(ImportsContext ctx)

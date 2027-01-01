@@ -14,15 +14,40 @@
 
 package org.finos.legend.pure.m3.tests.incremental.imports;
 
+import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.list.ImmutableList;
+import org.eclipse.collections.api.list.ListIterable;
+import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiled;
 import org.finos.legend.pure.m3.tests.RuntimeTestScriptBuilder;
 import org.finos.legend.pure.m3.tests.RuntimeVerifier;
+import org.finos.legend.pure.m4.coreinstance.CoreInstance;
+import org.finos.legend.pure.m4.coreinstance.SourceInformation;
+import org.finos.legend.pure.m4.serialization.grammar.antlr.PureParserException;
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 public class TestPureRuntimeImport extends AbstractPureTestWithCoreCompiled
 {
+    private static final String TWO_SECTIONS = "import my::a::*;\n" +
+            "\n" +
+            "Class my::a::A\n" +
+            "{\n" +
+            "  next: A[0..1];\n" +
+            "}\n" +
+            "\n" +
+            "###Pure\n" +
+            "import my::a::*;\n" +
+            "import my::b::*;\n" +
+            "\n" +
+            "Class my::b::B extends A\n" +
+            "{\n" +
+            "  a: A[*];\n" +
+            "  b: B[0..1];\n" +
+            "}\n";
+
     @BeforeClass
     public static void setUp()
     {
@@ -78,5 +103,82 @@ public class TestPureRuntimeImport extends AbstractPureTestWithCoreCompiled
                                 "Class my::a::B{}")
                         .compile(),
                 runtime, functionExecution, this.getAdditionalVerifiers());
+    }
+
+    @Test
+    public void testPureRuntimeImport_Move()
+    {
+        compileTestSource("other.pure", TWO_SECTIONS);
+        CoreInstance classA = runtime.getCoreInstance("my::a::A");
+        CoreInstance classB = runtime.getCoreInstance("my::b::B");
+        assertPositions(0);
+
+        // the numbers of lines move the imports to where the classes were, and to other places
+        StringBuilder comments = new StringBuilder();
+        for (int lines = 1; lines <= 16; lines++)
+        {
+            runtime.modify("other.pure", comments.append("// comment\n") + TWO_SECTIONS);
+            runtime.compile();
+            assertPositions(lines);
+
+            runtime.modify("other.pure", TWO_SECTIONS);
+            runtime.compile();
+            assertPositions(0);
+        }
+
+        // the classes have not changed, so they are not parsed again
+        Assert.assertSame(classA, runtime.getCoreInstance("my::a::A"));
+        Assert.assertSame(classB, runtime.getCoreInstance("my::b::B"));
+    }
+
+    @Test
+    public void testPureRuntimeImport_MoveAfterParserError()
+    {
+        compileTestSource("other.pure", TWO_SECTIONS);
+
+        StringBuilder comments = new StringBuilder();
+        for (int lines = 1; lines <= 16; lines++)
+        {
+            // the first section is parsed before the error is found
+            comments.append("// comment\n");
+            runtime.modify("other.pure", comments + TWO_SECTIONS + "Class\n");
+            Assert.assertThrows(PureParserException.class, runtime::compile);
+
+            runtime.modify("other.pure", comments + "// another comment\n" + TWO_SECTIONS);
+            runtime.compile();
+            assertPositions(lines + 1);
+
+            runtime.modify("other.pure", TWO_SECTIONS);
+            runtime.compile();
+            assertPositions(0);
+        }
+    }
+
+    private void assertPositions(int lines)
+    {
+        // getting an import group by its path can give one from a source that was deleted
+        CoreInstance systemImports = runtime.getCoreInstance("system::imports");
+        CoreInstance importGroup1 = systemImports.getValueInValueForMetaPropertyToMany(M3Properties.children, "import_other_pure_1");
+        CoreInstance importGroup2 = systemImports.getValueInValueForMetaPropertyToMany(M3Properties.children, "import_other_pure_2");
+        ListIterable<? extends CoreInstance> imports1 = importGroup1.getValueForMetaPropertyToMany(M3Properties.imports);
+        ListIterable<? extends CoreInstance> imports2 = importGroup2.getValueForMetaPropertyToMany(M3Properties.imports);
+        CoreInstance classA = runtime.getCoreInstance("my::a::A");
+        CoreInstance classB = runtime.getCoreInstance("my::b::B");
+
+        ImmutableList<SourceInformation> expected = Lists.immutable.with(
+                newSourceInformation(lines, 1, 1, 1, 1, 1, 15),
+                newSourceInformation(lines, 1, 1, 1, 8, 1, 15),
+                newSourceInformation(lines, 3, 1, 3, 14, 6, 1),
+                newSourceInformation(lines, 9, 1, 9, 1, 10, 15),
+                newSourceInformation(lines, 9, 1, 9, 8, 9, 15),
+                newSourceInformation(lines, 10, 1, 10, 8, 10, 15),
+                newSourceInformation(lines, 12, 1, 12, 14, 16, 1));
+        ImmutableList<CoreInstance> instances = Lists.immutable.with(importGroup1, imports1.getOnly(), classA, importGroup2, imports2.get(0), imports2.get(1), classB);
+        Assert.assertEquals("moved by " + lines, expected, instances.collect(CoreInstance::getSourceInformation));
+    }
+
+    private static SourceInformation newSourceInformation(int lines, int startLine, int startColumn, int line, int column, int endLine, int endColumn)
+    {
+        return new SourceInformation("other.pure", startLine + lines, startColumn, line + lines, column, endLine + lines, endColumn);
     }
 }

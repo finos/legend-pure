@@ -18,10 +18,16 @@ import org.eclipse.collections.api.RichIterable;
 import org.eclipse.collections.api.block.function.Function;
 import org.eclipse.collections.api.block.predicate.Predicate2;
 import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.factory.Maps;
+import org.eclipse.collections.api.factory.Sets;
+import org.eclipse.collections.api.factory.Stacks;
 import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.map.ImmutableMap;
+import org.eclipse.collections.api.map.MapIterable;
+import org.eclipse.collections.api.map.MutableMap;
 import org.eclipse.collections.api.set.ImmutableSet;
 import org.eclipse.collections.api.set.MutableSet;
+import org.eclipse.collections.api.stack.MutableStack;
 import org.finos.legend.pure.m3.coreinstance.Package;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
@@ -41,6 +47,7 @@ public class SourceState
     private final ImmutableSet<? extends PackageableElement> importGroups;
     private final ImmutableMap<CoreInstance, String> instanceContentMap;
     private final ImmutableMap<CoreInstance, String> instanceImportGroupMap;
+    private final ImmutableMap<CoreInstance, MapIterable<CoreInstance, SourceInformation>> instanceSourceInfoMap;
 
     SourceState(Source source, String content, MutableSet<CoreInstance> instances, MutableSet<? extends PackageableElement> importGroups)
     {
@@ -53,6 +60,7 @@ public class SourceState
         String[] contentLines = content.split("\\R");
         this.instanceContentMap = this.instances.toMap(i -> i, i -> getInstanceContent(i, contentLines)).toImmutable();
         this.instanceImportGroupMap = this.instances.toMap(i -> i, i -> getInstanceImportId(i, this.importGroups)).toImmutable();
+        this.instanceSourceInfoMap = this.instances.toMap(i -> i, SourceState::getInstanceSourceInformation).toImmutable();
     }
 
     public Source getSource()
@@ -88,6 +96,19 @@ public class SourceState
     public String instanceImportGroupInSource(CoreInstance instance)
     {
         return this.instanceImportGroupMap.get(instance);
+    }
+
+    /**
+     * Get the source information that an instance and the instances within it had in this state of the source. Parsing the
+     * new content of the source gives instances new source information while others still have their old source
+     * information, so the two cannot be told apart then.
+     *
+     * @param instance one of the instances of this source state
+     * @return source information of the instance and the instances within it
+     */
+    public MapIterable<CoreInstance, SourceInformation> instanceSourceInformationInSource(CoreInstance instance)
+    {
+        return this.instanceSourceInfoMap.get(instance);
     }
 
     public boolean instanceContentInSourceEqualsNewContent(CoreInstance instance, String newContent)
@@ -169,5 +190,34 @@ public class SourceState
             }
         }
         return null;
+    }
+
+    private static MapIterable<CoreInstance, SourceInformation> getInstanceSourceInformation(CoreInstance instance)
+    {
+        MutableMap<CoreInstance, SourceInformation> result = Maps.mutable.empty();
+        SourceInformation instanceSourceInfo = instance.getSourceInformation();
+        if (instanceSourceInfo != null)
+        {
+            MutableSet<CoreInstance> visited = Sets.mutable.empty();
+            MutableStack<CoreInstance> searchStack = Stacks.mutable.with(instance);
+            while (!searchStack.isEmpty())
+            {
+                CoreInstance next = searchStack.pop();
+                if (visited.add(next))
+                {
+                    SourceInformation sourceInfo = next.getSourceInformation();
+                    boolean isWithin = instanceSourceInfo.subsumes(sourceInfo);
+                    if (isWithin)
+                    {
+                        result.put(next, sourceInfo);
+                    }
+                    if (isWithin || ((sourceInfo == null) && !(next instanceof Package)))
+                    {
+                        next.getKeys().forEach(key -> next.getValueForMetaPropertyToMany(key).forEach(searchStack::push));
+                    }
+                }
+            }
+        }
+        return result;
     }
 }
