@@ -156,10 +156,8 @@ public class TestPureRuntimeImport extends AbstractPureTestWithCoreCompiled
 
     private void assertPositions(int lines)
     {
-        // getting an import group by its path can give one from a source that was deleted
-        CoreInstance systemImports = runtime.getCoreInstance("system::imports");
-        CoreInstance importGroup1 = systemImports.getValueInValueForMetaPropertyToMany(M3Properties.children, "import_other_pure_1");
-        CoreInstance importGroup2 = systemImports.getValueInValueForMetaPropertyToMany(M3Properties.children, "import_other_pure_2");
+        CoreInstance importGroup1 = runtime.getCoreInstance("system::imports::import_other_pure_1");
+        CoreInstance importGroup2 = runtime.getCoreInstance("system::imports::import_other_pure_2");
         ListIterable<? extends CoreInstance> imports1 = importGroup1.getValueForMetaPropertyToMany(M3Properties.imports);
         ListIterable<? extends CoreInstance> imports2 = importGroup2.getValueForMetaPropertyToMany(M3Properties.imports);
         CoreInstance classA = runtime.getCoreInstance("my::a::A");

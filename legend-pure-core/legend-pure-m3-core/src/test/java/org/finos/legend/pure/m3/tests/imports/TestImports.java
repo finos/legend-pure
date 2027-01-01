@@ -97,4 +97,47 @@ public class TestImports extends AbstractPureTestWithCoreCompiledPlatform
 
         Assert.assertEquals(Source.formatForImportGroupId(sourceId), Imports.getImportGroupBaseName(importGroup));
     }
+
+    @Test
+    public void testGetImportGroupByPathWhenSourceChanges()
+    {
+        String sourceId = "importGroupByPath.pure";
+        String importGroupPath = "system::imports::" + Source.importForSourceName(sourceId, 1);
+        String classDefinition = "\nClass test::imports::ImportGroupByPath\n{\n}\n";
+
+        compileTestSource(sourceId, "import test::a::*;\n" + classDefinition);
+        CoreInstance importGroup = runtime.getCoreInstance(importGroupPath);
+        assertImportGroup(importGroup, "test::a");
+
+        // the imports are the same, so the import group is kept
+        runtime.modify(sourceId, "// comment\nimport test::a::*;\n" + classDefinition);
+        runtime.compile();
+        Assert.assertSame(importGroup, runtime.getCoreInstance(importGroupPath));
+        assertImportGroup(importGroup, "test::a");
+
+        // the imports are different, so there is a new import group
+        runtime.modify(sourceId, "import test::b::*;\n" + classDefinition);
+        runtime.compile();
+        assertImportGroup(runtime.getCoreInstance(importGroupPath), "test::b");
+
+        runtime.delete(sourceId);
+        runtime.compile();
+        Assert.assertNull(runtime.getCoreInstance(importGroupPath));
+
+        compileTestSource(sourceId, "import test::c::*;\n" + classDefinition);
+        assertImportGroup(runtime.getCoreInstance(importGroupPath), "test::c");
+
+        runtime.delete(sourceId);
+        runtime.compile();
+        Assert.assertNull(runtime.getCoreInstance(importGroupPath));
+    }
+
+    private void assertImportGroup(CoreInstance importGroup, String expectedImport)
+    {
+        CoreInstance _import = importGroup.getValueForMetaPropertyToOne(M3Properties.imports);
+        Assert.assertEquals(expectedImport, _import.getValueForMetaPropertyToOne(M3Properties.path).getName());
+
+        CoreInstance imports = processorSupport.package_getByUserPath("system::imports");
+        Assert.assertSame(imports.getValueInValueForMetaPropertyToMany(M3Properties.children, importGroup.getName()), importGroup);
+    }
 }

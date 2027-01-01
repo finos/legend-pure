@@ -21,6 +21,7 @@ import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.multimap.Multimap;
 import org.eclipse.collections.api.multimap.list.ListMultimap;
+import org.eclipse.collections.api.partition.PartitionIterable;
 import org.eclipse.collections.api.set.MutableSet;
 import org.eclipse.collections.api.set.SetIterable;
 import org.eclipse.collections.impl.list.fixed.ArrayAdapter;
@@ -341,8 +342,9 @@ public abstract class IncrementalCompiler implements SourceEventHandler
     void cleanUpImportGroups(String sourceId)
     {
         Package imports = (Package) this.processorSupport.package_getByUserPath("system::imports");
-        MutableList<? extends PackageableElement> newImportGroups = imports._children().reject(ig -> Imports.isImportGroupForSource(ig, sourceId), Lists.mutable.empty());
-        imports._children(newImportGroups);
+        PartitionIterable<? extends PackageableElement> importGroups = imports._children().partition(ig -> Imports.isImportGroupForSource(ig, sourceId));
+        imports._children(importGroups.getRejected());
+        importGroups.getSelected().forEach(this.context::remove);
     }
 
     public void updateSource(Source source, ListMultimap<Parser, CoreInstance> elementsByParser)
