@@ -16,10 +16,13 @@ package org.finos.legend.pure.runtime.java.compiled.generation;
 
 import org.eclipse.collections.api.RichIterable;
 import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.factory.Maps;
 import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.list.MutableList;
+import org.eclipse.collections.api.map.MutableMap;
 import org.eclipse.collections.api.set.MutableSet;
 import org.finos.legend.pure.m3.execution.ExecutionSupport;
+import org.finos.legend.pure.m3.serialization.compiler.file.FilePathProvider;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepository;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepositoryProviderHelper;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepositorySet;
@@ -48,6 +51,7 @@ import org.junit.rules.TemporaryFolder;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -161,6 +165,90 @@ public class TestJavaCodeGeneration
                 new VoidLog());
 
         executeDynamicNewTest(cl -> MetadataPelt.fromClassLoader(cl, "platform"), classesDirectory);
+    }
+
+    @Test
+    public void testModularGeneration_sameWhenInitializedFromPeltOrPar() throws Exception
+    {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        MutableList<String> peltMessages = Lists.mutable.empty();
+        MutableList<String> parMessages = Lists.mutable.empty();
+        MutableMap<String, String> fromPelt = generatePlatformSources(classLoader, peltMessages);
+        MutableMap<String, String> fromPar = generatePlatformSources(hidePeltMetadata(classLoader), parMessages);
+
+        Assert.assertTrue(peltMessages.makeString("\n"), peltMessages.anySatisfy(m -> m.contains("Finished Pure initialization from PELT")));
+        Assert.assertTrue(parMessages.makeString("\n"), parMessages.anySatisfy(m -> m.contains("Finished Pure initialization (")));
+        Assert.assertTrue(fromPar.notEmpty());
+        Assert.assertEquals(fromPar.keySet(), fromPelt.keySet());
+        Assert.assertEquals(Lists.fixedSize.empty(), fromPar.keysView().reject(k -> fromPar.get(k).equals(fromPelt.get(k))).toSortedList());
+    }
+
+    private static MutableMap<String, String> generatePlatformSources(ClassLoader classLoader, MutableList<String> messages) throws Exception
+    {
+        File directory = TMP.newFolder();
+        ClassLoader previousClassLoader = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(classLoader);
+        try
+        {
+            JavaCodeGeneration.doIt(
+                    Sets.mutable.with("platform"),
+                    Sets.fixedSize.empty(),
+                    Sets.fixedSize.empty(),
+                    GenerationType.modular,
+                    false,
+                    false,
+                    null,
+                    false,
+                    true,
+                    false,
+                    true,
+                    new File(directory, "classes"),
+                    directory,
+                    true,
+                    new VoidLog()
+                    {
+                        @Override
+                        public void info(String txt)
+                        {
+                            messages.add(txt);
+                        }
+                    });
+        }
+        finally
+        {
+            Thread.currentThread().setContextClassLoader(previousClassLoader);
+        }
+
+        MutableMap<String, String> sources = Maps.mutable.empty();
+        Path root = directory.toPath().resolve("generated-sources");
+        try (Stream<Path> paths = Files.walk(root))
+        {
+            for (Path path : Lists.mutable.withAll(paths.filter(Files::isRegularFile)::iterator))
+            {
+                // PELT and PAR may order properties from associations differently, which affects the order of generated members
+                sources.put(root.relativize(path).toString(), Lists.mutable.withAll(Files.readAllLines(path, StandardCharsets.UTF_8)).sortThis().makeString("\n"));
+            }
+        }
+        return sources;
+    }
+
+    private static ClassLoader hidePeltMetadata(ClassLoader classLoader)
+    {
+        String platformManifest = FilePathProvider.builder().withLoadedExtensions(classLoader).build().getModuleManifestResourceName("platform");
+        return new ClassLoader(classLoader)
+        {
+            @Override
+            public URL getResource(String name)
+            {
+                return platformManifest.equals(name) ? null : super.getResource(name);
+            }
+
+            @Override
+            public InputStream getResourceAsStream(String name)
+            {
+                return platformManifest.equals(name) ? null : super.getResourceAsStream(name);
+            }
+        };
     }
 
     @Test

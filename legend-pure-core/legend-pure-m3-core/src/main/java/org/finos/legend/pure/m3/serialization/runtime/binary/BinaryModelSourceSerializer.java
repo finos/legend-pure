@@ -358,7 +358,9 @@ public class BinaryModelSourceSerializer
         serializeCompileState(instance, writer);
 
         // Serialize properties
-        ListIterable<ListIterable<String>> realKeys = instance.getKeys().toSortedList().collect(instance::getRealKeyByName).reject(M3PropertyPaths.BACK_REFERENCE_PROPERTY_PATHS::contains);
+        ListIterable<ListIterable<String>> realKeys = instance.getKeys().toSortedList().collect(instance::getRealKeyByName).reject(M3PropertyPaths.BACK_REFERENCE_PROPERTY_PATHS::contains)
+                // a lazy instance reports every key it could have, including those with no values
+                .select(realKey -> getPropertyValueToMany(instance, realKey.getLast()).notEmpty());
         writer.writeInt(realKeys.size());
         realKeys.forEach(realKey ->
         {

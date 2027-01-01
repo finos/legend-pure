@@ -28,6 +28,7 @@ import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.fs.FSCo
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.fs.MutableFSCodeStorage;
 import org.finos.legend.pure.m3.serialization.runtime.GraphLoader;
 import org.finos.legend.pure.m3.serialization.runtime.Message;
+import org.finos.legend.pure.m3.serialization.runtime.PureCompilerLoader;
 import org.finos.legend.pure.m3.serialization.runtime.PureRuntime;
 import org.finos.legend.pure.m3.serialization.runtime.PureRuntimeBuilder;
 import org.finos.legend.pure.m3.serialization.runtime.binary.BinaryModelRepositorySerializer;
@@ -87,11 +88,20 @@ public class PureJarSerializer
             MutableRepositoryCodeStorage codeStorage = new CompositeCodeStorage(allCodeStorage.toArray(new RepositoryCodeStorage[0]));
             runtime = new PureRuntimeBuilder(codeStorage).setTransactionalByDefault(false).build();
 
-            // Load the PARS
+            // Load the dependencies
             Message message = getMessage(log, "    ");
-            PureRepositoryJarLibrary jarLibrary = SimplePureRepositoryJarLibrary.newLibrary(GraphLoader.findJars(repositoriesWithoutSource.collect(CodeRepository::getName), classLoader, message));
-            GraphLoader loader = new GraphLoader(runtime.getModelRepository(), runtime.getContext(), runtime.getIncrementalCompiler().getParserLibrary(), runtime.getIncrementalCompiler().getDslLibrary(), runtime.getSourceRegistry(), runtime.getURLPatternLibrary(), jarLibrary);
-            loader.loadAll(message);
+            PureCompilerLoader peltLoader = PureCompilerLoader.newLoader(classLoader);
+            MutableList<String> dependencies = repositoriesWithoutSource.collect(CodeRepository::getName);
+            if (dependencies.notEmpty() && peltLoader.loadAll(runtime, dependencies))
+            {
+                log.info("    *Loaded dependencies from PELT");
+            }
+            else
+            {
+                PureRepositoryJarLibrary jarLibrary = SimplePureRepositoryJarLibrary.newLibrary(GraphLoader.findJars(dependencies, classLoader, message));
+                GraphLoader loader = new GraphLoader(runtime.getModelRepository(), runtime.getContext(), runtime.getIncrementalCompiler().getParserLibrary(), runtime.getIncrementalCompiler().getDslLibrary(), runtime.getSourceRegistry(), runtime.getURLPatternLibrary(), jarLibrary);
+                loader.loadAll(message);
+            }
 
             // Compile Sources
             log.info("    *Starting file compilation");

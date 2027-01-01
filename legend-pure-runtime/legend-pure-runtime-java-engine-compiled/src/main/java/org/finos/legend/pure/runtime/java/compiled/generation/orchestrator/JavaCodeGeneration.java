@@ -395,8 +395,19 @@ public class JavaCodeGeneration
                 }
             };
 
-            // Initialize from PAR files cache
             CompositeCodeStorage codeStorage = new CompositeCodeStorage(new ClassLoaderCodeStorage(Thread.currentThread().getContextClassLoader(), repositoriesForCompilation));
+
+            // Initialize from PELT files, if they are present for all repositories
+            PureCompilerLoader peltLoader = PureCompilerLoader.newLoader(Thread.currentThread().getContextClassLoader());
+            if (repositoriesForCompilation.allSatisfy(r -> peltLoader.canLoad(r.getName())))
+            {
+                PureRuntime peltRuntime = new PureRuntimeBuilder(codeStorage).withMessage(message).setTransactionalByDefault(false).build();
+                peltLoader.loadAll(peltRuntime);
+                log.info(String.format(Locale.ROOT, "    Finished Pure initialization from PELT (%.9fs)", durationSinceInSeconds(start)));
+                return peltRuntime;
+            }
+
+            // Otherwise, initialize from PAR files cache
             ClassLoaderPureGraphCache graphCache = new ClassLoaderPureGraphCache(Thread.currentThread().getContextClassLoader());
             PureRuntime runtime = new PureRuntimeBuilder(codeStorage).withMessage(message).withCache(graphCache).setTransactionalByDefault(false).buildAndTryToInitializeFromCache();
             if (!runtime.isInitialized())

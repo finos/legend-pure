@@ -121,6 +121,9 @@ PAR format is the on-disk serialisation of a compiled Pure repository; it can be
 distributed as a Maven artifact and loaded by downstream modules without those
 modules having to redistribute the `.pure` source.
 
+When `sourceDirectory` is set, repositories without source there are loaded from the PELT
+files on the classpath if they are present for all of them, otherwise from their PARs.
+
 ### Why it is needed
 
 Pure modules are distributed as jars, not as source.  Downstream consumers depend
@@ -172,7 +175,8 @@ would need to ship and re-compile its entire Pure source tree transitively.
 
 ### What it does
 
-Loads the compiled Pure graph (via the PAR files on the classpath), runs the Java
+Loads the compiled Pure graph (from the PELT files on the classpath if they are present
+for every repository, otherwise from the PAR files), runs the Java
 code generator across the selected repositories, and writes generated `.java`
 source files (and optionally pre-compiles them to `.class` files) into the
 module's output directory.  The generated code powers the **compiled execution

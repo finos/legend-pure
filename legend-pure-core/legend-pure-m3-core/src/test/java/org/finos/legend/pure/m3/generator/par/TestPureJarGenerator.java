@@ -14,8 +14,11 @@
 
 package org.finos.legend.pure.m3.generator.par;
 
+import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.factory.Sets;
+import org.eclipse.collections.api.list.MutableList;
 import org.finos.legend.pure.m3.generator.LogToSystemOut;
+import org.finos.legend.pure.m3.serialization.compiler.file.FilePathProvider;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepository;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepositoryProviderHelper;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepositorySet;
@@ -27,7 +30,12 @@ import org.junit.rules.TemporaryFolder;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Collections;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
@@ -489,5 +497,83 @@ public class TestPureJarGenerator
                .forEach(e -> map.put(e.getName(), e.getSize()));
         }
         return map;
+    }
+
+    @Test
+    public void testGeneratePar_fromSourceDirectory_sameWithDependenciesFromPeltOrPar() throws Exception
+    {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        MutableList<String> peltMessages = Lists.mutable.empty();
+        MutableList<String> parMessages = Lists.mutable.empty();
+        Map<String, String> fromPelt = generateTestRepoFromSourceDirectory("par-deps-from-pelt", classLoader, peltMessages);
+        Map<String, String> fromPar = generateTestRepoFromSourceDirectory("par-deps-from-par", hidePeltMetadata(classLoader), parMessages);
+
+        Assert.assertTrue(peltMessages.makeString("\n"), peltMessages.anySatisfy(m -> m.contains("Loaded dependencies from PELT")));
+        Assert.assertTrue(parMessages.makeString("\n"), parMessages.noneSatisfy(m -> m.contains("Loaded dependencies from PELT")));
+        Assert.assertFalse(fromPar.isEmpty());
+        Assert.assertEquals(fromPar, fromPelt);
+    }
+
+    private static Map<String, String> generateTestRepoFromSourceDirectory(String outputName, ClassLoader classLoader, MutableList<String> messages) throws Exception
+    {
+        File sourceDirectory = new File(TestPureJarGenerator.class.getClassLoader().getResource("testGenericRepository.definition.json").toURI()).getParentFile();
+        File outputDir = TMP.newFolder(outputName);
+        PureJarGenerator.doGeneratePAR(
+                Sets.mutable.with(TEST_REPO),
+                Sets.mutable.empty(),
+                Sets.mutable.empty(),
+                null, null,
+                sourceDirectory,
+                outputDir,
+                classLoader,
+                new LogToSystemOut()
+                {
+                    @Override
+                    public void info(String txt)
+                    {
+                        messages.add(txt);
+                    }
+                });
+
+        Map<String, String> entries = new TreeMap<>();
+        try (ZipFile zip = new ZipFile(new File(outputDir, "pure-" + TEST_REPO + ".par")))
+        {
+            for (ZipEntry entry : Collections.list(zip.entries()))
+            {
+                if (entry.getName().endsWith(".pc"))
+                {
+                    try (InputStream stream = zip.getInputStream(entry))
+                    {
+                        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                        byte[] buffer = new byte[8192];
+                        for (int read = stream.read(buffer); read != -1; read = stream.read(buffer))
+                        {
+                            bytes.write(buffer, 0, read);
+                        }
+                        entries.put(entry.getName(), Base64.getEncoder().encodeToString(bytes.toByteArray()));
+                    }
+                }
+            }
+        }
+        return entries;
+    }
+
+    private static ClassLoader hidePeltMetadata(ClassLoader classLoader)
+    {
+        String platformManifest = FilePathProvider.builder().withLoadedExtensions(classLoader).build().getModuleManifestResourceName("platform");
+        return new ClassLoader(classLoader)
+        {
+            @Override
+            public URL getResource(String name)
+            {
+                return platformManifest.equals(name) ? null : super.getResource(name);
+            }
+
+            @Override
+            public InputStream getResourceAsStream(String name)
+            {
+                return platformManifest.equals(name) ? null : super.getResourceAsStream(name);
+            }
+        };
     }
 }
