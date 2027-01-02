@@ -135,7 +135,7 @@ public class SourceState
         return Objects.hashCode(this.source);
     }
 
-    private static String getInstanceContent(CoreInstance instance, String[] contentLines)
+    static String getInstanceContent(CoreInstance instance, String[] contentLines)
     {
         try
         {
@@ -171,7 +171,7 @@ public class SourceState
         }
     }
 
-    private static String getInstanceImportId(CoreInstance instance, RichIterable<? extends PackageableElement> importGroups)
+    static String getInstanceImportId(CoreInstance instance, RichIterable<? extends PackageableElement> importGroups)
     {
         if (instance.getSourceInformation() != null)
         {

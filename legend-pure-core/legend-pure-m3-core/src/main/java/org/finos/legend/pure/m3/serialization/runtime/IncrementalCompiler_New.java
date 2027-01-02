@@ -17,10 +17,13 @@ package org.finos.legend.pure.m3.serialization.runtime;
 import org.apache.commons.lang3.time.DurationFormatUtils;
 import org.eclipse.collections.api.RichIterable;
 import org.eclipse.collections.api.block.procedure.Procedure;
+import org.eclipse.collections.api.block.procedure.Procedure2;
 import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.factory.Maps;
 import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.list.MutableList;
+import org.eclipse.collections.api.map.MutableMap;
 import org.eclipse.collections.api.multimap.Multimap;
 import org.eclipse.collections.api.multimap.list.ListMultimap;
 import org.eclipse.collections.api.multimap.list.MutableListMultimap;
@@ -37,6 +40,8 @@ import org.finos.legend.pure.m3.compiler.validation.Validator;
 import org.finos.legend.pure.m3.coreinstance.CoreInstanceFactoryRegistry;
 import org.finos.legend.pure.m3.coreinstance.Package;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.PackageableElement;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.ConcreteFunctionDefinition;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.InstanceValue;
 import org.finos.legend.pure.m3.navigation.imports.Imports;
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.RepositoryCodeStorage;
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.composite.CompositeCodeStorage;
@@ -213,6 +218,9 @@ public class IncrementalCompiler_New extends IncrementalCompiler
             // Parsing for repo completed successfully
 
 
+            // Functions where only the body has changed are kept. Without a transaction the old body could not be restored if compilation fails.
+            MutableList<FunctionBodyChange> functionBodyChanges = (transaction == null) ? Lists.mutable.empty() : this.keepFunctionsWithOnlyBodyChanged(sources, sourceStates);
+
             MutableSet<CoreInstance> newInstances = sources.flatCollect(Source::getNewInstances, Sets.mutable.empty()); // New Instances in the sources from the repo
             MutableSet<CoreInstance> oldInstances = sourceStates.flatCollect(SourceState::getInstances, Sets.mutable.empty()); // Old Instances in the sources from repo
 
@@ -226,6 +234,11 @@ public class IncrementalCompiler_New extends IncrementalCompiler
 
             // Unload Walk on only instances which are not retained and generate toUnbindGenerated (There can be instances from following repos as well)
             MutableSet<CoreInstance> toUnbindGenerated = this.walkTheGraphForUnload(oldButNotNew);
+            if (functionBodyChanges.notEmpty())
+            {
+                functionBodyChanges.collect(FunctionBodyChange::getFunction, toUnbindGenerated);
+                toUnbindGenerated.addAllIterable(this.walkTheGraphForFunctionBodyChange(functionBodyChanges.collect(FunctionBodyChange::getFunction)));
+            }
 
             // Filter the instances which are within the repo
             MutableSet<CoreInstance> toUnbindWithinRepo = toUnbindGenerated.selectWith(IncrementalCompiler_New::coreInstanceIsFromRepo, repoName);
@@ -233,6 +246,7 @@ public class IncrementalCompiler_New extends IncrementalCompiler
             // Total Unbind set is ( generated here + obtained through call - non retained )
             MutableSet<CoreInstance> hereUnbind = toUnbindWithinRepo.union(oldButNotNew).union(instancesToUnbind.toSet());
             Unbinder.process(hereUnbind, this.modelRepository, this.library, this.dslLibrary, this.context, this.processorSupport, new UnbindState(this.context, this.urlPatternLibrary, this.dslLibrary, this.processorSupport), this.message);
+            functionBodyChanges.forEach(FunctionBodyChange::replaceBody);
 
             // Invalidate the unbound instances
             if (hereUnbind.notEmpty())
@@ -294,6 +308,33 @@ public class IncrementalCompiler_New extends IncrementalCompiler
         }
     }
 
+
+    private MutableList<FunctionBodyChange> keepFunctionsWithOnlyBodyChanged(RichIterable<? extends Source> sources, RichIterable<SourceState> sourceStates)
+    {
+        MutableList<FunctionBodyChange> allChanges = Lists.mutable.empty();
+        sourceStates.forEach(sourceState ->
+        {
+            Source source = sources.detect(sourceState.getSource()::equals);
+            if (source != null)
+            {
+                ListIterable<FunctionBodyChange> changes = FunctionBodyChange.find(source, sourceState, this.collectImportGroups(source.getId()));
+                if (changes.notEmpty())
+                {
+                    MutableMap<CoreInstance, CoreInstance> replacements = Maps.mutable.empty();
+                    changes.forEach(change ->
+                    {
+                        change.restoreToPackage();
+                        replacements.put(change.getNewlyParsed(), change.getFunction());
+                    });
+                    MutableListMultimap<Parser, CoreInstance> instancesByParser = Multimaps.mutable.list.empty();
+                    source.getElementsByParser().forEachKeyValue((parser, instance) -> instancesByParser.put(parser, replacements.getIfAbsentValue(instance, instance)));
+                    source.linkInstances(instancesByParser);
+                    allChanges.addAllIterable(changes);
+                }
+            }
+        });
+        return allChanges;
+    }
 
     private SourceMutation finishRepoCompilation(String repoName, MutableList<CoreInstance> allInstances, MutableList<CoreInstance> newInstancesConsolidated, ValidationType validationType, PostProcessorObserver observer) throws PureCompilationException
     {
@@ -369,11 +410,33 @@ public class IncrementalCompiler_New extends IncrementalCompiler
 
     private MutableSet<CoreInstance> walkTheGraphForUnload(MutableSet<CoreInstance> instances)
     {
+        return this.walkTheGraph((matcher, state) -> instances.forEach(i -> matcher.match(i, state)));
+    }
+
+    /**
+     * Find what has to be compiled again when only the bodies of functions change. Calls and function values depend on
+     * the signature only. Anything else which refers to a function may also depend on its body: for example, a relation
+     * mapping gets its columns from the type of the last expression.
+     */
+    private MutableSet<CoreInstance> walkTheGraphForFunctionBodyChange(ListIterable<? extends ConcreteFunctionDefinition<?>> functions)
+    {
+        return this.walkTheGraph((matcher, state) -> functions.forEach(f -> f._referenceUsages().forEach(usage ->
+        {
+            CoreInstance owner = usage._ownerCoreInstance();
+            if (!(owner instanceof InstanceValue))
+            {
+                matcher.fullMatch(owner, state);
+            }
+        })));
+    }
+
+    private MutableSet<CoreInstance> walkTheGraph(Procedure2<Matcher, WalkerState> walk)
+    {
         WalkerState walkerState = new WalkerState(this.processorSupport);
         Matcher walkerMatcher = new Matcher(this.modelRepository, this.context, this.processorSupport);
 
         this.library.getParsers().asLazy().flatCollect(Parser::getUnLoadWalkers).concatenate(this.dslLibrary.getInlineDSLs().asLazy().flatCollect(InlineDSL::getUnLoadWalkers)).forEach(walkerMatcher::addMatchIfTypeIsKnown);
-        instances.forEach(i -> walkerMatcher.match(i, walkerState));
+        walk.value(walkerMatcher, walkerState);
         return walkerState.getInstances().toSet();
     }
 
