@@ -400,11 +400,7 @@ public abstract class IncrementalCompiler implements SourceEventHandler
     @Override
     public void deleteSource(Source source)
     {
-        if (source.isCompiled())
-        {
-            this.markForUnload(source);
-            this.getSourcesToBeRemoved().add(source);
-        }
+        this.removeSource(source);
     }
 
     @Override
@@ -416,11 +412,15 @@ public abstract class IncrementalCompiler implements SourceEventHandler
     @Override
     public void moveSource(Source source, Source destination)
     {
-        if (source.isCompiled())
-        {
-            this.markForUnload(source);
-            this.getSourcesToBeRemoved().add(source);
-        }
+        this.removeSource(source);
+    }
+
+    void removeSource(Source source)
+    {
+        this.markForUnload(source);
+
+        // The source may not be compiled, if it was modified or has an error, but instances from when it was last compiled may still be waiting to be unloaded
+        this.getSourcesToBeRemoved().add(source);
     }
 
     public IncrementalCompilerTransaction newTransaction(boolean committable)
