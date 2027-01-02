@@ -34,6 +34,7 @@ import org.finos.legend.pure.m3.compiler.postprocessing.processor.EnumerationPro
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.FunctionDefinitionProcessor;
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.LambdaFunctionProcessor;
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.MeasureProcessor;
+import org.finos.legend.pure.m3.compiler.postprocessing.processor.NativeFunctionProcessor;
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.PrimitiveProcessor;
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.PropertyOwnerProcessor;
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.PropertyProcessor;
@@ -528,6 +529,7 @@ public class M3AntlrParser implements Parser
                 new PropertyOwnerProcessor(),
                 new FunctionDefinitionProcessor(),
                 new LambdaFunctionProcessor(),
+                new NativeFunctionProcessor(),
                 new PropertyProcessor(),
                 new QualifiedPropertyProcessor(),
                 new AnnotatedElementProcessor(),
