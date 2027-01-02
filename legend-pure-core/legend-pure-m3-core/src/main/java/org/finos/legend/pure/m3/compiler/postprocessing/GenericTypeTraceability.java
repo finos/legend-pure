@@ -16,7 +16,9 @@ package org.finos.legend.pure.m3.compiler.postprocessing;
 
 import org.finos.legend.pure.m3.compiler.ReferenceUsage;
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.valuespecification.InstanceValueProcessor;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.Function;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.FunctionDefinition;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.NativeFunction;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.property.Property;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.relationship.Generalization;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.treepath.NewPropertyRouteNodeFunctionDefinition;
@@ -35,10 +37,21 @@ public class GenericTypeTraceability
 {
     public static void addTraceForFunctionDefinition(FunctionDefinition<?> functionDefinition, ModelRepository repository, ProcessorSupport processorSupport)
     {
-        FunctionType functionType = (FunctionType) processorSupport.function_getFunctionType(functionDefinition);
+        addTraceForFunction(functionDefinition, (FunctionType) processorSupport.function_getFunctionType(functionDefinition), repository, processorSupport);
+    }
+
+    public static void addTraceForNativeFunction(NativeFunction<?> nativeFunction, ModelRepository repository, ProcessorSupport processorSupport)
+    {
+        // For a native function, function_getFunctionType returns a copy, but the trace must be on the function's own type
+        FunctionType functionType = (FunctionType) nativeFunction._classifierGenericType()._typeArguments().getOnly()._rawType();
+        addTraceForFunction(nativeFunction, functionType, repository, processorSupport);
+    }
+
+    private static void addTraceForFunction(Function<?> function, FunctionType functionType, ModelRepository repository, ProcessorSupport processorSupport)
+    {
         if (functionType._functionCoreInstance().isEmpty())
         {
-            functionType._functionAdd(functionDefinition);
+            functionType._functionAdd(function);
         }
         addTraceForFunctionType(functionType, repository, processorSupport);
     }

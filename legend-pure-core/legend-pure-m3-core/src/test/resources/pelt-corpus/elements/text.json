@@ -41071,6 +41071,13 @@
       "compileStates": [],
       "properties": [
         {
+          "name": "functionTypeOwner",
+          "sourceType": "meta::pure::metamodel::valuespecification::VariableExpression",
+          "values": [
+            {"internal": 3}
+          ]
+        },
+        {
           "name": "genericType",
           "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
           "values": [
@@ -41099,6 +41106,13 @@
       "referenceId": "corpus::elements::other::where_Relation_1__Function_1__Relation_1_.classifierGenericType.typeArguments[0].rawType.parameters['f']",
       "compileStates": [],
       "properties": [
+        {
+          "name": "functionTypeOwner",
+          "sourceType": "meta::pure::metamodel::valuespecification::VariableExpression",
+          "values": [
+            {"internal": 3}
+          ]
+        },
         {
           "name": "genericType",
           "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
@@ -41133,6 +41147,13 @@
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
           "values": [
             {"internal": 10}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 23}
           ]
         },
         {
@@ -41171,6 +41192,13 @@
           ]
         },
         {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 24}
+          ]
+        },
+        {
           "name": "typeArguments",
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
           "values": [
@@ -41190,6 +41218,13 @@
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
           "values": [
             {"internal": 14}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 25}
           ]
         },
         {
@@ -41236,6 +41271,13 @@
       "compileStates": [],
       "properties": [
         {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 26}
+          ]
+        },
+        {
           "name": "typeParameter",
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
           "values": [
@@ -41278,6 +41320,13 @@
       "referenceId": "corpus::elements::other::where_Relation_1__Function_1__Relation_1_.classifierGenericType.typeArguments[0].rawType.parameters['r'].genericType.typeArguments[0]",
       "compileStates": [],
       "properties": [
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 27}
+          ]
+        },
         {
           "name": "typeParameter",
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
@@ -41325,6 +41374,13 @@
           "values": [
             {"internal": 18}
           ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 28}
+          ]
         }
       ]
     },
@@ -41368,6 +41424,13 @@
           ]
         },
         {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 29}
+          ]
+        },
+        {
           "name": "returnMultiplicity",
           "sourceType": "meta::pure::metamodel::type::FunctionType",
           "values": [
@@ -41387,6 +41450,13 @@
       "classifier": "meta::pure::metamodel::valuespecification::VariableExpression",
       "compileStates": [],
       "properties": [
+        {
+          "name": "functionTypeOwner",
+          "sourceType": "meta::pure::metamodel::valuespecification::VariableExpression",
+          "values": [
+            {"internal": 18}
+          ]
+        },
         {
           "name": "genericType",
           "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
@@ -41422,6 +41492,13 @@
           "values": [
             {"external": "Boolean"}
           ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 30}
+          ]
         }
       ]
     },
@@ -41431,6 +41508,13 @@
       "referenceId": "corpus::elements::other::where_Relation_1__Function_1__Relation_1_.classifierGenericType.typeArguments[0].rawType.parameters['f'].genericType.typeArguments[0].rawType.parameters[''].genericType",
       "compileStates": [],
       "properties": [
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 31}
+          ]
+        },
         {
           "name": "typeParameter",
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
@@ -41449,6 +41533,249 @@
           "sourceType": "meta::pure::metamodel::type::generics::TypeParameter",
           "values": [
             {"String": "T"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 3}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "returnType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 4}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "genericType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 5}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "genericType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 6}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 8}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 9}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 15}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "rawType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 18}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "returnType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 19}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "genericType"}
           ]
         }
       ]
@@ -43590,6 +43917,13 @@
       "compileStates": [],
       "properties": [
         {
+          "name": "functionTypeOwner",
+          "sourceType": "meta::pure::metamodel::valuespecification::VariableExpression",
+          "values": [
+            {"internal": 3}
+          ]
+        },
+        {
           "name": "genericType",
           "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
           "values": [
@@ -43618,6 +43952,13 @@
       "referenceId": "corpus::elements::unimplemented_T_m__Function_1__T_m_.classifierGenericType.typeArguments[0].rawType.parameters['function']",
       "compileStates": [],
       "properties": [
+        {
+          "name": "functionTypeOwner",
+          "sourceType": "meta::pure::metamodel::valuespecification::VariableExpression",
+          "values": [
+            {"internal": 3}
+          ]
+        },
         {
           "name": "genericType",
           "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
@@ -43663,6 +44004,13 @@
       "compileStates": [],
       "properties": [
         {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 23}
+          ]
+        },
+        {
           "name": "typeParameter",
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
           "values": [
@@ -43704,6 +44052,13 @@
       "compileStates": [],
       "properties": [
         {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 24}
+          ]
+        },
+        {
           "name": "typeParameter",
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
           "values": [
@@ -43738,6 +44093,13 @@
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
           "values": [
             {"internal": 16}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 25}
           ]
         },
         {
@@ -43813,6 +44175,13 @@
           "values": [
             {"internal": 18}
           ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 26}
+          ]
         }
       ]
     },
@@ -43827,6 +44196,13 @@
           "sourceType": "meta::pure::metamodel::type::FunctionType",
           "values": [
             {"internal": 19}
+          ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 27}
           ]
         },
         {
@@ -43849,6 +44225,13 @@
       "classifier": "meta::pure::metamodel::valuespecification::VariableExpression",
       "compileStates": [],
       "properties": [
+        {
+          "name": "functionTypeOwner",
+          "sourceType": "meta::pure::metamodel::valuespecification::VariableExpression",
+          "values": [
+            {"internal": 18}
+          ]
+        },
         {
           "name": "genericType",
           "sourceType": "meta::pure::metamodel::valuespecification::ValueSpecification",
@@ -43884,6 +44267,13 @@
           "values": [
             {"external": "Boolean"}
           ]
+        },
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 28}
+          ]
         }
       ]
     },
@@ -43893,6 +44283,13 @@
       "referenceId": "corpus::elements::unimplemented_T_m__Function_1__T_m_.classifierGenericType.typeArguments[0].rawType.parameters['function'].genericType.typeArguments[0].rawType.parameters[''].genericType",
       "compileStates": [],
       "properties": [
+        {
+          "name": "referenceUsages",
+          "sourceType": "meta::pure::metamodel::Referenceable",
+          "values": [
+            {"internal": 29}
+          ]
+        },
         {
           "name": "typeParameter",
           "sourceType": "meta::pure::metamodel::type::generics::GenericType",
@@ -43911,6 +44308,195 @@
           "sourceType": "meta::pure::metamodel::type::generics::TypeParameter",
           "values": [
             {"String": "T"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 3}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "returnType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 5}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "genericType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 6}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "genericType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 13}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "typeArguments"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 17}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "rawType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 18}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "returnType"}
+          ]
+        }
+      ]
+    },
+    {
+      "classifier": "meta::pure::metamodel::ReferenceUsage",
+      "compileStates": [],
+      "properties": [
+        {
+          "name": "offset",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"Integer": "0"}
+          ]
+        },
+        {
+          "name": "owner",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"internal": 19}
+          ]
+        },
+        {
+          "name": "propertyName",
+          "sourceType": "meta::pure::metamodel::ReferenceUsage",
+          "values": [
+            {"String": "genericType"}
           ]
         }
       ]
@@ -45754,6 +46340,20 @@
             "property": "rawType",
             "offset": 0
           }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::elements::other::where_Relation_1__Function_1__Relation_1_.classifierGenericType.typeArguments[0].rawType.parameters['f'].genericType",
+            "property": "rawType",
+            "offset": 0
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::elements::unimplemented_T_m__Function_1__T_m_.classifierGenericType.typeArguments[0].rawType.parameters['function'].genericType",
+            "property": "rawType",
+            "offset": 0
+          }
         }
       ]
     }
@@ -45906,6 +46506,20 @@
         {
           "referenceUsage": {
             "owner": "corpus::elements::other::inferred_Relation_1__Any_MANY_.classifierGenericType.typeArguments[0].rawType.parameters['r'].genericType",
+            "property": "rawType",
+            "offset": 0
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::elements::other::where_Relation_1__Function_1__Relation_1_.classifierGenericType.typeArguments[0].rawType.parameters['r'].genericType",
+            "property": "rawType",
+            "offset": 0
+          }
+        },
+        {
+          "referenceUsage": {
+            "owner": "corpus::elements::other::where_Relation_1__Function_1__Relation_1_.classifierGenericType.typeArguments[0].rawType.returnType",
             "property": "rawType",
             "offset": 0
           }
