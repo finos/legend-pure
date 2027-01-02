@@ -64,7 +64,7 @@ public class TypeUnbind implements MatchRunner<Type>
                 {
                     generalRawType._specializationsRemove((Generalization)specialization);
                 }
-                if (generalRawType.getValueForMetaPropertyToMany(M3Properties.specializations).isEmpty())
+                if (!generalRawType.hasValuesForMetaPropertyToMany(M3Properties.specializations))
                 {
                     generalRawType._specializationsRemove();
                 }

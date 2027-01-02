@@ -20,6 +20,7 @@ import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.extension.Eleme
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.extension.ElementWithStereotypesCoreInstanceWrapper;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.extension.Stereotype;
 import org.finos.legend.pure.m3.navigation.M3Paths;
+import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.importstub.ImportStub;
 import org.finos.legend.pure.m3.tools.matcher.MatchRunner;
@@ -58,7 +59,7 @@ public class ElementWithStereotypesUnbind implements MatchRunner
             {
                 Shared.cleanImportStub(embeddedStereotype, processorSupport);
                 stereotype._modelElementsRemove(AnnotatedElementCoreInstanceWrapper.toAnnotatedElement(element));
-                if (stereotype._modelElements().isEmpty())
+                if (!stereotype.hasValuesForMetaPropertyToMany(M3Properties.modelElements))
                 {
                     stereotype._modelElementsRemove();
                 }

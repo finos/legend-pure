@@ -536,6 +536,27 @@ public class M3ToJavaGenerator
                         "    }\n" +
                         "\n" +
                         "    @Override\n" +
+                        "    public boolean hasValuesForMetaPropertyToMany(String keyName)\n" +
+                        "    {\n" +
+                        "        _State state = this.getState();\n" +
+                        "        switch (keyName)\n" +
+                        "        {\n" +
+                        toManyProperties.collect(property ->
+                        {
+                            String stateValue = "state." + getPropertyNameAsValidJavaIdentifierSwitchName(property);
+                            return "            case \"" + property.getName() + "\":\n" +
+                                    "            {\n" +
+                                    "                return (" + stateValue + " != null) && (" + stateValue + ".size() > 0);\n" +
+                                    "            }\n";
+                        }).makeString("") +
+                        "            default:\n" +
+                        "            {\n" +
+                        "                return super.hasValuesForMetaPropertyToMany(keyName);\n" +
+                        "            }\n" +
+                        "        }\n" +
+                        "    }\n" +
+                        "\n" +
+                        "    @Override\n" +
                         "    public void modifyValueForToManyMetaProperty(String key, int offset, CoreInstance value)\n" +
                         "    {\n" +
                         "        this.prepareForWrite();\n" +

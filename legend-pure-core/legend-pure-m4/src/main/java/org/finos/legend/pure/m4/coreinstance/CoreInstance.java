@@ -184,6 +184,15 @@ public interface CoreInstance
 
     boolean isValueDefinedForKey(String keyName);
 
+    /**
+     * Return whether there is at least one value for the given to-many property. This may be much cheaper than getting
+     * the values, which can mean copying them.
+     */
+    default boolean hasValuesForMetaPropertyToMany(String keyName)
+    {
+        return getValueForMetaPropertyToMany(keyName).notEmpty();
+    }
+
     void removeValueForMetaPropertyToMany(String keyName, CoreInstance coreInstance);
 
     void setKeyValues(ListIterable<String> key, ListIterable<? extends CoreInstance> value);

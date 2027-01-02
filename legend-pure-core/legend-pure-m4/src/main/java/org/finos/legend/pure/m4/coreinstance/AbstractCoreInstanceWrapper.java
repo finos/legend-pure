@@ -171,6 +171,12 @@ public abstract class AbstractCoreInstanceWrapper implements CoreInstance
     }
 
     @Override
+    public boolean hasValuesForMetaPropertyToMany(String keyName)
+    {
+        return this.instance.hasValuesForMetaPropertyToMany(keyName);
+    }
+
+    @Override
     public void removeValueForMetaPropertyToMany(String keyName, CoreInstance coreInstance)
     {
         this.instance.removeValueForMetaPropertyToMany(keyName, coreInstance);

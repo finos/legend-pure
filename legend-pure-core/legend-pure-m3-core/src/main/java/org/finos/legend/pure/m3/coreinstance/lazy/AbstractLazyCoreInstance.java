@@ -207,6 +207,13 @@ public abstract class AbstractLazyCoreInstance extends AbstractCoreInstance impl
     }
 
     @Override
+    public boolean hasValuesForMetaPropertyToMany(String keyName)
+    {
+        PropertyValue<?> propertyValue = getPropertyValue(keyName, false);
+        return (propertyValue != null) && propertyValue.hasValue();
+    }
+
+    @Override
     public void removeValueForMetaPropertyToMany(String keyName, CoreInstance coreInstance)
     {
         PropertyValue<?> propertyValue = getPropertyValue(keyName, true);
