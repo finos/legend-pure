@@ -26,6 +26,7 @@ import org.junit.rules.TemporaryFolder;
 
 import javax.tools.JavaFileObject;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
@@ -213,6 +214,41 @@ public class TestPureCompiledJarMojo
             long count = stream.filter(Files::isRegularFile).count();
             Assert.assertEquals("generateMetadata=false should write no files to classesDirectory", 0, count);
         }
+    }
+
+    @Test
+    public void testExecute_extraRepositoryReplacesEarlierBuildOutput() throws Exception
+    {
+        // The earlier output has a dependency which no longer exists, so this only works if the current definition is used
+        File targetDir  = TMP.newFolder("exec-rebuild-target");
+        File classesDir = new File(targetDir, "classes");
+        MojoTestSupport.writeBuiltRepository(classesDir, "rebuilt_repository", "platform", "removed_repository");
+        Path pureFile = classesDir.toPath().resolve("rebuilt_repository/test.pure");
+        Files.createDirectories(pureFile.getParent());
+        Files.write(pureFile, "Class rebuilt_repository::A {}".getBytes(StandardCharsets.UTF_8));
+        File definition = MojoTestSupport.writeRepositoryDefinition(TMP.newFolder("exec-rebuild-src"), "rebuilt_repository", "platform");
+
+        PureCompiledJarMojo mojo = buildMojo(targetDir, classesDir, setOf("rebuilt_repository"));
+        setField(mojo, "extraRepositories", setOf(definition.getPath()));
+        setField(mojo, "generateSources", true);
+        mojo.execute();
+
+        Assert.assertTrue(Files.isDirectory(targetDir.toPath().resolve("generated-sources")));
+    }
+
+    @Test
+    public void testExecute_extraRepositoryConflictsWithDependency() throws Exception
+    {
+        // platform comes from a dependency, not from this module's output, so the conflict is real
+        File targetDir  = TMP.newFolder("exec-conflict-target");
+        File classesDir = new File(targetDir, "classes");
+        classesDir.mkdir();
+        File definition = MojoTestSupport.writeRepositoryDefinition(TMP.newFolder("exec-conflict-src"), "platform");
+
+        PureCompiledJarMojo mojo = buildMojo(targetDir, classesDir, setOf("platform"));
+        setField(mojo, "extraRepositories", setOf(definition.getPath()));
+        MojoExecutionException e = Assert.assertThrows(MojoExecutionException.class, mojo::execute);
+        Assert.assertEquals("The code repository platform already exists!", e.getCause().getCause().getMessage());
     }
 
     // --- error path ---

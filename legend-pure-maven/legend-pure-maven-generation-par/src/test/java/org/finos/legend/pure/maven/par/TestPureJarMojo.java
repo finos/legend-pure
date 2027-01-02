@@ -16,6 +16,7 @@ package org.finos.legend.pure.maven.par;
 
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecution;
+import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectDependenciesResolver;
 import org.finos.legend.pure.maven.shared.MojoTestSupport;
@@ -26,6 +27,9 @@ import org.junit.rules.TemporaryFolder;
 
 import java.io.File;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 import java.util.zip.ZipFile;
 
@@ -211,6 +215,41 @@ public class TestPureJarMojo
                     e.getMessage().contains("Error serializing Pure PAR"));
             Assert.assertNotNull("Cause must be preserved through wrapping", e.getCause());
         }
+    }
+
+    @Test
+    public void testExecute_extraRepositoryReplacesEarlierBuildOutput() throws Exception
+    {
+        // The earlier output has a dependency which no longer exists, so this only works if the current definition is used
+        File outputDir = TMP.newFolder("exec-rebuild");
+        MojoTestSupport.writeBuiltRepository(outputDir, "rebuilt_repository", "platform", "removed_repository");
+        File sourceDir = TMP.newFolder("exec-rebuild-src");
+        File definition = MojoTestSupport.writeRepositoryDefinition(sourceDir, "rebuilt_repository", "platform");
+        Path pureFile = sourceDir.toPath().resolve("rebuilt_repository/test.pure");
+        Files.createDirectories(pureFile.getParent());
+        Files.write(pureFile, "Class rebuilt_repository::A {}".getBytes(StandardCharsets.UTF_8));
+
+        PureJarMojo mojo = buildExecuteMojo(outputDir);
+        setField(mojo, "sourceDirectory", sourceDir);
+        setField(mojo, "repositories", setOf("rebuilt_repository"));
+        setField(mojo, "extraRepositories", setOf(definition.getPath()));
+
+        mojo.execute();
+
+        Assert.assertTrue(new File(outputDir, "pure-rebuilt_repository.par").exists());
+    }
+
+    @Test
+    public void testExecute_extraRepositoryConflictsWithDependency() throws Exception
+    {
+        // test_generic_repository comes from a dependency, not from this module's output, so the conflict is real
+        File outputDir = TMP.newFolder("exec-conflict");
+        File definition = MojoTestSupport.writeRepositoryDefinition(TMP.newFolder("exec-conflict-src"), "test_generic_repository", "platform");
+        PureJarMojo mojo = buildExecuteMojo(outputDir);
+        setField(mojo, "extraRepositories", setOf(definition.getPath()));
+
+        MojoExecutionException e = Assert.assertThrows(MojoExecutionException.class, mojo::execute);
+        Assert.assertEquals("Error serializing Pure PAR: The code repository test_generic_repository already exists!", e.getMessage());
     }
 
     // --- helpers for execute()-level tests ---
