@@ -79,6 +79,7 @@ public class IncrementalCompiler_New extends IncrementalCompiler
         MutableSet<CoreInstance> potentialToProcess = this.walkTheGraphForUnload(this.toUnload).withAll(this.toProcess).withAll(this.toUnbind);
 
         this.unload();
+        this.cleanUpImportGroups(sources);
         this.toProcess = this.removeNodesFromRemovedSources(this.toProcess);
 
         IncrementalCompilerTransaction threadLocalTransaction = this.transactionManager.getThreadLocalTransaction();

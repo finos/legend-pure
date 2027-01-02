@@ -21,6 +21,7 @@ import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.multimap.Multimap;
 import org.eclipse.collections.api.multimap.list.ListMultimap;
+import org.eclipse.collections.api.partition.PartitionIterable;
 import org.eclipse.collections.api.set.MutableSet;
 import org.eclipse.collections.api.set.SetIterable;
 import org.eclipse.collections.impl.list.fixed.ArrayAdapter;
@@ -338,11 +339,25 @@ public abstract class IncrementalCompiler implements SourceEventHandler
         this.context.remove(instance);
     }
 
+    /**
+     * Remove the import groups of sources that are about to be compiled, and of removed sources. Unloading elements removes
+     * the import groups of their sources, but a source can have import groups without having elements.
+     *
+     * @param sources sources about to be compiled
+     */
+    void cleanUpImportGroups(RichIterable<? extends Source> sources)
+    {
+        MutableSet<String> sourceIds = sources.collect(Source::getId, Sets.mutable.empty());
+        this.sourcesToBeRemoved.collect(Source::getId, sourceIds);
+        sourceIds.select(id -> Imports.getImportGroupsForSource(id, this.processorSupport).notEmpty()).forEach(this::cleanUpImportGroups);
+    }
+
     void cleanUpImportGroups(String sourceId)
     {
         Package imports = (Package) this.processorSupport.package_getByUserPath("system::imports");
-        MutableList<? extends PackageableElement> newImportGroups = imports._children().reject(ig -> Imports.isImportGroupForSource(ig, sourceId), Lists.mutable.empty());
-        imports._children(newImportGroups);
+        PartitionIterable<? extends PackageableElement> importGroups = imports._children().partition(ig -> Imports.isImportGroupForSource(ig, sourceId));
+        imports._children(importGroups.getRejected());
+        importGroups.getSelected().forEach(this.context::remove);
     }
 
     public void updateSource(Source source, ListMultimap<Parser, CoreInstance> elementsByParser)
