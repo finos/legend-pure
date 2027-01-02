@@ -46,11 +46,10 @@ public class OperationSetImplementationUnbind implements MatchRunner<OperationSe
         {
             param._setImplementationRemove();
         }
-        if (operationSetImplementation instanceof  org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.MergeOperationSetImplementation)
+        if (operationSetImplementation instanceof MergeOperationSetImplementation)
         {
-          ((MergeOperationSetImplementation) operationSetImplementation)._validationFunctionRemove();
+            matcher.fullMatch(((MergeOperationSetImplementation) operationSetImplementation)._validationFunction(), state);
         }
-
     }
 }
 

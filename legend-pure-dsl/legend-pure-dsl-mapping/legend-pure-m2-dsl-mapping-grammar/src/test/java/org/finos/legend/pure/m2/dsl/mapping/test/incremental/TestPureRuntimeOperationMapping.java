@@ -237,4 +237,85 @@ public class TestPureRuntimeOperationMapping extends AbstractPureMappingTestWith
 
         Assert.assertEquals(size, repository.serialize().length);
     }
+
+    private static final String MERGE_MODEL = "Class test::SourceFirstName\n" +
+            "{\n" +
+            "  id : Integer[1];\n" +
+            "  firstName : String[1];\n" +
+            "}\n" +
+            "Class test::SourceLastName\n" +
+            "{\n" +
+            "  id : Integer[1];\n" +
+            "  lastName : String[1];\n" +
+            "}\n" +
+            "Class test::Person\n" +
+            "{\n" +
+            "  firstName : String[1];\n" +
+            "  lastName : String[1];\n" +
+            "}\n";
+
+    private static final String MERGE_FUNCTION = "function test::merge(o:meta::pure::mapping::OperationSetImplementation[1]):meta::pure::mapping::SetImplementation[*]\n" +
+            "{\n" +
+            "  []\n" +
+            "}\n";
+
+    private static final String MERGE_MAPPING = "###Mapping\n" +
+            "Mapping test::MergeMapping\n" +
+            "(\n" +
+            "  *test::Person : Operation\n" +
+            "  {\n" +
+            "    test::merge_OperationSetImplementation_1__SetImplementation_MANY_([p1,p2],{a:test::SourceFirstName[1], b:test::SourceLastName[1] | $a.id == $b.id})\n" +
+            "  }\n" +
+            "  test::Person[p1] : Pure\n" +
+            "  {\n" +
+            "    ~src test::SourceFirstName\n" +
+            "    firstName : $src.firstName\n" +
+            "  }\n" +
+            "  test::Person[p2] : Pure\n" +
+            "  {\n" +
+            "    ~src test::SourceLastName\n" +
+            "    lastName : $src.lastName\n" +
+            "  }\n" +
+            ")\n";
+
+    @Test
+    public void testMergeWhenFunctionChanges()
+    {
+        verifyMergeIsStable(new RuntimeTestScriptBuilder()
+                .updateSource("sourceId.pure", MERGE_FUNCTION.replace("[]\n", "$o.parameters.setImplementation\n"))
+                .compile()
+                .updateSource("sourceId.pure", MERGE_FUNCTION)
+                .compile());
+    }
+
+    @Test
+    public void testMergeWhenModelChanges()
+    {
+        verifyMergeIsStable(new RuntimeTestScriptBuilder()
+                .updateSource("modelCode.pure", MERGE_MODEL.replace("  lastName : String[1];\n", "  lastName : String[1];\n  middleName : String[0..1];\n"))
+                .compile()
+                .updateSource("modelCode.pure", MERGE_MODEL)
+                .compile());
+    }
+
+    @Test
+    public void testMergeWhenPropertyUsedInValidationIsRemoved()
+    {
+        verifyMergeIsStable(new RuntimeTestScriptBuilder()
+                .updateSource("modelCode.pure", MERGE_MODEL.replaceFirst("  id : Integer\\[1];\n", ""))
+                .compileWithExpectedCompileFailure("Can't find the property 'id' in the class test::SourceFirstName", "mappingCode.pure", 5, 61)
+                .updateSource("modelCode.pure", MERGE_MODEL)
+                .compile());
+    }
+
+    private void verifyMergeIsStable(RuntimeTestScriptBuilder changes)
+    {
+        RuntimeVerifier.verifyOperationIsStable(new RuntimeTestScriptBuilder()
+                        .createInMemorySource("modelCode.pure", MERGE_MODEL)
+                        .createInMemorySource("sourceId.pure", MERGE_FUNCTION)
+                        .createInMemorySource("mappingCode.pure", MERGE_MAPPING)
+                        .compile(),
+                changes,
+                runtime, functionExecution, Lists.fixedSize.of());
+    }
 }
