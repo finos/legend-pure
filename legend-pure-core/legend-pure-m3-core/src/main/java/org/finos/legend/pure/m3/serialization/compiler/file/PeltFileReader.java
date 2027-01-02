@@ -44,7 +44,7 @@ public class PeltFileReader
 
     /**
      * Read a PELT file. This does not check that the file ends where its content does: like the deserializers, it ignores
-     * any bytes after that.
+     * any bytes after that. {@link PeltFileCanonicalityChecker} finds such files.
      *
      * @param bytes all the bytes of the file
      * @return the file's type, version, and content
