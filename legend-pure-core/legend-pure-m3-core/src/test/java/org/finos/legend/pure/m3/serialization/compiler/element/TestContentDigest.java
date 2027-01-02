@@ -241,7 +241,7 @@ public class TestContentDigest
                 newElement(Reference.newExternalReference(bad)));
     }
 
-    private static SerializableConcreteElement newExample()
+    static SerializableConcreteElement newExample()
     {
         InstanceData thing = InstanceData.newInstanceData("Example", "test::Thing", new SourceInformation(SOURCE_ID, 1, 1, 1, 7, 4, 1), null, 3, Lists.immutable.with(
                 PropertyValues.newPropertyValues("children", "test::Thing", Reference.newInternalReference(1)),
@@ -307,7 +307,7 @@ public class TestContentDigest
         return toHex(stream.toByteArray());
     }
 
-    private static String toHex(byte[] bytes)
+    static String toHex(byte[] bytes)
     {
         StringBuilder builder = new StringBuilder(2 * bytes.length);
         for (byte b : bytes)

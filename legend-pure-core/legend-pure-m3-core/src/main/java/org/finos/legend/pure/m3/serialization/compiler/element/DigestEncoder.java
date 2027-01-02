@@ -88,16 +88,18 @@ final class DigestEncoder
 
     private final Writer writer;
     private final SerializableConcreteElement element;
+    private final boolean includeSourceInformation;
     private final ValueOrReferenceVisitor<Void> valueWriter = new ValueWriter();
 
     // Where the encoder is, for error messages
     private int instanceIndex = -1;
     private String propertyName;
 
-    private DigestEncoder(Writer writer, SerializableConcreteElement element)
+    private DigestEncoder(Writer writer, SerializableConcreteElement element, boolean includeSourceInformation)
     {
         this.writer = writer;
         this.element = element;
+        this.includeSourceInformation = includeSourceInformation;
     }
 
     /**
@@ -110,7 +112,34 @@ final class DigestEncoder
      */
     static void encode(Writer writer, SerializableConcreteElement element)
     {
-        new DigestEncoder(writer, element).writeElement();
+        new DigestEncoder(writer, element, true).writeElement();
+    }
+
+    /**
+     * Write the digest encoding of a concrete element's serializable form as if none of its instances had source
+     * information. Two forms have the same encoding exactly when they have the same content apart from that.
+     *
+     * @param writer  writer
+     * @param element serializable form of the element
+     * @throws IllegalArgumentException if the form holds a Float that is not canonical or, outside its source
+     *                                  information, a string that is not well-formed
+     */
+    static void encodeWithoutSourceInformation(Writer writer, SerializableConcreteElement element)
+    {
+        new DigestEncoder(writer, element, false).writeElement();
+    }
+
+    /**
+     * Write a string as the digest encoding does, for digests of more than one element.
+     *
+     * @param writer writer
+     * @param string well-formed string
+     */
+    static void encodeString(Writer writer, String string)
+    {
+        byte[] bytes = string.getBytes(StandardCharsets.UTF_8);
+        writer.writeInt(bytes.length);
+        writer.writeBytes(bytes);
     }
 
     private void writeElement()
@@ -144,7 +173,7 @@ final class DigestEncoder
         writeTag(INSTANCE_CLASSIFIER);
         writeString(instance.getClassifierPath(), "the classifier");
 
-        SourceInformation sourceInfo = instance.getSourceInformation();
+        SourceInformation sourceInfo = this.includeSourceInformation ? instance.getSourceInformation() : null;
         if (sourceInfo != null)
         {
             writeTag(INSTANCE_SOURCE_INFORMATION);
@@ -280,9 +309,7 @@ final class DigestEncoder
             StringBuilder builder = appendLocation(newErrorMessage().append("unpaired surrogate in ").append(description));
             throw new IllegalArgumentException(StringEscape.escape(builder.append(": '"), string).append('\'').toString());
         }
-        byte[] bytes = string.getBytes(StandardCharsets.UTF_8);
-        this.writer.writeInt(bytes.length);
-        this.writer.writeBytes(bytes);
+        encodeString(this.writer, string);
     }
 
     private StringBuilder newErrorMessage()

@@ -14,15 +14,6 @@
 
 package org.finos.legend.pure.m3.serialization.compiler.element;
 
-import org.finos.legend.pure.m4.serialization.Writer;
-import org.finos.legend.pure.m4.serialization.binary.BinaryWriters;
-
-import java.io.BufferedOutputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-
 /**
  * The content digest of a concrete element: the SHA-256 hash of a fixed prefix and the {@link DigestEncoder digest
  * encoding} of the element's serializable form.
@@ -33,12 +24,13 @@ import java.security.NoSuchAlgorithmException;
  * elements, which are not part of the form.
  * <p>
  * The definition is frozen, since digests may be stored and compared with digests that other releases or other
- * implementations compute. A digest with another definition, such as one that leaves source information out, needs a
- * prefix of its own. The prefix is hashed, not stored, so whatever stores a digest should record which one it is.
+ * implementations compute. A digest with another definition, such as those in {@link ConsistencyDigests}, which leave
+ * source information out, needs a prefix of its own. The prefix is hashed, not stored, so whatever stores a digest
+ * should record which one it is.
  */
 public final class ContentDigest
 {
-    private static final byte[] PREFIX = "pelt-content-1".getBytes(StandardCharsets.US_ASCII);
+    private static final String PREFIX = "pelt-content-1";
 
     private ContentDigest()
     {
@@ -54,48 +46,6 @@ public final class ContentDigest
      */
     public static byte[] compute(SerializableConcreteElement element)
     {
-        MessageDigest digest = newSHA256();
-        digest.update(PREFIX);
-        digest.update((byte) 0);
-        try (Writer writer = BinaryWriters.newBinaryWriter(new BufferedOutputStream(new DigestStream(digest))))
-        {
-            DigestEncoder.encode(writer, element);
-        }
-        return digest.digest();
-    }
-
-    private static MessageDigest newSHA256()
-    {
-        try
-        {
-            return MessageDigest.getInstance("SHA-256");
-        }
-        catch (NoSuchAlgorithmException e)
-        {
-            // every Java platform must support SHA-256
-            throw new IllegalStateException(e);
-        }
-    }
-
-    private static class DigestStream extends OutputStream
-    {
-        private final MessageDigest digest;
-
-        private DigestStream(MessageDigest digest)
-        {
-            this.digest = digest;
-        }
-
-        @Override
-        public void write(int b)
-        {
-            this.digest.update((byte) b);
-        }
-
-        @Override
-        public void write(byte[] bytes, int offset, int length)
-        {
-            this.digest.update(bytes, offset, length);
-        }
+        return PrefixedDigest.compute(PREFIX, writer -> DigestEncoder.encode(writer, element));
     }
 }
