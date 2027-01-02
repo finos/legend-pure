@@ -115,6 +115,7 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -670,9 +671,14 @@ public class CompiledSupport
         {
             return (RichIterable<T>) list;
         }
-        MutableList<T> newList = (list == null) ? Lists.mutable.empty() : Lists.mutable.withAll(list);
-        newList.add((element instanceof Iterable) ? Iterate.getFirst((Iterable<T>) element) : element);
-        return newList;
+        T value = (element instanceof Iterable) ? Iterate.getFirst((Iterable<T>) element) : element;
+        if (list == null)
+        {
+            return Lists.mutable.with(value);
+        }
+        return (list instanceof AppendList) ?
+                ((AppendList<T>) list).append(value) :
+                AppendList.concatenate((list instanceof Collection) ? (Collection<T>) list : Lists.mutable.<T>withAll(list), Lists.fixedSize.with(value));
     }
 
     @SuppressWarnings("unchecked")
@@ -687,7 +693,7 @@ public class CompiledSupport
         return newList;
     }
 
-    @SuppressWarnings("rawtypes")
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public static RichIterable<?> concatenate(Object list1, Object list2)
     {
         if ((list1 == null) && (list2 == null))
@@ -710,24 +716,17 @@ public class CompiledSupport
             return LazyIterate.concatenate(it1, it2);
         }
 
-        MutableList<Object> result = Lists.mutable.empty();
-        if (list1 instanceof Iterable)
+        Collection<?> second = toCollection(list2);
+        return (list1 instanceof AppendList) ? ((AppendList<Object>) list1).append(second) : AppendList.concatenate(toCollection(list1), second);
+    }
+
+    private static Collection<?> toCollection(Object object)
+    {
+        if (object instanceof Collection)
         {
-            result.addAllIterable((Iterable<?>) list1);
+            return (Collection<?>) object;
         }
-        else
-        {
-            result.add(list1);
-        }
-        if (list2 instanceof Iterable)
-        {
-            result.addAllIterable((Iterable<?>) list2);
-        }
-        else
-        {
-            result.add(list2);
-        }
-        return result;
+        return (object instanceof Iterable) ? Lists.mutable.withAll((Iterable<?>) object) : Lists.fixedSize.with(object);
     }
 
     public static RichIterable<Long> range(long start, long stop, long step, SourceInformation sourceInformation)
