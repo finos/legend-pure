@@ -22,6 +22,7 @@ import org.finos.legend.pure.m2.dsl.mapping.test.AbstractPureMappingTestWithCore
 import org.finos.legend.pure.m3.tests.RuntimeTestScriptBuilder;
 import org.finos.legend.pure.m3.tests.RuntimeVerifier;
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -235,6 +236,66 @@ public class TestPureRuntimeModelJoinMapping extends AbstractPureMappingTestWith
                         .updateSource("source3.pure", mappingWithAssociation)
                         .compile(),
                 runtime, functionExecution, Lists.fixedSize.of());
+    }
+
+    // ---------------------------------------------------------------------
+    // Recompiling must copy only the join conditions. These tests count the ids
+    // taken from the repository, which includes nodes that are garbage by the
+    // end of the compile and so are not seen by RuntimeVerifier.
+    // ---------------------------------------------------------------------
+
+    @Test
+    public void testRecompileDoesNotCopyPropertyMappings()
+    {
+        StringBuilder classMappings = new StringBuilder();
+        for (int i = 0; i < 2; i++)
+        {
+            String prefix = (i == 0) ? "*" : "";
+            classMappings.append(coreMapping.replace("Firm[f1]", prefix + "Firm[f" + i + "]").replace("Person[e]", prefix + "Person[e" + i + "]"));
+        }
+        runtime.createInMemorySource("source1.pure", model);
+        runtime.createInMemorySource("source4.pure", relational);
+        runtime.compile();
+
+        int start = repository.getIdCounter();
+        runtime.createInMemorySource("source3.pure", "###Mapping\nMapping FirmMapping\n(" + classMappings + assoMapping + ")\n");
+        runtime.compile();
+        int firstCompile = repository.getIdCounter() - start;
+
+        int recompile = countNodesCreatedByChangingSourceClasses();
+        Assert.assertTrue("first compile: " + firstCompile + ", recompile: " + recompile, recompile <= firstCompile);
+    }
+
+    @Test
+    public void testRecompileDoesNotCopyUsesOfAssociationProperties()
+    {
+        runtime.createInMemorySource("source1.pure", model);
+        runtime.createInMemorySource("source4.pure", relational);
+        runtime.createInMemorySource("source3.pure", mappingWithAssociation);
+        runtime.compile();
+        int withoutUses = countNodesCreatedByChangingSourceClasses();
+
+        StringBuilder functions = new StringBuilder();
+        for (int i = 0; i < 20; i++)
+        {
+            functions.append("function test::use").append(i).append("(f:Firm[1]):Any[*]\n{\n   $f.employees.firm.employees\n}\n");
+        }
+        runtime.createInMemorySource(FUNCTION_SOURCE_ID, functions.toString());
+        runtime.compile();
+        int withUses = countNodesCreatedByChangingSourceClasses();
+
+        Assert.assertTrue("without uses: " + withoutUses + ", with uses: " + withUses, withUses <= withoutUses);
+    }
+
+    private int countNodesCreatedByChangingSourceClasses()
+    {
+        int start = repository.getIdCounter();
+        runtime.modify("source4.pure", relational.replace("   _lastName : String[1];\n", "   _lastName : String[1];\n   _extra : String[0..1];\n"));
+        runtime.compile();
+        int created = repository.getIdCounter() - start;
+        runtime.modify("source4.pure", relational);
+        runtime.compile();
+        return created;
     }
 
     // ---------------------------------------------------------------------
