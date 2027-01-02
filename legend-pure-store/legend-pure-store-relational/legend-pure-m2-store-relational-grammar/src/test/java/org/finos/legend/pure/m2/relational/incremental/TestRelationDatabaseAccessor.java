@@ -135,6 +135,32 @@ public class TestRelationDatabaseAccessor extends AbstractPureRelationalTestWith
     }
 
     @Test
+    public void testChangeStoreWithView()
+    {
+        String function = "function myFunc():Any[1]\n" +
+                "{\n" +
+                "   #>{test::TestDB.personView}#\n" +
+                "}";
+
+        String store = "###Relational\n" +
+                "Database test::TestDB\n" +
+                "(\n" +
+                "   Table personTb(name VARCHAR(200), firmId INT)\n" +
+                "   View personView(name: personTb.name, firm: personTb.firmId)\n" +
+                ")";
+
+        RuntimeVerifier.verifyOperationIsStable(new RuntimeTestScriptBuilder().createInMemorySources(
+                                org.eclipse.collections.api.factory.Maps.mutable.with("source1.pure", function, "source3.pure", store))
+                        .compile(),
+                new RuntimeTestScriptBuilder()
+                        .updateSource("source3.pure", store.replace("VARCHAR(200)", "VARCHAR(100)"))
+                        .compile()
+                        .updateSource("source3.pure", store)
+                        .compile(),
+                runtime, functionExecution, Lists.fixedSize.empty());
+    }
+
+    @Test
     public void testCompileAndDeleteRenameTable()
     {
         String INITIAL_DATA = "import test::*;\n" +
