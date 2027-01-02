@@ -152,7 +152,7 @@ paths are always equivalent from a user's perspective.
 | [Legend Grammar Reference](reference/legend-grammar-reference.md) | Index, quick-reference tables, and a complete `###Pure` + `###Relational` + `###Mapping` example |
 | [Mapping Grammar Reference](reference/mapping-grammar-reference.md) | `###Mapping` — class mappings, enumeration mappings, association mappings, set IDs, embedded/inline/otherwise, XStore, aggregation-aware, local properties |
 | [Relational Grammar Reference](reference/relational-grammar-reference.md) | `###Relational` — tables, columns, joins, views, filters, database includes |
-| [PELT Format](reference/pelt-format.md) | Specification of the files that hold compiled modules — serializable forms, binary encodings, file layout, reference ID syntax, digests, and test vectors |
+| [PELT Format](reference/pelt-format.md) | Specification of the files that hold compiled modules — serializable forms, binary encodings, file layout, reference IDs, digests, and test vectors |
 | [PELT Corpus](../legend-pure-core/legend-pure-m3-core/src/test/resources/pelt-corpus/README.md) | Small modules with the files they compile to, for testing implementations of the PELT format |
 | [Maven Plugins Reference](reference/maven-plugins-reference.md) | All five custom Maven plugins — purpose, goals, parameters, and POM examples |
 | [Getting Started Guide](guides/getting-started.md) | Prerequisites, clone → build → run, profiles, and troubleshooting |

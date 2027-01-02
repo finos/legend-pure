@@ -29,8 +29,9 @@ import java.util.function.Function;
  * collide with one, and adding it next to version 1 does not change the default version.
  * <p>
  * An element's id is its path, as in version 1. Every other instance's id is its version 1 id with a prefix, which
- * version 1 rejects; and this version rejects version 1's ids for those instances. Ids resolve by walking the graph
- * from the element, as in version 1, so ids of either version resolve against elements written with either version.
+ * version 1 rejects; and this version rejects version 1's ids for those instances. Not every version need do so, but it
+ * makes a test fail where an id is resolved with the wrong version. Ids resolve by walking the graph from the element, as
+ * in version 1, so ids of either version resolve against elements written with either version.
  */
 public class PrefixedReferenceIdExtension implements ReferenceIdExtension
 {
@@ -89,6 +90,12 @@ public class PrefixedReferenceIdExtension implements ReferenceIdExtension
             public CoreInstance resolveReference(String referenceId)
             {
                 return version1Resolver.resolveReference(toVersion1Id(referenceId));
+            }
+
+            @Override
+            public String getElementPath(String referenceId)
+            {
+                return version1Resolver.getElementPath(toVersion1Id(referenceId));
             }
         };
     }

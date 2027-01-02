@@ -15,7 +15,10 @@
 package org.finos.legend.pure.m3.serialization.compiler.reference.v1;
 
 import org.finos.legend.pure.m3.serialization.compiler.reference.AbstractReferenceIdExtensionTest;
+import org.finos.legend.pure.m3.serialization.compiler.reference.InvalidReferenceIdException;
+import org.junit.Assert;
 import org.junit.BeforeClass;
+import org.junit.Test;
 
 public class TestReferenceIdExtensionV1 extends AbstractReferenceIdExtensionTest
 {
@@ -23,5 +26,27 @@ public class TestReferenceIdExtensionV1 extends AbstractReferenceIdExtensionTest
     public static void setUpExtension()
     {
         extension = new ReferenceIdExtensionV1();
+    }
+
+    @Test
+    public void testElementPathsOfOtherIds()
+    {
+        Assert.assertEquals("a::B", this.resolver.getElementPath("a::B.classifierGenericType"));
+        Assert.assertEquals("a::B", this.resolver.getElementPath("a::B.properties['c::D.e']"));
+        Assert.assertEquals("a::B", this.resolver.getElementPath("a::B.'c::D.e'[2].properties[id='f']"));
+        Assert.assertEquals("Root", this.resolver.getElementPath("Root.classifierGenericType"));
+
+        // Not written in ids, but accepted
+        Assert.assertEquals("Root", this.resolver.getElementPath("::"));
+        Assert.assertEquals("Root", this.resolver.getElementPath("::.classifierGenericType"));
+    }
+
+    @Test
+    public void testElementPathsOfInvalidIds()
+    {
+        Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.getElementPath("a::"));
+        Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.getElementPath("a::B."));
+        Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.getElementPath("a::B.properties['c'"));
+        Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.getElementPath("a::B.properties[+1]"));
     }
 }

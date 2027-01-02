@@ -15,7 +15,8 @@ five files and one more for each element that the module's elements refer back t
 - the serializable form of each kind of file, which says what the file holds apart from any encoding (section 5);
 - the binary encodings that legend-pure writes and reads (sections 3, 4, 6, and 7);
 - the canonical deflate encoder, which compresses the payloads of the compressed versions (section 14);
-- where the files go (section 8), and the syntax of reference IDs (section 9);
+- where the files go (section 8), and the syntax of reference IDs and what they name (section 9), with what every
+  later version of either keeps (sections 8.3 and 9.5);
 - a digest encoding and a content digest, both defined on serializable forms (section 10);
 - a text encoding of serializable forms, for test corpora (section 11).
 
@@ -36,7 +37,7 @@ Five extensions each have a version, chosen independently:
 | Module metadata serializer | 1, 2, 3 | 3 | 1, 2, and 3 (section 7) |
 | String index | 0, 1, 2, 3 | 3 | 3 (section 4) |
 | Path provider | 1 | 1 | 1 (section 8) |
-| Reference IDs | 1 | 1 | 1, its syntax only (section 9) |
+| Reference IDs | 1 | 1 | 1, its syntax and what its IDs name (section 9) |
 
 Element version 2 compresses element version 1's payload, and module metadata version 3 compresses version 2's, both
 with the canonical deflate encoder (section 14). Element version 1 and metadata versions 1 and 2 were the defaults in
@@ -365,7 +366,7 @@ a string that is not well-formed (section 2.1). Readers need not check for such 
 number that it writes.
 
 Forms with different reference ID versions are never equal, since the version is part of the form. They can be
-compared only through what their reference IDs name, which is outside this document.
+compared only through what their reference IDs name (section 9).
 
 Internal references hold internal IDs from 0 to one less than the number of instances. Back references from other
 elements are not part of an element's form: the back reference metadata of the referring elements' modules holds
@@ -622,7 +623,9 @@ form with dependencies. The other five kinds of file are the same as in version 
 The payload is version 2's payload for the same form, compressed as in element version 2 (section 6.3): the
 canonical deflate encoder's stream for that payload, which ends exactly at the end of the file.
 
-## 8. File layout, path provider version 1
+## 8. File layout
+
+Sections 8.1 and 8.2 are for path provider version 1, the only version now. Section 8.3 is for every version.
 
 ### 8.1 Where files go
 
@@ -685,7 +688,18 @@ name can only be `aux`, `con`, `nul`, or `prn`, since a module name has no digit
 Writers need not reject either kind of name, and legend-pure does not. Where two files collide, the one written later
 replaces the other, without an error.
 
-## 9. Reference IDs, version 1
+### 8.3 Every version
+
+A later path provider version can put a module's files elsewhere, except for its manifest. In every version, the
+manifest is where version 1 puts it, at `org/finos/legend/pure/module/<module>.pmf`, with the file name cut and hashed
+as in section 8.2 if it is too long. So a reader can find any module's manifest from the module's name alone, before it
+knows which version gives the paths of the module's other files.
+
+Nothing in a module records its path provider version now. A module without such a record was written with version 1.
+
+## 9. Reference IDs
+
+Sections 9.1 to 9.4 are for version 1, the only version now. Section 9.5 is for every version.
 
 ### 9.1 Syntax
 
@@ -736,6 +750,53 @@ does in source code, and reads `.p[name='k']` as `.p['k']` and `.'p'` as `.p`. S
 not write them.
 
 legend-pure 5.116.0 and earlier misread quoted names, so they do not resolve an ID that has one to its instance.
+
+### 9.4 What an ID names
+
+The element path of an ID leads to that element, the first instance in the element's form (section 5.1). From there,
+each edge leads from one instance to another, through a value of the property that the edge names. The ID names the
+instance that its last edge leads to, or the element if it has no edges.
+
+- **`.p`** leads through the only value of `p`.
+- **`.p[3]`** leads through the value of `p` at index 3, from 0.
+- **`.p['k']`** leads through the only value of `p` that is an internal reference to an instance whose property `name`
+  has one value, the String `k`. `.p[q='k']` does the same with the property `q`.
+
+The value that an edge leads through must be an internal reference, so an ID never leaves its element. An external
+reference among the values of `p` counts for an index, but is passed over for a key.
+
+So the element's form is all that a reader needs to find what an ID names. It needs neither a compiled graph nor back
+references from other elements. Nor does it need the reference IDs in the form, so the instance can be found whatever
+reference ID version the element's file was written with.
+
+The only elements without a file, and so without a form, are packages that no source declares. The only ID that points
+into such a package is its path.
+
+### 9.5 Every version
+
+A later version can have another syntax, and its IDs can lead to instances in another way. Two rules hold in every
+version:
+
+- **A packageable element's ID is its path** (section 5.1). So the path names the element in every version, and never
+  anything else.
+- **An ID shows which element its instance belongs to.** The version and the ID alone give that element's path, without
+  a look at any file. In version 1, the ID begins with it.
+
+Nothing else is common to all versions. The same string can be an ID in two versions, and can name a different instance
+in each. So an ID says what it names only together with its version:
+
+- A reader must resolve an ID with the version that its file records: in the header of an element file, and in the
+  payload of an external reference or element back reference file.
+- IDs of different versions must not be compared as strings, unless one of them is known to name a packageable element.
+
+**Which version a file uses.** Metadata versions 1 to 3 record one reference ID version in each file that has reference
+IDs. While version 1 is the only one, every file uses it. With more than one:
+
+- A module's element files and its external reference file must all use the same version.
+- An element back reference file must use the version of the file of the element that it is for. Then the IDs of that
+  element's instances are the same strings in both files, and readers can match them. The IDs of the instances that
+  refer back are in that version too, whatever version the files of their own elements use.
+- If the element has no file, the element back reference file must use the version of the module that it belongs to.
 
 ## 10. Digests
 

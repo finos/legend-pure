@@ -217,6 +217,12 @@ public class TestReferenceIds
                 {
                     throw new UnresolvableReferenceIdException(referenceId);
                 }
+
+                @Override
+                public String getElementPath(String referenceId)
+                {
+                    throw new InvalidReferenceIdException(referenceId);
+                }
             };
         }
     }

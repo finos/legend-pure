@@ -94,5 +94,9 @@ public class TestPrefixedReferenceIdExtension extends AbstractReferenceIdExtensi
         Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.resolveReference("~test::model::SimpleClass"));
         Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.resolveReference("test::model::SimpleClass.properties['name']"));
         Assert.assertSame(getCoreInstance("test::model::SimpleClass"), this.resolver.resolveReference("test::model::SimpleClass"));
+
+        Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.getElementPath("~test::model::SimpleClass"));
+        Assert.assertThrows(InvalidReferenceIdException.class, () -> this.resolver.getElementPath("test::model::SimpleClass.properties['name']"));
+        Assert.assertEquals("test::model::SimpleClass", this.resolver.getElementPath("~test::model::SimpleClass.properties['name']"));
     }
 }
