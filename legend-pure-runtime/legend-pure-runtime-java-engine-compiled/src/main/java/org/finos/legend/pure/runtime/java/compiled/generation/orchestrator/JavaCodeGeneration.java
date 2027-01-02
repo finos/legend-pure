@@ -20,6 +20,7 @@ import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.set.MutableSet;
 import org.eclipse.collections.api.set.SetIterable;
+import org.eclipse.collections.impl.utility.Iterate;
 import org.finos.legend.pure.m3.serialization.compiler.PureCompilerSerializer;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementSerializer;
 import org.finos.legend.pure.m3.serialization.compiler.file.FilePathProvider;
@@ -208,7 +209,7 @@ public class JavaCodeGeneration
 
         try
         {
-            CodeRepositorySet allRepositories = getAllRepositories(extraRepositories);
+            CodeRepositorySet allRepositories = getAllRepositories(extraRepositories, classesDirectory);
             log.debug(allRepositories.getRepositories().collect(CodeRepository::getName).makeString("  Found repositories: ", ", ", ""));
             log.debug(new ParserService().parsers().collect(Parser::getName).makeString("  Found parsers: ", ", ", ""));
             log.debug(new ParserService().inlineDSLs().collect(InlineDSL::getName).makeString("  Found DSL parsers: ", ", ", ""));
@@ -265,15 +266,11 @@ public class JavaCodeGeneration
         log.debug(String.format(Locale.ROOT, "    Finished %s (%.9fs)", step, durationSinceInSeconds(stepStart)));
     }
 
-    private static CodeRepositorySet getAllRepositories(Set<String> extraRepositories)
+    private static CodeRepositorySet getAllRepositories(Set<String> extraRepositories, File classesDirectory)
     {
         ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-        CodeRepositorySet.Builder builder = CodeRepositorySet.newBuilder().withCodeRepositories(CodeRepositoryProviderHelper.findCodeRepositories(classLoader, true));
-        if (extraRepositories != null)
-        {
-            extraRepositories.forEach(r -> builder.addCodeRepository(getExtraRepository(classLoader, r)));
-        }
-        return builder.build();
+        MutableList<CodeRepository> extras = (extraRepositories == null) ? Lists.mutable.empty() : Iterate.collect(extraRepositories, r -> getExtraRepository(classLoader, r), Lists.mutable.empty());
+        return CodeRepositorySet.newBuilder().withCodeRepositories(CodeRepositoryProviderHelper.findCodeRepositories(classLoader, extras, classesDirectory.toPath())).build();
     }
 
     private static GenericCodeRepository getExtraRepository(ClassLoader classLoader, String extraRepository)

@@ -15,7 +15,10 @@
 package org.finos.legend.pure.m3.generator.par;
 
 import org.eclipse.collections.api.RichIterable;
+import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.factory.Sets;
+import org.eclipse.collections.api.list.MutableList;
+import org.eclipse.collections.impl.utility.Iterate;
 import org.finos.legend.pure.m3.generator.Log;
 import org.finos.legend.pure.m3.generator.LogToSystemOut;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepository;
@@ -58,7 +61,7 @@ public class PureJarGenerator
             log.debug("  Requested repositories: " + repositories);
             log.debug("  Excluded repositories: " + excludedRepositories);
             log.debug("  Extra repositories: " + extraRepositories);
-            CodeRepositorySet resolvedRepositories = resolveRepositories(repositories, excludedRepositories, extraRepositories, cl, log);
+            CodeRepositorySet resolvedRepositories = resolveRepositories(repositories, excludedRepositories, extraRepositories, outputDirectory, cl, log);
             log.debug("  Specified repositories (with resolved dependencies): " + resolvedRepositories.getRepositories().collect(CodeRepository::getName).makeString("[", ",", "]"));
             log.debug("  Register DSLs: " + ps.parsers().collect(Parser::getName).makeString(", "));
             log.debug("  Register in-line DSLs: " + ps.inlineDSLs().collect(InlineDSL::getName).makeString(", "));
@@ -78,15 +81,12 @@ public class PureJarGenerator
         log.info(String.format(Locale.ROOT, "  -> Finished Pure PAR generation in %.9fs", durationSinceInSeconds(start)));
     }
 
-    private static CodeRepositorySet resolveRepositories(Set<String> repositories, Set<String> excludedRepositories, Set<String> extraRepositories, ClassLoader classLoader, Log log)
+    private static CodeRepositorySet resolveRepositories(Set<String> repositories, Set<String> excludedRepositories, Set<String> extraRepositories, File outputDirectory, ClassLoader classLoader, Log log)
     {
-        RichIterable<CodeRepository> cpRepositories = CodeRepositoryProviderHelper.findCodeRepositories(classLoader, true);
-        log.debug("  Found repositories (in the classpath): " + cpRepositories.collect(CodeRepository::getName).makeString("[", ",", "]"));
-        CodeRepositorySet.Builder builder = CodeRepositorySet.builder().withCodeRepositories(cpRepositories);
-        if (extraRepositories != null)
-        {
-            extraRepositories.forEach(r -> builder.addCodeRepository(getExtraRepository(classLoader, r)));
-        }
+        MutableList<CodeRepository> extras = (extraRepositories == null) ? Lists.mutable.empty() : Iterate.collect(extraRepositories, r -> getExtraRepository(classLoader, r), Lists.mutable.empty());
+        RichIterable<CodeRepository> allRepositories = CodeRepositoryProviderHelper.findCodeRepositories(classLoader, extras, outputDirectory.toPath());
+        log.debug("  Found repositories (in the classpath and extra): " + allRepositories.collect(CodeRepository::getName).makeString("[", ",", "]"));
+        CodeRepositorySet.Builder builder = CodeRepositorySet.builder().withCodeRepositories(allRepositories);
         if (excludedRepositories != null)
         {
             builder.withoutCodeRepositories(excludedRepositories);

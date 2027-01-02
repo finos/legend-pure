@@ -19,7 +19,13 @@ import org.apache.maven.plugin.descriptor.MojoDescriptor;
 import org.apache.maven.project.DependencyResolutionResult;
 import org.apache.maven.project.ProjectDependenciesResolver;
 
+import javax.tools.ToolProvider;
+import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -121,6 +127,52 @@ public final class MojoTestSupport
             }
         };
     };
+
+    /**
+     * Writes a repository definition file named {@code <name>.definition.json} in the given directory.
+     */
+    public static File writeRepositoryDefinition(File directory, String name, String... dependencies) throws IOException
+    {
+        String deps = (dependencies.length == 0) ? "" : ("\"" + String.join("\", \"", dependencies) + "\"");
+        String json = "{\"name\": \"" + name + "\", \"pattern\": \"(" + name + ")(::.*)?\", \"dependencies\": [" + deps + "]}";
+        return write(directory.toPath().resolve(name + ".definition.json"), json).toFile();
+    }
+
+    /**
+     * Fills a module output directory with what a build of a module defining a repository leaves there: the repository
+     * definition, the compiled {@code CodeRepositoryProvider}, and its service registration. The provider must be
+     * compiled into the directory, rather than be a class of the test module, so that it is loaded from there.
+     */
+    public static void writeBuiltRepository(File classesDirectory, String name, String... dependencies) throws IOException
+    {
+        writeRepositoryDefinition(classesDirectory, name, dependencies);
+
+        String packageName = "org.finos.legend.pure.m3.serialization.filesystem.repository";
+        String className = "Provider_" + name;
+        Path source = Files.createTempDirectory("provider").resolve(className + ".java");
+        write(source, "public class " + className + " implements " + packageName + ".CodeRepositoryProvider\n" +
+                "{\n" +
+                "    public " + packageName + ".CodeRepository repository()\n" +
+                "    {\n" +
+                "        return " + packageName + ".GenericCodeRepository.build(\"" + name + ".definition.json\");\n" +
+                "    }\n" +
+                "}\n");
+        int result = ToolProvider.getSystemJavaCompiler().run(null, null, null,
+                "-proc:none", "-cp", System.getProperty("java.class.path"), "-d", classesDirectory.getPath(), source.toString());
+        Files.delete(source);
+        Files.delete(source.getParent());
+        if (result != 0)
+        {
+            throw new IllegalStateException("Failed to compile " + className);
+        }
+        write(classesDirectory.toPath().resolve("META-INF/services/" + packageName + ".CodeRepositoryProvider"), className);
+    }
+
+    private static Path write(Path file, String content) throws IOException
+    {
+        Files.createDirectories(file.getParent());
+        return Files.write(file, content.getBytes(StandardCharsets.UTF_8));
+    }
 
     /**
      * Convenience factory for a small {@link Set} from varargs, matching the
