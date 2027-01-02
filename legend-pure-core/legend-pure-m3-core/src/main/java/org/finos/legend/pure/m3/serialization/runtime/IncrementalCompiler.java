@@ -339,6 +339,19 @@ public abstract class IncrementalCompiler implements SourceEventHandler
         this.context.remove(instance);
     }
 
+    /**
+     * Remove the import groups of sources that are about to be compiled, and of removed sources. Unloading elements removes
+     * the import groups of their sources, but a source can have import groups without having elements.
+     *
+     * @param sources sources about to be compiled
+     */
+    void cleanUpImportGroups(RichIterable<? extends Source> sources)
+    {
+        MutableSet<String> sourceIds = sources.collect(Source::getId, Sets.mutable.empty());
+        this.sourcesToBeRemoved.collect(Source::getId, sourceIds);
+        sourceIds.select(id -> Imports.getImportGroupsForSource(id, this.processorSupport).notEmpty()).forEach(this::cleanUpImportGroups);
+    }
+
     void cleanUpImportGroups(String sourceId)
     {
         Package imports = (Package) this.processorSupport.package_getByUserPath("system::imports");

@@ -18,16 +18,20 @@ import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.list.ImmutableList;
 import org.eclipse.collections.api.list.ListIterable;
 import org.finos.legend.pure.m3.navigation.M3Properties;
+import org.finos.legend.pure.m3.navigation.imports.Imports;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiled;
 import org.finos.legend.pure.m3.tests.RuntimeTestScriptBuilder;
 import org.finos.legend.pure.m3.tests.RuntimeVerifier;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.m4.coreinstance.SourceInformation;
+import org.finos.legend.pure.m4.exception.PureCompilationException;
 import org.finos.legend.pure.m4.serialization.grammar.antlr.PureParserException;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
+
+import java.util.regex.Pattern;
 
 public class TestPureRuntimeImport extends AbstractPureTestWithCoreCompiled
 {
@@ -152,6 +156,76 @@ public class TestPureRuntimeImport extends AbstractPureTestWithCoreCompiled
             runtime.compile();
             assertPositions(0);
         }
+    }
+
+    @Test
+    public void testPureRuntimeImport_OnlyImports()
+    {
+        String onlyImports = "import my::a::*;\n";
+        String classB = "\n" +
+                "Class my::c::B extends A\n" +
+                "{\n" +
+                "}\n";
+        compileTestSource("sourceId.pure", "Class my::a::A\n" +
+                "{\n" +
+                "}\n" +
+                "\n" +
+                "Class my::b::A\n" +
+                "{\n" +
+                "}\n");
+
+        // the same imports, with a class
+        compileTestSource("other.pure", onlyImports);
+        modifyAndCompile("other.pure", onlyImports + classB);
+        assertSubType("my::c::B", "my::a::A");
+
+        // different imports
+        modifyAndCompile("other.pure", onlyImports);
+        modifyAndCompile("other.pure", "import my::b::*;\n");
+        modifyAndCompile("other.pure", "import my::b::*;\n" + classB);
+        assertSubType("my::c::B", "my::b::A");
+
+        // no imports, so A cannot be found
+        modifyAndCompile("other.pure", onlyImports);
+        PureCompilationException e = Assert.assertThrows(PureCompilationException.class, () -> modifyAndCompile("other.pure", classB));
+        assertPureException(PureCompilationException.class, Pattern.compile("A has not been defined!.*", Pattern.DOTALL), "other.pure", 2, 24, e);
+
+        // delete, and create again
+        modifyAndCompile("other.pure", onlyImports);
+        runtime.delete("other.pure");
+        runtime.compile();
+        Assert.assertEquals(Lists.fixedSize.empty(), Imports.getImportGroupsForSource("other.pure", processorSupport));
+        compileTestSource("other.pure", "import my::b::*;\n" + classB);
+        assertSubType("my::c::B", "my::b::A");
+    }
+
+    @Test
+    public void testPureRuntimeImport_OnlyComment()
+    {
+        compileTestSource("sourceId.pure", "Class my::a::A\n" +
+                "{\n" +
+                "}\n");
+
+        // there is an import group even if there are no imports
+        compileTestSource("other.pure", "// comment\n");
+        modifyAndCompile("other.pure", "// comment\n" +
+                "import my::a::*;\n" +
+                "\n" +
+                "Class my::b::B extends A\n" +
+                "{\n" +
+                "}\n");
+        assertSubType("my::b::B", "my::a::A");
+    }
+
+    private void modifyAndCompile(String sourceId, String code)
+    {
+        runtime.modify(sourceId, code);
+        runtime.compile();
+    }
+
+    private void assertSubType(String subTypePath, String superTypePath)
+    {
+        Assert.assertTrue(subTypePath + " should extend " + superTypePath, processorSupport.type_subTypeOf(runtime.getCoreInstance(subTypePath), runtime.getCoreInstance(superTypePath)));
     }
 
     private void assertPositions(int lines)

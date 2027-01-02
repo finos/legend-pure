@@ -66,6 +66,7 @@ public class IncrementalCompiler_Old extends IncrementalCompiler
     SourceMutation compile(RichIterable<? extends Source> sources, Iterable<? extends CompilerEventHandler> compilerEventHandlers, PostProcessorObserver postProcessorObserver) throws PureCompilationException, PureParserException
     {
         this.unload();
+        this.cleanUpImportGroups(sources);
 
         this.toProcess = this.removeNodesFromSourcesInScope(sources, this.toProcess);
         MutableSet<CoreInstance> copyToProcess = Sets.mutable.withAll(this.toProcess);
