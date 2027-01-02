@@ -37,11 +37,13 @@ import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.empty.E
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.fs.FSCodeStorage;
 import org.finos.legend.pure.m3.serialization.runtime.PureRuntime;
 import org.finos.legend.pure.m3.serialization.runtime.PureRuntimeBuilder;
+import org.finos.legend.pure.m4.tools.SafeAppendable;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -83,6 +85,15 @@ class PeltCorpusCase
         return cases.sortThisBy(PeltCorpusCase::getName);
     }
 
+    /**
+     * Create a case with nothing in it yet.
+     */
+    static PeltCorpusCase create(Path directory) throws IOException
+    {
+        Files.createDirectories(directory);
+        return new PeltCorpusCase(directory);
+    }
+
     String getName()
     {
         return this.directory.getFileName().toString();
@@ -99,12 +110,17 @@ class PeltCorpusCase
      */
     boolean hasSources()
     {
-        return Files.isDirectory(this.directory.resolve(SOURCES));
+        return Files.isDirectory(getSourcesDirectory());
+    }
+
+    Path getSourcesDirectory()
+    {
+        return this.directory.resolve(SOURCES);
     }
 
     private RichIterable<CodeRepository> getModules()
     {
-        return CodeRepositoryProviderHelper.findCodeRepositories(this.directory.resolve(SOURCES));
+        return CodeRepositoryProviderHelper.findCodeRepositories(getSourcesDirectory());
     }
 
     /**
@@ -116,7 +132,7 @@ class PeltCorpusCase
         cases.select(PeltCorpusCase::hasSources).forEach(c -> c.getModules().forEach(module ->
         {
             // A module without sources has no directory
-            Path moduleDirectory = c.directory.resolve(SOURCES).resolve(module.getName());
+            Path moduleDirectory = c.getSourcesDirectory().resolve(module.getName());
             codeStorages.add(Files.isDirectory(moduleDirectory) ? new FSCodeStorage(module, moduleDirectory) : new EmptyCodeStorage(module));
         }));
         return new PureRuntimeBuilder(new CompositeCodeStorage(codeStorages)).setTransactionalByDefault(false).buildAndInitialize();
@@ -178,6 +194,14 @@ class PeltCorpusCase
         writeIfDifferent(this.directory.resolve(TEXT), text);
     }
 
+    /**
+     * Open a writer for text that is too large for {@link #writeText}. A {@link TextAppender} gives it its layout.
+     */
+    Writer newTextWriter() throws IOException
+    {
+        return Files.newBufferedWriter(this.directory.resolve(TEXT), StandardCharsets.UTF_8);
+    }
+
     String readContentDigests() throws IOException
     {
         return readString(this.directory.resolve(CONTENT_DIGESTS));
@@ -214,19 +238,47 @@ class PeltCorpusCase
     }
 
     /**
-     * Write the text of a case. The text of each form is just as {@link PeltTextWriter} writes it, apart from the key
-     * before it and the comma after it. The paths of files need no escapes.
+     * Write the text of a case, which {@link TextAppender} describes.
      */
     static String toText(MutableSortedMap<String, ?> forms)
     {
-        StringBuilder builder = new StringBuilder("{\n");
-        forms.forEachKeyValue((path, form) ->
+        StringBuilder builder = new StringBuilder();
+        TextAppender appender = new TextAppender(builder);
+        forms.forEachKeyValue((path, form) -> appender.append(path, PeltTextWriter.write(form)));
+        appender.finish();
+        return builder.toString();
+    }
+
+    /**
+     * Writes the text of a case one form at a time. The text of each form is just as {@link PeltTextWriter} writes it,
+     * apart from the key before it and the comma after it. The paths of files need no escapes.
+     */
+    static class TextAppender
+    {
+        private final SafeAppendable appendable;
+        private boolean first = true;
+
+        TextAppender(Appendable appendable)
         {
-            builder.append('"').append(path).append("\": ").append(PeltTextWriter.write(form));
-            builder.insert(builder.length() - 1, ',');
-        });
-        builder.deleteCharAt(builder.length() - 2);
-        return builder.append("}\n").toString();
+            this.appendable = SafeAppendable.wrap(appendable);
+        }
+
+        /**
+         * Append a form.
+         *
+         * @param path path of the file, which must come after those of the forms before it
+         * @param text text of the form, which ends with a newline
+         */
+        void append(String path, String text)
+        {
+            this.appendable.append(this.first ? "{\n" : ",\n").append('"').append(path).append("\": ").append(text, 0, text.length() - 1);
+            this.first = false;
+        }
+
+        void finish()
+        {
+            this.appendable.append("\n}\n");
+        }
     }
 
     /**
@@ -236,18 +288,23 @@ class PeltCorpusCase
     static String toContentDigests(MutableSortedMap<String, ?> forms)
     {
         StringBuilder builder = new StringBuilder();
-        forms.forEachKeyValue((path, form) ->
-        {
-            if (form instanceof SerializableConcreteElement)
-            {
-                for (byte b : ContentDigest.compute((SerializableConcreteElement) form))
-                {
-                    builder.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
-                }
-                builder.append("  ").append(path).append('\n');
-            }
-        });
+        forms.forEachKeyValue((path, form) -> appendContentDigest(builder, path, form));
         return builder.toString();
+    }
+
+    /**
+     * Append the line for a form to a case's content digests, if the form is that of an element.
+     */
+    static void appendContentDigest(StringBuilder builder, String path, Object form)
+    {
+        if (form instanceof SerializableConcreteElement)
+        {
+            for (byte b : ContentDigest.compute((SerializableConcreteElement) form))
+            {
+                builder.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
+            }
+            builder.append("  ").append(path).append('\n');
+        }
     }
 
     private static String readString(Path path) throws IOException

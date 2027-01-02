@@ -1,8 +1,11 @@
 # PELT corpus
 
 Small Pure modules, the PELT files they compile to, and the content of those files as text. An implementation of the
-[PELT format](../../../../../../docs/reference/pelt-format.md), in any language, can be tested against it.
-`TestPeltCorpus` tests legend-pure's.
+[PELT format](https://github.com/finos/legend-pure/blob/master/docs/reference/pelt-format.md), in any language, can be
+tested against it. `TestPeltCorpus` tests legend-pure's.
+
+Each release of legend-pure publishes these cases, with cases for its own modules and the version of the format's
+specification that they follow, in the zip file `legend-pure-pelt-conformance`.
 
 ## Cases
 
