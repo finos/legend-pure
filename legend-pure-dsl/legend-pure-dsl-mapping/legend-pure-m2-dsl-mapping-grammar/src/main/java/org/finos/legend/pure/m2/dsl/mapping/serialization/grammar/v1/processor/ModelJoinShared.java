@@ -293,7 +293,7 @@ public final class ModelJoinShared
     // -------------------------------------------------------------------------
 
     /**
-     * Deep-clones the given CoreInstance tree. Packageable elements and
+     * Deep-clones the given CoreInstance tree. Packageable elements, properties and
      * primitive values are shared; structural/anonymous nodes are cloned.
      */
     public static CoreInstance deepClone(CoreInstance instance, ProcessorSupport processorSupport)
@@ -353,7 +353,7 @@ public final class ModelJoinShared
 
     /**
      * Determines if a node is a shared reference that should NOT be cloned.
-     * Packageable elements, primitive types are shared references.
+     * Packageable elements, properties and primitive values are shared references.
      */
     private static boolean isSharedReference(CoreInstance node, ProcessorSupport processorSupport)
     {
@@ -363,7 +363,8 @@ public final class ModelJoinShared
             return true;
         }
 
-        return Instance.instanceOf(node, M3Paths.PackageableElement, processorSupport);
+        // A property is not a packageable element
+        return Instance.instanceOf(node, M3Paths.PackageableElement, processorSupport) || Instance.instanceOf(node, M3Paths.AbstractProperty, processorSupport);
     }
 
     public static MutableList<InstanceSetImplementation> findAllSetsForClassOrSubtypes(CoreInstance clazz, Mapping mapping, ProcessorSupport processorSupport)

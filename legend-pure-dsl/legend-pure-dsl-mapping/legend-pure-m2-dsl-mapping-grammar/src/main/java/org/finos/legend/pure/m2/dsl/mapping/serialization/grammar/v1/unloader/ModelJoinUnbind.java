@@ -30,6 +30,7 @@ import org.finos.legend.pure.m3.coreinstance.meta.pure.mapping.modelJoin.ModelJo
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.LambdaFunction;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.function.property.Property;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.relationship.Association;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.ValueSpecification;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.importstub.ImportStub;
 import org.finos.legend.pure.m3.tools.matcher.MatchRunner;
@@ -87,6 +88,9 @@ public class ModelJoinUnbind implements MatchRunner<ModelJoinAssociationImplemen
             if (mjPm._joinCondition() != null)
             {
                 matcher.fullMatch(mjPm._joinCondition(), state);
+                // Set by ModelJoinProcessor.compileJoinCondition. It refers back to the property mapping, so if it
+                // were kept, cloning the join condition would also clone every other property mapping.
+                mjPm._joinCondition()._expressionSequence().forEach(ValueSpecification::_usageContextRemove);
             }
         }
 
