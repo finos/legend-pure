@@ -124,6 +124,42 @@ public class TestPureRuntimeRelationFunctionMapping extends AbstractPureMappingT
                 "###Pure\n function test():Boolean[1]{assert(1 == my::testMapping.classMappings->size(), |'');}");
     }
 
+    /**
+     * The columns come from the type of the last expression of the function, so the mapping must be compiled again when
+     * only the body of the function changes.
+     */
+    @Test
+    public void testRelationMappingWhenOnlyFunctionBodyChanges()
+    {
+        String functionSource = "###Pure\n" +
+                "import meta::pure::metamodel::relation::*;\n" +
+                "native function my::firms():Relation<(ID:Integer, LEGALNAME:String[1])>[1];\n" +
+                "native function my::renamed():Relation<(ID:Integer, NAME:String[1])>[1];\n" +
+                "function my::firmFunction():Relation<Any>[1]\n" +
+                "{\n" +
+                "  my::firms();\n" +
+                "}\n";
+        String mappingSource = "###Mapping\n" +
+                "Mapping my::testMapping\n" +
+                "(\n" +
+                "  *my::Firm[firm]: Relation\n" +
+                "  {\n" +
+                "    ~func my::firmFunction__Relation_1_\n" +
+                "    legalName: LEGALNAME\n" +
+                "  }\n" +
+                ")\n";
+        RuntimeVerifier.verifyOperationIsStable(
+                new RuntimeTestScriptBuilder().createInMemorySources(Maps.immutable.of("1.pure", RELATION_MAPPING_CLASS_SOURCE, "2.pure", functionSource, "3.pure", mappingSource)).compile(),
+                new RuntimeTestScriptBuilder()
+                        .updateSource("2.pure", functionSource.replace("  my::firms();", "  my::renamed();"))
+                        .compileWithExpectedCompileFailure("The system can't find the column LEGALNAME in the Relation (ID:Integer, NAME:String[1])", "3.pure", 5, 9)
+                        .updateSource("2.pure", functionSource.replace("  my::firms();", "  let x = 1;\n  my::firms();"))
+                        .compile()
+                        .updateSource("2.pure", functionSource)
+                        .compile(),
+                runtime, functionExecution, this.getAdditionalVerifiers());
+    }
+
     @Test
     public void testRelationMappingWithQuotedRelationColumn()
     {

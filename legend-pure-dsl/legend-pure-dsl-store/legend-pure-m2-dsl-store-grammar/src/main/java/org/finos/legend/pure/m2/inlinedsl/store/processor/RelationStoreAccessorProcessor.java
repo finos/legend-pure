@@ -19,6 +19,7 @@ import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.tuple.Pair;
 import org.finos.legend.pure.m2.dsl.store.M2StorePaths;
 import org.finos.legend.pure.m3.compiler.Context;
+import org.finos.legend.pure.m3.compiler.postprocessing.PostProcessor;
 import org.finos.legend.pure.m3.compiler.postprocessing.ProcessorState;
 import org.finos.legend.pure.m3.compiler.postprocessing.processor.Processor;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.relation.RelationType;
@@ -52,6 +53,9 @@ public class RelationStoreAccessorProcessor extends Processor<RelationStoreAcces
         }
 
         instance._store(store);
+
+        // The types of view columns are only known once the store has been processed
+        PostProcessor.processElement(matcher, store, state, processorSupport);
 
         Pair<?, RelationType<?>> result = state.getParserLibrary().resolveRelationElementAccessor(store, path, instance.getSourceInformation(), repository, processorSupport);
 
