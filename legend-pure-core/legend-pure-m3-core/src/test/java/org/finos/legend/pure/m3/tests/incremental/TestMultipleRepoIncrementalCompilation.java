@@ -16,7 +16,11 @@ package org.finos.legend.pure.m3.tests.incremental;
 
 import org.eclipse.collections.api.RichIterable;
 import org.eclipse.collections.api.factory.Lists;
+import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.list.MutableList;
+import org.eclipse.collections.impl.list.fixed.ArrayAdapter;
+import org.finos.legend.pure.m3.navigation.M3Paths;
+import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepository;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.GenericCodeRepository;
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.MutableRepositoryCodeStorage;
@@ -26,7 +30,9 @@ import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiled;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiledPlatform;
 import org.finos.legend.pure.m3.tests.RuntimeTestScriptBuilder;
 import org.finos.legend.pure.m3.tests.RuntimeVerifier;
+import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -103,5 +109,67 @@ public class TestMultipleRepoIncrementalCompilation extends AbstractPureTestWith
                         .updateSource("/model/sourceId.pure", "Class domain::A{cats : Integer[1];}")
                         .compile(),
                 runtime, functionExecution, this.getAdditionalVerifiers());
+    }
+
+    @Test
+    public void testDeleteSourceWithChangeInEarlierRepo()
+    {
+        RuntimeVerifier.verifyOperationIsStable(new RuntimeTestScriptBuilder()
+                        .createInMemorySource("/model/sourceId.pure", "Class domain::A{version : Integer[1];}")
+                        .createInMemorySource("/datamart_other/file1.pure", "Class datamarts::dmt::B extends domain::A{}")
+                        .createInMemorySource("/datamart_other/file2.pure", "function datamarts::dmt::doStuff():Any[*]{domain::A.all();}")
+                        .compile(),
+                new RuntimeTestScriptBuilder()
+                        .deleteSource("/datamart_other/file1.pure")
+                        .deleteSource("/datamart_other/file2.pure")
+                        .updateSource("/model/sourceId.pure", "Class domain::A{version : Integer[*];}")
+                        .compile()
+                        .createInMemorySource("/datamart_other/file1.pure", "Class datamarts::dmt::B extends domain::A{}")
+                        .createInMemorySource("/datamart_other/file2.pure", "function datamarts::dmt::doStuff():Any[*]{domain::A.all();}")
+                        .updateSource("/model/sourceId.pure", "Class domain::A{version : Integer[1];}")
+                        .compile(),
+                runtime, functionExecution, this.getAdditionalVerifiers());
+    }
+
+    @Test
+    public void testMoveSourceWithChangeInEarlierRepo()
+    {
+        runtime.createInMemorySource("/model/sourceId.pure", "Class domain::A{version : Integer[1];}");
+        runtime.createInMemorySource("/datamart_other/file1.pure", "Class datamarts::dmt::B extends domain::A{}");
+        runtime.compile();
+        assertSpecializations("domain::A", "datamarts::dmt::B");
+
+        runtime.move("/datamart_other/file1.pure", "/datamart_other/file2.pure");
+        runtime.modify("/model/sourceId.pure", "Class domain::A{version : Integer[*];}");
+        runtime.compile();
+        assertSpecializations("domain::A", "datamarts::dmt::B");
+        Assert.assertEquals("/datamart_other/file2.pure", runtime.getCoreInstance("datamarts::dmt::B").getSourceInformation().getSourceId());
+    }
+
+    @Test
+    public void testDeletePrimitiveTypeWithChangeInEarlierRepo()
+    {
+        // the last source of its repo, with an element that is not found by looking for what the change affects
+        runtime.createInMemorySource("/model/sourceId.pure", "Class domain::A{version : Integer[1];}");
+        runtime.createInMemorySource("/datamart_other/file1.pure", "Primitive datamarts::dmt::P extends Date");
+        runtime.compile();
+        ListIterable<CoreInstance> before = getSpecializations(M3Paths.Date);
+        Assert.assertTrue(before.contains(runtime.getCoreInstance("datamarts::dmt::P")));
+
+        runtime.delete("/datamart_other/file1.pure");
+        runtime.modify("/model/sourceId.pure", "Class domain::A{version : Integer[*];}");
+        runtime.compile();
+        Assert.assertNull(runtime.getCoreInstance("datamarts::dmt::P"));
+        Assert.assertEquals(before.size() - 1, getSpecializations(M3Paths.Date).size());
+    }
+
+    private void assertSpecializations(String path, String... expected)
+    {
+        Assert.assertEquals(ArrayAdapter.adapt(expected).collect(runtime::getCoreInstance), getSpecializations(path));
+    }
+
+    private ListIterable<CoreInstance> getSpecializations(String path)
+    {
+        return runtime.getCoreInstance(path).getValueForMetaPropertyToMany(M3Properties.specializations).collect(g -> g.getValueForMetaPropertyToOne(M3Properties.specific));
     }
 }

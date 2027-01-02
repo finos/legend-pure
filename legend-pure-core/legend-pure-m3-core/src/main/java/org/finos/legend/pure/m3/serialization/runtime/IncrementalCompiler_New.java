@@ -55,6 +55,7 @@ import org.finos.legend.pure.m4.exception.PureException;
 import org.finos.legend.pure.m4.serialization.grammar.antlr.PureParserException;
 import org.finos.legend.pure.m4.transaction.framework.ThreadLocalTransactionContext;
 
+import java.util.Objects;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -76,7 +77,7 @@ public class IncrementalCompiler_New extends IncrementalCompiler
     @Override
     SourceMutation compile(RichIterable<? extends Source> sources, Iterable<? extends CompilerEventHandler> compilerEventHandlers, PostProcessorObserver postProcessorObserver) throws PureCompilationException, PureParserException
     {
-        MutableSet<CoreInstance> potentialToProcess = this.walkTheGraphForUnload(this.toUnload).withAll(this.toProcess).withAll(this.toUnbind);
+        MutableSet<CoreInstance> potentialToProcess = this.walkTheGraphForUnload(this.toUnload).withAll(this.toProcess);
 
         this.unload();
         this.toProcess = this.removeNodesFromRemovedSources(this.toProcess);
@@ -115,7 +116,8 @@ public class IncrementalCompiler_New extends IncrementalCompiler
             Multimap<String, ? extends Source> sourcesByRepo = sources.groupBy(s -> CompositeCodeStorage.getSourceRepoName(s.getId()));
             Multimap<String, ? extends Source> sourcesByRepoNew = sources.groupBy(CompositeCodeStorage.GET_SOURCE_REPO);
             Multimap<String, SourceState> sourceStatesByRepo = this.oldSourceStates.groupBy(IncrementalCompiler_New::getSourceStateRepo);
-            Multimap<String, CoreInstance> potentialRepos = potentialToProcess.groupBy(GET_COREINSTANCE_REPO_NAME);
+            // toUnbind also has the instances from removed sources, which were added by unload
+            Multimap<String, CoreInstance> potentialRepos = potentialToProcess.withAll(this.toUnbind).groupBy(GET_COREINSTANCE_REPO_NAME);
 
             MutableSet<String> allReposToCompile = Sets.mutable.withAll(sourcesByRepo.keysView()).withAll(potentialRepos.keysView());
 
@@ -287,6 +289,9 @@ public class IncrementalCompiler_New extends IncrementalCompiler
             this.toUnbind.removeAllIterable(hereUnbind);
             this.toUnbind.addAllIterable(toUnbindGenerated.difference(toUnbindWithinRepo));
 
+            // Instances from the removed sources of this repo are now unbound. The removed sources of other repos are still needed, so that their instances are not processed.
+            this.sourcesToBeRemoved.removeIf(source -> sourceIsFromRepo(source.getId(), repoName));
+
             // Update processed to be used by compiler event handlers
             this.processed.addAllIterable(toProcessWithinRepoGenerated.withAll(instancesToProcessFiltered).withAll(instancesToUnbindFiltered));
 
@@ -321,7 +326,6 @@ public class IncrementalCompiler_New extends IncrementalCompiler
         rebuildExclusionSet(this.modelRepository, this.processorSupport);
 
         this.toProcess.removeAll(newInstancesConsolidated);
-        this.sourcesToBeRemoved.clear();
         this.message.clearMessage();
 
         return sourceMutation;
@@ -459,15 +463,11 @@ public class IncrementalCompiler_New extends IncrementalCompiler
 
     private static boolean coreInstanceIsFromRepo(CoreInstance instance, String repoName)
     {
-        String instanceRepository = CompositeCodeStorage.getSourceRepoName(instance.getSourceInformation().getSourceId());
-        if ("Pure".equals(repoName))
-        {
-            return true;
-        }
-        if (instanceRepository == null)
-        {
-            return repoName == null;
-        }
-        return instanceRepository.equals(repoName);
+        return sourceIsFromRepo(instance.getSourceInformation().getSourceId(), repoName);
+    }
+
+    private static boolean sourceIsFromRepo(String sourceId, String repoName)
+    {
+        return "Pure".equals(repoName) || Objects.equals(CompositeCodeStorage.getSourceRepoName(sourceId), repoName);
     }
 }
