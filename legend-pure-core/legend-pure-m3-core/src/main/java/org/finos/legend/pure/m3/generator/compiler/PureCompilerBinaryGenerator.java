@@ -195,7 +195,7 @@ public class PureCompilerBinaryGenerator
         try
         {
             LOGGER.debug("Compiling modules {}", modulesToCompile.getRepositoryNames());
-            PureRuntime runtime = compile(classLoader, loader, modulesToCompile);
+            PureRuntime runtime = compile(classLoader, loader, modulesToCompile, modulesToSerialize);
             serialize(outputDirectory, modulesToSerialize, runtime, filePathProvider);
         }
         finally
@@ -217,7 +217,7 @@ public class PureCompilerBinaryGenerator
         }
     }
 
-    private static PureRuntime compile(ClassLoader classLoader, PureCompilerLoader loader, CodeRepositorySet codeRepositories)
+    private static PureRuntime compile(ClassLoader classLoader, PureCompilerLoader loader, CodeRepositorySet codeRepositories, SetIterable<String> modulesToSerialize)
     {
         long start = System.nanoTime();
         LOGGER.info("Starting compilation");
@@ -230,7 +230,7 @@ public class PureCompilerBinaryGenerator
 
             MutableList<String> reposToLoad = Lists.mutable.empty();
             MutableList<String> reposToCompile = Lists.mutable.empty();
-            codeRepositories.getRepositoryNames().forEach(r -> (loader.canLoad(r) ? reposToLoad : reposToCompile).add(r));
+            separateRepositories(codeRepositories, modulesToSerialize, loader, reposToLoad, reposToCompile);
 
             if (reposToLoad.isEmpty())
             {
@@ -299,6 +299,43 @@ public class PureCompilerBinaryGenerator
             long end = System.nanoTime();
             LOGGER.info("Finished compilation in {}s", (end - start) / 1_000_000_000.0);
         }
+    }
+
+    /**
+     * Separate the repositories that can be loaded from those that must be compiled. The modules to serialize must be
+     * compiled, even if they can be loaded. They can be when the output of an earlier build is in the class loader, as it
+     * is in a build without clean. But that output may be older than the sources, and loading a module leaves out most
+     * back references, which would then be missing from what is serialized. A repository that depends on one that must be
+     * compiled must be compiled too, since loading comes first.
+     *
+     * @param codeRepositories   all repositories
+     * @param modulesToSerialize modules to serialize; if empty, all are serialized
+     * @param loader             loader
+     * @param reposToLoad        list to add the repositories to load to
+     * @param reposToCompile     list to add the repositories to compile to
+     */
+    private static void separateRepositories(CodeRepositorySet codeRepositories, SetIterable<String> modulesToSerialize, PureCompilerLoader loader, MutableList<String> reposToLoad, MutableList<String> reposToCompile)
+    {
+        if (modulesToSerialize.isEmpty())
+        {
+            reposToCompile.addAllIterable(codeRepositories.getRepositoryNames());
+            return;
+        }
+
+        MutableList<CodeRepository> toCompile = Lists.mutable.empty();
+        // Each repository comes after those it depends on
+        CodeRepository.toSortedRepositoryList(codeRepositories.getRepositories()).forEach(r ->
+        {
+            if (modulesToSerialize.contains(r.getName()) || toCompile.anySatisfy(r::isVisible) || !loader.canLoad(r.getName()))
+            {
+                toCompile.add(r);
+                reposToCompile.add(r.getName());
+            }
+            else
+            {
+                reposToLoad.add(r.getName());
+            }
+        });
     }
 
     private static void serialize(Path outputDirectory, SetIterable<String> modules, PureRuntime runtime, FilePathProvider filePathProvider)

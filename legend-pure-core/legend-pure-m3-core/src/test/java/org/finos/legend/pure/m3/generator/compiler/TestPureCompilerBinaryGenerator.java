@@ -14,6 +14,7 @@
 
 package org.finos.legend.pure.m3.generator.compiler;
 
+import org.eclipse.collections.api.RichIterable;
 import org.eclipse.collections.api.factory.Lists;
 import org.eclipse.collections.api.factory.Sets;
 import org.eclipse.collections.api.list.MutableList;
@@ -21,9 +22,15 @@ import org.eclipse.collections.api.set.MutableSet;
 import org.finos.legend.pure.m3.serialization.compiler.element.ConcreteElementDeserializer;
 import org.finos.legend.pure.m3.serialization.compiler.file.FileDeserializer;
 import org.finos.legend.pure.m3.serialization.compiler.file.FilePathProvider;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleBackReferenceIndex;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleManifest;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadata;
+import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadataGenerator;
 import org.finos.legend.pure.m3.serialization.compiler.metadata.ModuleMetadataSerializer;
+import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepository;
+import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepositoryProvider;
 import org.finos.legend.pure.m3.serialization.filesystem.repository.CodeRepositoryProviderHelper;
+import org.finos.legend.pure.m3.serialization.filesystem.repository.GenericCodeRepository;
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.classpath.ClassLoaderCodeStorage;
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.composite.CompositeCodeStorage;
 import org.finos.legend.pure.m3.serialization.runtime.PureCompilerLoader;
@@ -36,6 +43,9 @@ import org.junit.rules.TemporaryFolder;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -49,6 +59,10 @@ public class TestPureCompilerBinaryGenerator
     private static final String PLATFORM = "platform";
     private static final String TEST_REPO = "test_generic_repository";
     private static final String OTHER_TEST_REPO = "other_test_generic_repository";
+
+    private static final String REBUILD_A = "Class rebuild::a::RebuildA\n{\n  value: Integer[1];\n}\n" +
+            "function rebuild::a::rebuildValue(a: rebuild::a::RebuildA[1]):Integer[1]\n{\n  $a.value\n}\n" +
+            "function rebuild::a::rebuildCall(a: rebuild::a::RebuildA[1]):Integer[1]\n{\n  rebuild::a::rebuildValue($a)\n}\n";
 
     @Test
     public void testSerializeSingleModule() throws IOException
@@ -150,6 +164,72 @@ public class TestPureCompilerBinaryGenerator
         PureCompilerBinaryGenerator.serializeModules(outputDir2, null, true);
 
         assertDirectoriesEquivalent(outputDir1, outputDir2);
+    }
+
+    // --- tests of builds without clean ---
+    // In such a build, the output of the build before is in the class loader. The modules to serialize could be loaded
+    // from it, but must be compiled.
+
+    @Test
+    public void testSerializeAgain() throws IOException
+    {
+        Path project = TMP.newFolder().toPath();
+        writeModule(project, "rebuild_a", REBUILD_A, PLATFORM);
+        serializeProject(project, "rebuild_a");
+        MutableSet<String> backReferences = getElementsWithBackReferences(project, "rebuild_a");
+        Assert.assertTrue(backReferences.toString(), backReferences.containsAllArguments("rebuild::a::RebuildA", "rebuild::a::rebuildValue_RebuildA_1__Integer_1_"));
+
+        Path expected = copyDirectory(project);
+        serializeProject(project, "rebuild_a");
+        assertDirectoriesEquivalent(expected, project);
+    }
+
+    @Test
+    public void testSerializeAgainAfterChange() throws IOException
+    {
+        String changed = REBUILD_A + "Class rebuild::a::RebuildA2 extends rebuild::a::RebuildA\n{\n}\n";
+
+        Path project = TMP.newFolder().toPath();
+        writeModule(project, "rebuild_a", REBUILD_A, PLATFORM);
+        serializeProject(project, "rebuild_a");
+        writeModule(project, "rebuild_a", changed, PLATFORM);
+        serializeProject(project, "rebuild_a");
+
+        Path cleanProject = TMP.newFolder().toPath();
+        writeModule(cleanProject, "rebuild_a", changed, PLATFORM);
+        serializeProject(cleanProject, "rebuild_a");
+        assertDirectoriesEquivalent(cleanProject, project);
+    }
+
+    @Test
+    public void testSerializeAgainWithoutModuleBetween() throws IOException
+    {
+        Path project = TMP.newFolder().toPath();
+        writeModule(project, "rebuild_a", REBUILD_A, PLATFORM);
+        writeModule(project, "rebuild_b", "Class rebuild::b::RebuildB extends rebuild::a::RebuildA\n{\n}\n", PLATFORM, "rebuild_a");
+        writeModule(project, "rebuild_c", "Class rebuild::c::RebuildC extends rebuild::b::RebuildB\n{\n}\n", PLATFORM, "rebuild_a", "rebuild_b");
+        serializeProject(project, "rebuild_a", "rebuild_b", "rebuild_c");
+
+        // rebuild_b can be loaded, but not before rebuild_a is compiled
+        Path expected = copyDirectory(project);
+        serializeProject(project, "rebuild_a", "rebuild_c");
+        assertDirectoriesEquivalent(expected, project);
+    }
+
+    @Test
+    public void testSerializePlatformAgain() throws IOException
+    {
+        // When Maven runs this, platform's own output is in the class loader
+        Path outputDirectory = TMP.newFolder().toPath();
+        PureCompilerBinaryGenerator.serializeModules(outputDirectory, Lists.immutable.with(PLATFORM));
+
+        PureRuntime runtime = new PureRuntimeBuilder(new CompositeCodeStorage(new ClassLoaderCodeStorage(CodeRepositoryProviderHelper.findPlatformCodeRepository())))
+                .setTransactionalByDefault(false)
+                .buildAndInitialize();
+        ModuleMetadata expected = ModuleMetadataGenerator.fromPureRuntime(runtime).generateModuleMetadata(PLATFORM);
+        Assert.assertEquals(
+                ModuleBackReferenceIndex.fromBackReferenceMetadata(expected.getBackReferenceMetadata()).getElementPaths().toSet(),
+                getElementsWithBackReferences(outputDirectory, PLATFORM));
     }
 
     // --- main() entry point tests (exec:java invocation pattern) ---
@@ -324,6 +404,67 @@ public class TestPureCompilerBinaryGenerator
                 directPaths.isEmpty());
     }
 
+
+    /**
+     * Provides the modules that {@link #writeModule} writes, if they are in the context class loader.
+     */
+    public static class RebuildRepositoryProvider implements CodeRepositoryProvider
+    {
+        @Override
+        public RichIterable<CodeRepository> repositories()
+        {
+            ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+            return Lists.fixedSize.with("rebuild_a", "rebuild_b", "rebuild_c")
+                    .collect(name -> name + ".definition.json")
+                    .select(resource -> classLoader.getResource(resource) != null)
+                    .collect(resource -> GenericCodeRepository.build(classLoader, resource));
+        }
+    }
+
+    private static void writeModule(Path project, String name, String source, String... dependencies) throws IOException
+    {
+        String definition = "{\"name\": \"" + name + "\", \"pattern\": \"" + name.replace("_", "::") + "(::.*)?\", \"dependencies\": [\"" + String.join("\", \"", dependencies) + "\"]}";
+        writeFile(project.resolve(name + ".definition.json"), definition);
+        writeFile(project.resolve(name).resolve("source.pure"), source);
+        writeFile(project.resolve("META-INF").resolve("services").resolve(CodeRepositoryProvider.class.getName()), RebuildRepositoryProvider.class.getName());
+    }
+
+    private static void writeFile(Path file, String content) throws IOException
+    {
+        Files.createDirectories(file.getParent());
+        Files.write(file, content.getBytes(StandardCharsets.UTF_8));
+    }
+
+    // Serialize modules to the directory that has their sources, as a build does
+    private static void serializeProject(Path project, String... modules) throws IOException
+    {
+        try (URLClassLoader classLoader = new URLClassLoader(new URL[]{project.toUri().toURL()}, Thread.currentThread().getContextClassLoader()))
+        {
+            PureCompilerBinaryGenerator.serializeModules(project, classLoader, Sets.mutable.with(modules), null);
+        }
+    }
+
+    private static Path copyDirectory(Path directory) throws IOException
+    {
+        Path copy = TMP.newFolder().toPath();
+        MutableList<Path> paths = Lists.mutable.empty();
+        try (Stream<Path> stream = Files.walk(directory))
+        {
+            stream.filter(Files::isRegularFile).forEach(paths::add);
+        }
+        for (Path path : paths)
+        {
+            Path target = copy.resolve(directory.relativize(path));
+            Files.createDirectories(target.getParent());
+            Files.copy(path, target);
+        }
+        return copy;
+    }
+
+    private static MutableSet<String> getElementsWithBackReferences(Path directory, String module)
+    {
+        return Sets.mutable.withAll(newFileDeserializer().deserializeModuleBackReferenceIndexIfPresent(directory, module).getElementPaths());
+    }
 
     private static void assertModuleSerialized(FileDeserializer deserializer, Path outputDirectory, String moduleName)
     {
