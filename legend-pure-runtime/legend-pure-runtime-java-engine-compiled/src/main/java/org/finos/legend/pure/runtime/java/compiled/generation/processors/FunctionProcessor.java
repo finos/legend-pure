@@ -514,8 +514,14 @@ public class FunctionProcessor
         return false;
     }
 
+    private static boolean isEvalExpression(CoreInstance expression, ProcessorSupport processorSupport)
+    {
+        CoreInstance func = Instance.getValueForMetaPropertyToOneResolved(expression, M3Properties.func, processorSupport);
+        return (func != null) && func.getName().startsWith("eval_Function_1__");
+    }
+
     private static boolean shouldAssignToUnreferencedVariable(CoreInstance expression, ProcessorSupport processorSupport)
     {
-        return processorSupport.instance_instanceOf(expression, M3Paths.VariableExpression) || processorSupport.instance_instanceOf(expression, M3Paths.InstanceValue);
+        return processorSupport.instance_instanceOf(expression, M3Paths.VariableExpression) || processorSupport.instance_instanceOf(expression, M3Paths.InstanceValue) || isEvalExpression(expression, processorSupport);
     }
 }

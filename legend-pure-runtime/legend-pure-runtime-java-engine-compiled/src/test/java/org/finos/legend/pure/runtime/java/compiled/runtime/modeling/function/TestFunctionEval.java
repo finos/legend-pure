@@ -24,14 +24,12 @@ import org.finos.legend.pure.m3.serialization.filesystem.repository.GenericCodeR
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.classpath.ClassLoaderCodeStorage;
 import org.finos.legend.pure.m3.serialization.filesystem.usercodestorage.composite.CompositeCodeStorage;
 import org.finos.legend.pure.m3.tests.AbstractPureTestWithCoreCompiled;
-import org.finos.legend.pure.m3.tools.test.ToFix;
 import org.finos.legend.pure.m4.coreinstance.CoreInstance;
 import org.finos.legend.pure.runtime.java.compiled.execution.FunctionExecutionCompiledBuilder;
 import org.finos.legend.pure.runtime.java.compiled.factory.JavaModelFactoryRegistryLoader;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.BeforeClass;
-import org.junit.Ignore;
 import org.junit.Test;
 
 public class TestFunctionEval extends AbstractPureTestWithCoreCompiled
@@ -50,8 +48,6 @@ public class TestFunctionEval extends AbstractPureTestWithCoreCompiled
     }
 
     @Test
-    @Ignore
-    @ToFix
     public void testFunctionEvalWithUnusedResult()
     {
         compileTestSource(
@@ -74,6 +70,24 @@ public class TestFunctionEval extends AbstractPureTestWithCoreCompiled
         Assert.assertNotNull(result);
         Assert.assertTrue(result instanceof InstanceValue);
         Assert.assertEquals(Lists.fixedSize.with(1L, 2L, 3L, 4L), ((InstanceValue) result)._values());
+    }
+
+    @Test
+    public void testLambdaEvalWithUnusedResult()
+    {
+        compileTestSource(
+                "/test/testSource1.pure",
+                "function test::test():Integer[1]\n" +
+                        "{\n" +
+                        "    {x:Integer[1] | $x + 1}->eval(1);\n" +
+                        "    2;\n" +
+                        "}\n");
+        CoreInstance test = runtime.getFunction("test::test():Integer[1]");
+        Assert.assertNotNull(test);
+        CoreInstance result = functionExecution.start(test, Lists.immutable.empty());
+        Assert.assertNotNull(result);
+        Assert.assertTrue(result instanceof InstanceValue);
+        Assert.assertEquals(Lists.fixedSize.with(2L), ((InstanceValue) result)._values());
     }
 
     protected static FunctionExecution getFunctionExecution()
