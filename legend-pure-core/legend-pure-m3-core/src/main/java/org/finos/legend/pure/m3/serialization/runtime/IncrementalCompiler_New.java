@@ -439,6 +439,14 @@ public class IncrementalCompiler_New extends IncrementalCompiler
         super.updateSource(source, oldContent);
     }
 
+    @Override
+    void removeSource(Source source)
+    {
+        // The state of the source from before it was modified is only for compiling it again, which will not happen now
+        this.oldSourceStates.removeIf(sourceState -> source.equals(sourceState.getSource()));
+        super.removeSource(source);
+    }
+
     private static String getSourceStateRepo(SourceState sourceState)
     {
         String repo = CompositeCodeStorage.getSourceRepoName(sourceState.getSource().getId());
