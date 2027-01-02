@@ -20,6 +20,7 @@ import org.eclipse.collections.api.list.ImmutableList;
 import org.eclipse.collections.api.list.ListIterable;
 import org.eclipse.collections.api.list.MutableList;
 import org.eclipse.collections.api.map.MutableMap;
+import org.eclipse.collections.impl.map.mutable.primitive.ObjectIntHashMap;
 import org.eclipse.collections.impl.utility.Iterate;
 import org.finos.legend.pure.m4.ModelRepository;
 import org.finos.legend.pure.m4.coreinstance.AbstractCoreInstance;
@@ -32,6 +33,7 @@ import org.finos.legend.pure.m4.coreinstance.indexing.Index;
 import org.finos.legend.pure.m4.coreinstance.indexing.IndexSpecification;
 
 import java.util.Objects;
+import java.util.function.Supplier;
 
 public abstract class BaseCoreInstance extends AbstractCoreInstance implements CoreInstanceWithStandardPrinting
 {
@@ -233,9 +235,12 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
     {
         private static final int MAX_NON_INDEXING_SIZE = 10;
         private static final int MIN_INDEXING_SIZE = 6;
+        private static final int MIN_DEFERRED_REMOVAL_SIZE = 100;
 
         private ListIterable<V> values;
         private Indexes<V> indexes;
+        // When this is non-null, values is a MutableList which may still contain removed values
+        private Removals<V> removals;
 
         private ToManyPropertyValues(ImmutableList<V> values)
         {
@@ -244,7 +249,20 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
 
         public int size()
         {
-            return this.values.size();
+            ListIterable<V> localValues = this.values;
+            if (localValues instanceof MutableList<?>)
+            {
+                synchronized (this)
+                {
+                    return currentSize();
+                }
+            }
+            return localValues.size();
+        }
+
+        private int currentSize()
+        {
+            return (this.removals == null) ? this.values.size() : (this.values.size() - this.removals.getDeferredCount());
         }
 
         public ListIterable<V> getValues() //NOSONAR
@@ -256,7 +274,7 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
                 {
                     if (this.values instanceof MutableList<?>)
                     {
-                        this.values = this.values.toImmutable();
+                        this.values = applyRemovals().toImmutable();
                     }
                     localValues = this.values;
                 }
@@ -276,14 +294,14 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
                     }
                     this.indexes = new Indexes<>();
                 }
-                return this.indexes.getValueByIDIndex(indexSpec, key, this.values);
+                return this.indexes.getValueByIDIndex(indexSpec, key, this::applyRemovals);
             }
         }
 
         private <K> V getValueByIDIndex_small(IndexSpecification<K> indexSpec, K key) throws IDConflictException
         {
             V result = null;
-            for (V value : this.values)
+            for (V value : applyRemovals())
             {
                 if (key.equals(indexSpec.getIndexKey(value)))
                 {
@@ -309,13 +327,13 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
                     }
                     this.indexes = new Indexes<>();
                 }
-                return this.indexes.getValuesByIndex(indexSpec, key, this.values);
+                return this.indexes.getValuesByIndex(indexSpec, key, this::applyRemovals);
             }
         }
 
         private <K> ListIterable<V> getValuesByIndex_small(IndexSpecification<K> indexSpec, K key)
         {
-            return this.values.select(v -> key.equals(indexSpec.getIndexKey(v)), Lists.mutable.empty());
+            return applyRemovals().select(v -> key.equals(indexSpec.getIndexKey(v)), Lists.mutable.empty());
         }
 
         public void setValues(Iterable<? extends V> values)
@@ -323,6 +341,7 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
             synchronized (this)
             {
                 this.values = Lists.immutable.withAll(values);
+                this.removals = null;
                 this.indexes = null;
             }
         }
@@ -331,14 +350,10 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
         {
             synchronized (this)
             {
-                V oldValue = this.values.get(offset);
+                V oldValue = applyRemovals().get(offset);
                 if (!Objects.equals(oldValue, value))
                 {
-                    if (!(this.values instanceof MutableList<?>))
-                    {
-                        this.values = this.values.toList();
-                    }
-                    ((MutableList<V>) this.values).set(offset, value);
+                    mutableValues().set(offset, value);
                     if (this.indexes != null)
                     {
                         this.indexes.replaceValue(oldValue, value);
@@ -351,17 +366,18 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
         {
             synchronized (this)
             {
-                if (this.values.isEmpty())
+                if (currentSize() == 0)
                 {
                     this.values = Lists.immutable.with(value);
+                    this.removals = null;
                 }
                 else
                 {
-                    if (!(this.values instanceof MutableList<?>))
+                    mutableValues().add(value);
+                    if (this.removals != null)
                     {
-                        this.values = this.values.toList();
+                        this.removals.added(value);
                     }
-                    ((MutableList<V>) this.values).add(value);
                 }
                 if (this.indexes != null)
                 {
@@ -376,17 +392,13 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
             {
                 synchronized (this)
                 {
-                    if (this.values.isEmpty())
+                    if (applyRemovals().isEmpty())
                     {
                         this.values = Lists.mutable.withAll(values);
                     }
                     else
                     {
-                        if (!(this.values instanceof MutableList<?>))
-                        {
-                            this.values = this.values.toList();
-                        }
-                        ((MutableList<V>) this.values).addAllIterable(values);
+                        mutableValues().addAllIterable(values);
                     }
                     if (this.indexes != null)
                     {
@@ -400,51 +412,65 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
         {
             synchronized (this)
             {
-                if (this.values.notEmpty())
+                if (removeFromValues(value) && (this.indexes != null))
                 {
-                    boolean removed;
-                    if (this.values instanceof MutableList<?>)
+                    if (shouldDropIndexes())
                     {
-                        removed = ((MutableList<V>) this.values).remove(value);
+                        this.indexes = null;
                     }
                     else
                     {
-                        int index = this.values.indexOf(value);
-                        if (index < 0)
-                        {
-                            removed = false;
-                        }
-                        else
-                        {
-                            removed = true;
-                            int oldSize = this.values.size();
-                            MutableList<V> newValues = Lists.mutable.ofInitialCapacity(oldSize - 1);
-                            for (int i = 0; i < oldSize; i++)
-                            {
-                                if (i != index)
-                                {
-                                    newValues.add(this.values.get(i));
-                                }
-                            }
-                            this.values = newValues;
-                        }
-                    }
-                    if (removed)
-                    {
-                        if (this.indexes != null)
-                        {
-                            if (shouldDropIndexes())
-                            {
-                                this.indexes = null;
-                            }
-                            else
-                            {
-                                this.indexes.removeValue(value);
-                            }
-                        }
+                        this.indexes.removeValue(value);
                     }
                 }
             }
+        }
+
+        private boolean removeFromValues(V value)
+        {
+            if ((this.removals != null) && this.removals.isDeferring())
+            {
+                return this.removals.tryDefer(value);
+            }
+
+            int index = this.values.indexOf(value);
+            if (index < 0)
+            {
+                return false;
+            }
+            mutableValues().remove(index);
+            if (this.values.size() < MIN_DEFERRED_REMOVAL_SIZE)
+            {
+                this.removals = null;
+            }
+            else
+            {
+                if (this.removals == null)
+                {
+                    this.removals = new Removals<>();
+                }
+                this.removals.removedDirectly(this.values);
+            }
+            return true;
+        }
+
+        private MutableList<V> mutableValues()
+        {
+            if (!(this.values instanceof MutableList<?>))
+            {
+                this.values = this.values.toList();
+            }
+            return (MutableList<V>) this.values;
+        }
+
+        private ListIterable<V> applyRemovals()
+        {
+            if (this.removals != null)
+            {
+                this.values = this.removals.apply(this.values);
+                this.removals = null;
+            }
+            return this.values;
         }
 
         public void removeValues(Iterable<? extends V> values)
@@ -453,13 +479,9 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
             {
                 synchronized (this)
                 {
-                    if (this.values.notEmpty())
+                    if (applyRemovals().notEmpty())
                     {
-                        if (!(this.values instanceof MutableList<?>))
-                        {
-                            this.values = this.values.toList();
-                        }
-                        boolean removed = ((MutableList<V>) this.values).removeAllIterable(values);
+                        boolean removed = mutableValues().removeAllIterable(values);
                         if (removed)
                         {
                             if (this.indexes != null)
@@ -481,17 +503,94 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
 
         public ToManyPropertyValues<V> copy()
         {
-            return new ToManyPropertyValues<>(this.values.toImmutable());
+            return new ToManyPropertyValues<>(getValues().toImmutable());
         }
 
         private boolean shouldBuildIndexes()
         {
-            return this.values.size() > MAX_NON_INDEXING_SIZE;
+            return currentSize() > MAX_NON_INDEXING_SIZE;
         }
 
         private boolean shouldDropIndexes()
         {
-            return this.values.size() < MIN_INDEXING_SIZE;
+            return currentSize() < MIN_INDEXING_SIZE;
+        }
+    }
+
+    /**
+     * Makes a long run of removals from a large list cheap. Removing one value means searching the list, so after a few
+     * removals with no read in between, further ones are only counted, and the list is rewritten once when it is next
+     * read. The result is the same as removing the first occurrence of each value in turn.
+     */
+    private static class Removals<V>
+    {
+        private static final int MAX_DIRECT_REMOVALS = 16;
+
+        private int directCount = 0;
+        private int deferredCount = 0;
+        private ObjectIntHashMap<V> remaining;
+        private ObjectIntHashMap<V> deferred;
+
+        boolean isDeferring()
+        {
+            return this.remaining != null;
+        }
+
+        int getDeferredCount()
+        {
+            return this.deferredCount;
+        }
+
+        void removedDirectly(ListIterable<V> values)
+        {
+            if (++this.directCount >= MAX_DIRECT_REMOVALS)
+            {
+                ObjectIntHashMap<V> counts = new ObjectIntHashMap<>(values.size());
+                values.forEach(v -> counts.addToValue(v, 1));
+                this.remaining = counts;
+                this.deferred = new ObjectIntHashMap<>();
+            }
+        }
+
+        boolean tryDefer(V value)
+        {
+            if (this.remaining.get(value) == 0)
+            {
+                return false;
+            }
+            this.remaining.addToValue(value, -1);
+            this.deferred.addToValue(value, 1);
+            this.deferredCount++;
+            return true;
+        }
+
+        void added(V value)
+        {
+            if (this.remaining != null)
+            {
+                this.remaining.addToValue(value, 1);
+            }
+        }
+
+        ListIterable<V> apply(ListIterable<V> values)
+        {
+            if (this.deferredCount == 0)
+            {
+                return values;
+            }
+            MutableList<V> result = Lists.mutable.ofInitialCapacity(values.size() - this.deferredCount);
+            values.forEach(v ->
+            {
+                if (this.deferred.get(v) > 0)
+                {
+                    this.deferred.addToValue(v, -1);
+                }
+                else
+                {
+                    result.add(v);
+                }
+            });
+            return result;
         }
     }
 
@@ -500,7 +599,7 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
         private MutableMap<IndexSpecification<?>, IDIndex<?, V>> idIndexes;
         private MutableMap<IndexSpecification<?>, Index<?, V>> indexes;
 
-        <K> V getValueByIDIndex(IndexSpecification<K> indexSpec, K key, ListIterable<V> values) throws IDConflictException
+        <K> V getValueByIDIndex(IndexSpecification<K> indexSpec, K key, Supplier<? extends ListIterable<V>> values) throws IDConflictException
         {
             if (this.idIndexes == null)
             {
@@ -509,19 +608,19 @@ public abstract class BaseCoreInstance extends AbstractCoreInstance implements C
             IDIndex<?, V> idIndex = this.idIndexes.get(indexSpec);
             if (idIndex == null)
             {
-                idIndex = IDIndex.newIDIndex(indexSpec, values);
+                idIndex = IDIndex.newIDIndex(indexSpec, values.get());
                 this.idIndexes.put(indexSpec, idIndex);
             }
             return idIndex.get(key);
         }
 
-        <K> ListIterable<V> getValuesByIndex(IndexSpecification<K> indexSpec, K key, ListIterable<V> values)
+        <K> ListIterable<V> getValuesByIndex(IndexSpecification<K> indexSpec, K key, Supplier<? extends ListIterable<V>> values)
         {
             if (this.indexes == null)
             {
                 this.indexes = Maps.mutable.empty();
             }
-            Index<?, V> index = this.indexes.getIfAbsentPut(indexSpec, () -> Index.newIndex(indexSpec, values));
+            Index<?, V> index = this.indexes.getIfAbsentPut(indexSpec, () -> Index.newIndex(indexSpec, values.get()));
             // TODO consider whether we should do this
             return index.get(key).toImmutable();
         }

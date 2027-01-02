@@ -28,6 +28,7 @@ import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecificat
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.SimpleFunctionExpression;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.valuespecification.ValueSpecification;
 import org.finos.legend.pure.m3.navigation.M3Paths;
+import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.importstub.ImportStub;
 import org.finos.legend.pure.m3.tools.matcher.MatchRunner;
@@ -53,7 +54,7 @@ public class SimpleFunctionExpressionUnbind implements MatchRunner<SimpleFunctio
         if (function != null)
         {
             function._applicationsRemove(functionExpression);
-            if (function._applications().isEmpty())
+            if (!function.hasValuesForMetaPropertyToMany(M3Properties.applications))
             {
                 function._applicationsRemove();
             }

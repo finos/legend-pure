@@ -188,6 +188,12 @@ public class LambdaWithContext implements LambdaFunction<CoreInstance>
     }
 
     @Override
+    public boolean hasValuesForMetaPropertyToMany(String keyName)
+    {
+        return this.lambda.hasValuesForMetaPropertyToMany(keyName);
+    }
+
+    @Override
     public void removeValueForMetaPropertyToMany(String keyName, CoreInstance coreInstance)
     {
         this.lambda.removeValueForMetaPropertyToMany(keyName, coreInstance);

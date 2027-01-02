@@ -21,6 +21,7 @@ import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.extension.Eleme
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.extension.Tag;
 import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.extension.TaggedValue;
 import org.finos.legend.pure.m3.navigation.M3Paths;
+import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.importstub.ImportStub;
 import org.finos.legend.pure.m3.tools.matcher.MatchRunner;
@@ -62,7 +63,7 @@ public class ElementWithTaggedValuesUnbind implements MatchRunner
             {
                 Shared.cleanImportStub(embeddedTag, processorSupport);
                 tag._modelElementsRemove(AnnotatedElementCoreInstanceWrapper.toAnnotatedElement(elementWithTaggedValues));
-                if (tag._modelElements().isEmpty())
+                if (!tag.hasValuesForMetaPropertyToMany(M3Properties.modelElements))
                 {
                     tag._modelElementsRemove();
                 }
